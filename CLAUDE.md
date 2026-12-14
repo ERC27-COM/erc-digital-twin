@@ -1,0 +1,20 @@
+## Project conventions
+
+- Run tests with `/Applications/MATLAB_R2026a.app/bin/matlab -batch "openProject(pwd); runtests('tests')"`. The `openProject` part is required: without it src/ is not on the MATLAB path.
+- Code rules: CODING_STANDARDS.md.
+- New domain terms: ask me before adding them to GLOSSARY.md.
+- Guardrails: ask me before every `git push`. The repo is public: keep organiser material (rules, Mars Yard model, coordinates) and personal data out of it.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues (`ERC27-COM/erc-digital-twin`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at repo root + `docs/adr/`. See `docs/agents/domain.md`.
