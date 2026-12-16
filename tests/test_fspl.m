@@ -39,3 +39,13 @@ end
     verifyError(testCase, @() fspl_db(100, NaN), "MATLAB:validators:mustBePositive");
     verifyError(testCase, @() fspl_db(100, Inf), "MATLAB:validators:mustBeFinite");
     end
+
+    function testVectorDistanceWithScalarOrMatchingFrequency(testCase)
+    d = [10 50 100 200];
+    Lscalar = fspl_db(d, 5.5e9);
+    verifySize(testCase, Lscalar, size(d));
+
+    f = [1e9 2e9 5.5e9 9e9];
+    Lvector = fspl_db(d, f);
+    verifySize(testCase, Lvector, size(d));
+    end
