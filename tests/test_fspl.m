@@ -23,3 +23,7 @@ end
     function testNegativeDistanceErrors(testCase)
     verifyError(testCase, @() fspl_db(-100, 5.5e9), "MATLAB:validators:mustBePositive");
     end
+
+    function testZeroDistanceErrors(testCase)
+    verifyError(testCase, @() fspl_db(0, 5.5e9), "MATLAB:validators:mustBePositive");
+    end
