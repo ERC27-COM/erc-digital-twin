@@ -4,8 +4,9 @@ function L_db = fspl_db(d_m, f_hz)
 %   for distance d_m in metres and frequency f_hz in hertz.
 %   Inputs can be scalars or arrays of the same size.
 
-if any(d_m <= 0)
-    error("fspl_db:nonPositiveDistance", "Distance must be positive.");
+arguments
+    d_m {mustBePositive}
+    f_hz
 end
 
 c = 299792458; % speed of light (m/s)

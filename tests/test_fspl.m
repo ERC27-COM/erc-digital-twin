@@ -19,3 +19,7 @@ end
     L = fspl_db(d, 5.5e9);
     verifySize(testCase, L, size(d));
     end
+
+    function testNegativeDistanceErrors(testCase)
+    verifyError(testCase, @() fspl_db(-100, 5.5e9), "MATLAB:validators:mustBePositive");
+    end
