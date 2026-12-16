@@ -59,3 +59,8 @@ end
     f = [1e9 2e9 5.5e9];
     verifyError(testCase, @() fspl_db(d, f), "fspl_db:sizeMismatch");
     end
+
+    function testComplexInputsError(testCase)
+    verifyError(testCase, @() fspl_db(100 + 1i, 5.5e9), "MATLAB:validators:mustBeReal");
+    verifyError(testCase, @() fspl_db(100, 5.5e9 + 1i), "MATLAB:validators:mustBeReal");
+    end
