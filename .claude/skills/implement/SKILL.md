@@ -14,6 +14,8 @@ Commit any unfinished work in the files you will change. Then build one test at 
 
 Run the full test suite once at the end.
 
-Then call the Skill tool with "mattpocock-skills:code-review" to review all commits made in this session. Commit any fixes on top. When you fix findings, new behaviour starts with a failing test, as above. Never name a source you have not opened. Write "source missing" and tell me instead. Do not push.
+Then call the Skill tool with "mattpocock-skills:code-review" to review all commits made in this session. Commit any fixes on top. When you fix findings, new behaviour starts with a failing test, as above. Before citing a source, check docs/references.md; reuse what's there and add what you newly verify. Never name a source you have not opened. Write "source missing" and tell me instead. Do not push.
 
-Finish with a report in the chat, not a summary. Call the Skill tool with "mattpocock-skills:pr" and write its three sections. Then add "Changed after review": the exact output of `git diff <last reviewed commit>..HEAD`, and any finding you did not fix.
+Finish with a report in the chat, not a summary. Call the Skill tool with "mattpocock-skills:pr" and write its three sections. Then go through every review finding in plain words, without code: what was wrong, what you did about it and why, or why you left it. After that add "Changed after review": the exact output of `git diff <last reviewed commit>..HEAD`.
+
+If I ask for another review, run it again on all commits of the task, including the fixes. List the findings in the same plain words, with your recommendation for each, and stop. Fix them only when I say so, then write the report again.
