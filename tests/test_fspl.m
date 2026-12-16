@@ -1,0 +1,21 @@
+function tests = test_fspl
+
+tests = functiontests(localfunctions);
+end
+
+    function testReferenceValue(testCase)
+        L = fspl_db(100, 5.5e9);
+        verifyEqual(testCase, L, 87.25, "AbsTol", 0.05);
+    end
+    
+    function testDoubling(testCase)
+    L1 = fspl_db(100, 5.5e9);
+    L2 = fspl_db(200, 5.5e9);
+    verifyEqual(testCase, L2 - L1, 6.02, "AbsTol", 0.01);
+    end
+
+    function  testVectorInput(testCase)
+    d = [10 50 100 200];
+    L = fspl_db(d, 5.5e9);
+    verifySize(testCase, L, size(d));
+    end
