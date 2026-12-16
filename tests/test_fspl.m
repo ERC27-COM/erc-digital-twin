@@ -49,3 +49,9 @@ end
     Lvector = fspl_db(d, f);
     verifySize(testCase, Lvector, size(d));
     end
+
+    function testMismatchedSizeErrors(testCase)
+    d = [10 50 100 200];
+    f = [1e9 2e9 5.5e9];
+    verifyError(testCase, @() fspl_db(d, f), "fspl_db:sizeMismatch");
+    end

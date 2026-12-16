@@ -9,6 +9,11 @@ arguments
     f_hz {mustBePositive, mustBeFinite}
 end
 
+if ~isscalar(f_hz) && ~isequal(size(f_hz), size(d_m))
+    error("fspl_db:sizeMismatch", ...
+        "f_hz must be a scalar or the same size as d_m.");
+end
+
 c = 299792458; % speed of light (m/s)
 
 L_db = 20*log10(4*pi*d_m.*f_hz/c);
