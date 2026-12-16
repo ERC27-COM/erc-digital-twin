@@ -1,0 +1,19 @@
+---
+name: implement
+description: "Implement a piece of work based on a spec or set of tickets."
+disable-model-invocation: true
+---
+
+Implement the work described by the user in the spec or tickets.
+
+If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
+
+Call the Skill tool with "mattpocock-skills:tdd" before you edit any file, every time. The function and tests named in the ticket are the pre-agreed seams.
+
+Commit any unfinished work in the files you will change. Then build one test at a time: add one test, see it fail, write only the code it needs, see it pass, commit.
+
+Run the full test suite once at the end.
+
+Then call the Skill tool with "mattpocock-skills:code-review" to review all commits made in this session. Commit any fixes on top. When you fix findings, new behaviour starts with a failing test, as above. Never name a source you have not opened. Write "source missing" and tell me instead. Do not push.
+
+Finish with a report in the chat, not a summary. Call the Skill tool with "mattpocock-skills:pr" and write its three sections. Then add "Changed after review": the exact output of `git diff <last reviewed commit>..HEAD`, and any finding you did not fix.

@@ -2,6 +2,7 @@
 
 - Run tests with `/Applications/MATLAB_R2026a.app/bin/matlab -batch "openProject(pwd); runtests('tests')"`. The `openProject` part is required: without it src/ is not on the MATLAB path.
 - Code rules: CODING_STANDARDS.md.
+- Code review: start both review sub-agents (Standards and Spec) with model "opus".
 - New domain terms: ask me before adding them to GLOSSARY.md.
 - Guardrails: ask me before every `git push`. The repo is public: keep organiser material (rules, Mars Yard model, coordinates) and personal data out of it.
 

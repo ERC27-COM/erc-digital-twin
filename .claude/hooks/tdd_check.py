@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Claude Code runs this before every file edit. It keeps the agent to one test at a time.
+
+It counts the new tests that are not committed yet:
+  - adding a test is allowed only if that makes one
+  - changing code in src/ is allowed only if there is exactly one
+  - changing only comments or blank lines in src/ is always allowed
+After code-review, a code change without a new test is not blocked: the user is asked.
+Exit code 2 blocks the edit and shows the message to the agent.
+"""
+import json, os, re, subprocess, sys
+from pathlib import Path
+
+event = json.load(sys.stdin)
+edit = event["tool_input"]
+root = Path(os.environ["CLAUDE_PROJECT_DIR"]).resolve()
+path = Path(edit["file_path"]).resolve()
+folder = path.relative_to(root).parts[0] if root in path.parents else ""
+if folder not in ("src", "tests") or path.suffix != ".m":
+    sys.exit(0)
+
+
+def count(text):
+    return len(re.findall(r"^\s*function\s+test\w*\(", text, re.M))
+
+
+def code(text):
+    """The text without comments and blank lines. A line with a quote before the % is kept whole."""
+    lines = [re.sub(r"^([^%'\"]*)%.*$", r"\1", line).strip() for line in text.splitlines()]
+    return [line for line in lines if line]
+
+
+committed = subprocess.run(["git", "-C", root, "grep", "-h", "function", "HEAD", "--", "tests"],
+                           capture_output=True, text=True).stdout
+new_tests = sum(count(f.read_text()) for f in (root / "tests").rglob("*.m")) - count(committed)
+
+if folder == "tests":
+    old = edit.get("old_string", path.read_text() if path.exists() else "")
+    adding = count(edit.get("new_string", edit.get("content", ""))) - count(old)
+    if adding > 0 and new_tests + adding > 1:
+        sys.exit(print(f"TDD check: one new test at a time. This would make {new_tests + adding} "
+                       "uncommitted new tests. Commit what is already there, then add one.",
+                       file=sys.stderr) or 2)
+elif new_tests != 1:
+    before = path.read_text() if path.exists() else ""
+    after = edit["content"] if "content" in edit else before.replace(
+        edit["old_string"], edit["new_string"], -1 if edit.get("replace_all") else 1)
+    if code(before) == code(after):
+        sys.exit(0)  # only comments or blank lines change
+    reviewing = re.search(r'"skill": ?"[^"]*code-review"', Path(event["transcript_path"]).read_text())
+    if reviewing:
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse", "permissionDecision": "ask",
+            "permissionDecisionReason": "TDD check: this review fix changes code without a new test. "
+            "Say yes only if behaviour stays the same (a rename or a clean-up)."}}))
+        sys.exit(0)
+    sys.exit(print("TDD check: code in src/ needs exactly one uncommitted new test, and there "
+                   f"are {new_tests}. Commit what is already there, add one test, see it fail, "
+                   "then write the code.", file=sys.stderr) or 2)
