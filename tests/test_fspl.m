@@ -4,7 +4,7 @@ tests = functiontests(localfunctions);
 end
 
     function testReferenceValue(testCase)
-        % Independent derivation via ITU-R P.525 eq. (6):
+        % Independent derivation via ITU-R P.525-5 eq. (6):
         %   Lbf = 32.4 + 20*log10(f_MHz) + 20*log10(d_km)
         % For 100 m (0.1 km), 5.5 GHz (5500 MHz):
         %   32.4 + 20*log10(5500) + 20*log10(0.1) = 87.21 dB
