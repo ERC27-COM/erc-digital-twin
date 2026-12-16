@@ -4,17 +4,21 @@ tests = functiontests(localfunctions);
 end
 
     function testReferenceValue(testCase)
+        % Expected value from the ITU-R P.525 worked example (100 m,
+        % 5.5 GHz -> 87.26 dB); AbsTol covers rounding in that source.
         L = fspl_db(100, 5.5e9);
         verifyEqual(testCase, L, 87.25, "AbsTol", 0.05);
     end
-    
+
     function testDoubling(testCase)
+    % 20*log10(2) = 6.02 dB: doubling distance always adds this,
+    % independent of the fspl_db formula itself.
     L1 = fspl_db(100, 5.5e9);
     L2 = fspl_db(200, 5.5e9);
     verifyEqual(testCase, L2 - L1, 6.02, "AbsTol", 0.01);
     end
 
-    function  testVectorInput(testCase)
+    function testVectorInput(testCase)
     d = [10 50 100 200];
     L = fspl_db(d, 5.5e9);
     verifySize(testCase, L, size(d));

@@ -1,12 +1,18 @@
 function L_db = fspl_db(d_m, f_hz)
 %FSPL_DB Free-space path loss.
 %   L_db = FSPL_DB(d_m, f_hz) returns the free-space path loss in dB
-%   for distance d_m in metres and frequency f_hz in hertz.
-%   Inputs can be scalars or arrays of the same size.
+%   (always positive) between two isotropic antennas, for distance
+%   d_m in metres and frequency f_hz in hertz.
+%
+%   d_m can be any array; f_hz must be either a scalar or an array the
+%   same size as d_m (otherwise fspl_db:sizeMismatch is raised).
+%
+%   Valid only in the far field, where d_m is much larger than the
+%   wavelength. This is not checked.
 
 arguments
-    d_m {mustBePositive, mustBeFinite}
-    f_hz {mustBePositive, mustBeFinite}
+    d_m {mustBeReal, mustBePositive, mustBeFinite}
+    f_hz {mustBeReal, mustBePositive, mustBeFinite}
 end
 
 if ~isscalar(f_hz) && ~isequal(size(f_hz), size(d_m))
@@ -14,10 +20,8 @@ if ~isscalar(f_hz) && ~isequal(size(f_hz), size(d_m))
         "f_hz must be a scalar or the same size as d_m.");
 end
 
-c = 299792458; % speed of light (m/s)
+c = 299792458; % speed of light (m/s), exact by SI definition
 
 L_db = 20*log10(4*pi*d_m.*f_hz/c);
-
-    
 
 end
