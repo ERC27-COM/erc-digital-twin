@@ -27,3 +27,8 @@ end
     function testZeroDistanceErrors(testCase)
     verifyError(testCase, @() fspl_db(0, 5.5e9), "MATLAB:validators:mustBePositive");
     end
+
+    function testNonPositiveFrequencyErrors(testCase)
+    verifyError(testCase, @() fspl_db(100, 0), "MATLAB:validators:mustBePositive");
+    verifyError(testCase, @() fspl_db(100, -5.5e9), "MATLAB:validators:mustBePositive");
+    end

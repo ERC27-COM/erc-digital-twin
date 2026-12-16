@@ -6,7 +6,7 @@ function L_db = fspl_db(d_m, f_hz)
 
 arguments
     d_m {mustBePositive}
-    f_hz
+    f_hz {mustBePositive}
 end
 
 c = 299792458; % speed of light (m/s)
