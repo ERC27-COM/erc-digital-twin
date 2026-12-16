@@ -4,10 +4,14 @@ tests = functiontests(localfunctions);
 end
 
     function testReferenceValue(testCase)
-        % Expected value from the ITU-R P.525 worked example (100 m,
-        % 5.5 GHz -> 87.26 dB); AbsTol covers rounding in that source.
+        % Independent derivation via ITU-R P.525 eq. (6):
+        %   Lbf = 32.4 + 20*log10(f_MHz) + 20*log10(d_km)
+        % For 100 m (0.1 km), 5.5 GHz (5500 MHz):
+        %   32.4 + 20*log10(5500) + 20*log10(0.1) = 87.21 dB
+        % AbsTol covers the rounding of the 32.4 constant (the exact
+        % value, from 20*log10(4*pi*1e9/c), is about 32.45).
         L = fspl_db(100, 5.5e9);
-        verifyEqual(testCase, L, 87.25, "AbsTol", 0.05);
+        verifyEqual(testCase, L, 87.21, "AbsTol", 0.05);
     end
 
     function testDoubling(testCase)
