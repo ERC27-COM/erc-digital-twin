@@ -1,14 +1,15 @@
 function L_db = fspl_db(d_m, f_hz)
 %FSPL_DB Free-space path loss.
 %   L_db = FSPL_DB(d_m, f_hz) returns the free-space path loss in dB
-%   (always positive) between two isotropic antennas, for distance
-%   d_m in metres and frequency f_hz in hertz.
+%   between two isotropic antennas, for distance d_m in metres and
+%   frequency f_hz in hertz.
 %
 %   d_m can be any array; f_hz must be either a scalar or an array the
 %   same size as d_m (otherwise fspl_db:sizeMismatch is raised).
 %
 %   Valid only in the far field, where d_m is much larger than the
-%   wavelength. This is not checked.
+%   wavelength; there the result is always positive. This is not
+%   checked.
 
 arguments
     d_m {mustBeReal, mustBePositive, mustBeFinite}
