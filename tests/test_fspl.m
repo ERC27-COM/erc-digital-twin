@@ -58,6 +58,14 @@ end
     verifySize(testCase, Lvector, size(d));
     end
 
+    function testVectorPerElementPairing(testCase)
+    d = [10 50 100 200];
+    f = [1e9 2e9 5.5e9 9e9];
+    Lvector = fspl_db(d, f);
+    expected = arrayfun(@(dd, ff) fspl_db(dd, ff), d, f);
+    verifyEqual(testCase, Lvector, expected, "AbsTol", 1e-9);
+    end
+
     function testMismatchedSizeErrors(testCase)
     d = [10 50 100 200];
     f = [1e9 2e9 5.5e9];
