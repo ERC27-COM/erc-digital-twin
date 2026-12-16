@@ -32,3 +32,10 @@ end
     verifyError(testCase, @() fspl_db(100, 0), "MATLAB:validators:mustBePositive");
     verifyError(testCase, @() fspl_db(100, -5.5e9), "MATLAB:validators:mustBePositive");
     end
+
+    function testNonFiniteInputsError(testCase)
+    verifyError(testCase, @() fspl_db(NaN, 5.5e9), "MATLAB:validators:mustBePositive");
+    verifyError(testCase, @() fspl_db(Inf, 5.5e9), "MATLAB:validators:mustBeFinite");
+    verifyError(testCase, @() fspl_db(100, NaN), "MATLAB:validators:mustBePositive");
+    verifyError(testCase, @() fspl_db(100, Inf), "MATLAB:validators:mustBeFinite");
+    end

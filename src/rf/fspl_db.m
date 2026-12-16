@@ -5,8 +5,8 @@ function L_db = fspl_db(d_m, f_hz)
 %   Inputs can be scalars or arrays of the same size.
 
 arguments
-    d_m {mustBePositive}
-    f_hz {mustBePositive}
+    d_m {mustBePositive, mustBeFinite}
+    f_hz {mustBePositive, mustBeFinite}
 end
 
 c = 299792458; % speed of light (m/s)
