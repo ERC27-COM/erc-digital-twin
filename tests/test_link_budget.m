@@ -13,8 +13,7 @@ function testMarginAtReferenceDistance(testCase)
 %   Margin = received power - (-122 dBm).
 % AbsTol 0.06 dB covers the rounded 32.4 constant (exact: about 32.45)
 % and the rounding of 100.005 m.
-Lbf_db = 32.4 + 20*log10(869.525) + 20*log10(0.100005);
-expected_margin_db = (20 + 2 - 1 - Lbf_db + 0 - 1) - (-122);
+expected_margin_db = hand_received_dbm(32.4) - (-122);
 
 results = link_budget(make_link_inputs());
 
@@ -26,7 +25,8 @@ function testPathLossUsesRealPathIncludingHeights(testCase)
 % gives a path of sqrt(100^2 + 100^2) = 141.42 m, which is sqrt(2) times
 % the 100 m of a flat path. Free-space path loss goes with 20*log10(d), so
 % the loss rises by 20*log10(sqrt(2)) = 3.01 dB, independent of fspl_db.
-% The base case path is 100.005 m, so AbsTol 0.01 dB covers that rounding.
+% The flat case has equal heights, so its path is exactly 100 m. 20*log10(sqrt(2))
+% is 3.0103 dB, so AbsTol 0.01 dB covers the rounding to 3.01.
 flat = make_link_inputs();
 flat.station.antenna_height_m.value = 1;
 tall = flat;
@@ -94,8 +94,7 @@ function inputs = inputs_with_margin(target_margin_db)
 % testMarginAtReferenceDistance, but with the constant 32.45 (exact value
 % about 32.4478), so the error is below 0.01 dB, much less than the 0.5 dB
 % the tests keep from the 20 dB limit.
-Lbf_db = 32.45 + 20*log10(869.525) + 20*log10(0.100005);
-received_dbm = 20 + 2 - 1 - Lbf_db + 0 - 1;
+received_dbm = hand_received_dbm(32.45);
 inputs = make_link_inputs();
 inputs.rover.sensitivity_dbm.value = received_dbm - target_margin_db;
 end
@@ -124,14 +123,7 @@ for group = groups
             emptied = base;
             emptied.(group).(name).(field) = [];
             for broken = {removed, emptied}
-                try
-                    link_budget(broken{1});
-                    error_id = "";
-                    message = "";
-                catch err
-                    error_id = string(err.identifier);
-                    message = string(err.message);
-                end
+                [error_id, message] = capture_error(@() link_budget(broken{1}));
                 verifyEqual(testCase, error_id, "link_budget:invalidInput", ...
                     group + "." + name + " without " + field);
                 verifySubstring(testCase, message, group + "." + name);
@@ -155,14 +147,7 @@ for group = string(fieldnames(base))'
         blank_why = base;
         blank_why.(group).(name).why = "";
         for broken = {without_why, blank_why}
-            try
-                link_budget(broken{1});
-                error_id = "";
-                message = "";
-            catch err
-                error_id = string(err.identifier);
-                message = string(err.message);
-            end
+            [error_id, message] = capture_error(@() link_budget(broken{1}));
             verifyEqual(testCase, error_id, "link_budget:invalidInput", ...
                 group + "." + name);
             verifySubstring(testCase, message, group + "." + name);
@@ -178,14 +163,7 @@ for group = string(fieldnames(base))'
     for name = string(fieldnames(base.(group)))'
         missing = base;
         missing.(group) = rmfield(missing.(group), name);
-        try
-            link_budget(missing);
-            error_id = "";
-            message = "";
-        catch err
-            error_id = string(err.identifier);
-            message = string(err.message);
-        end
+        [error_id, message] = capture_error(@() link_budget(missing));
         verifyEqual(testCase, error_id, "link_budget:invalidInput", group + "." + name);
         verifySubstring(testCase, message, group + "." + name);
     end
@@ -234,8 +212,7 @@ end
 function testReceivedPowerLine(testCase)
 % Same hand calculation as testMarginAtReferenceDistance, without the
 % sensitivity: 20 dBm + 2 dBi - 1 dB - Lbf + 0 dBi - 1 dB.
-Lbf_db = 32.4 + 20*log10(869.525) + 20*log10(0.100005);
-expected_dbm = 20 + 2 - 1 - Lbf_db + 0 - 1;
+expected_dbm = hand_received_dbm(32.4);
 
 results = link_budget(make_link_inputs());
 
@@ -265,4 +242,25 @@ results = link_budget(near_miss);
 numbers = regexp(results.driving.reason, "[\d.]+(?= dB)", "match");
 verifyNumElements(testCase, numbers, 2);
 verifyNotEqual(testCase, numbers(1), numbers(2));
+end
+
+function [error_id, message] = capture_error(fcn)
+% Identifier and message of the error fcn raises, "" for both if none.
+try
+    fcn();
+    error_id = "";
+    message = "";
+catch err
+    error_id = string(err.identifier);
+    message = string(err.message);
+end
+end
+
+function received_dbm = hand_received_dbm(itu_constant_db)
+% Hand calculation of the received power in dBm for the base inputs:
+%   path sqrt(100^2 + (2-1)^2) = 100.005 m, ITU-R P.525-5 eq. (6) with the
+%   constant itu_constant_db (32.4 as printed, 32.45 for the exact value),
+%   transmit power 21 - 1 dBm, then 20 dBm + 2 dBi - 1 dB - Lbf + 0 dBi - 1 dB.
+Lbf_db = itu_constant_db + 20*log10(869.525) + 20*log10(0.100005);
+received_dbm = 20 + 2 - 1 - Lbf_db + 0 - 1;
 end

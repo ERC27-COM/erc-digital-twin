@@ -72,25 +72,37 @@ page = join(lines, newline) + newline;
 end
 
 function row = table_row(label, value, unit)
+%TABLE_ROW One Markdown table row: label (text), value (in the unit given)
+%   and unit (text), with the value to one decimal.
+arguments
+    label (1,1) string
+    value (1,1) double
+    unit (1,1) string
+end
 row = sprintf("| %s | %.1f | %s |", label, value, unit);
 end
 
 function lines = input_sections(inputs)
-% One section per number label, assumed first, each with a row per input.
+%INPUT_SECTIONS Markdown lines of the input numbers, one section per number
+%   label with the assumed ones first and a row per input. inputs is the
+%   input struct kept in the results; values are in the unit of each input.
+arguments
+    inputs (1,1) struct
+end
 labels = ["assumed" "datasheet" "calculated" "measured"];
 lines = strings(0, 1);
 for label = labels
     rows = strings(0, 1);
     for group = string(fieldnames(inputs))'
         for name = string(fieldnames(inputs.(group)))'
-            in = inputs.(group).(name);
-            if string(in.label) == label
+            entry = inputs.(group).(name);
+            if string(entry.label) == label
                 why = "";
-                if isfield(in, "why")
-                    why = string(in.why);
+                if isfield(entry, "why")
+                    why = string(entry.why);
                 end
                 rows(end+1, 1) = sprintf("| %s.%s | %.10g | %s | %s | %s |", ...
-                    group, name, in.value, string(in.unit), string(in.source), why); %#ok<AGROW>
+                    group, name, entry.value, string(entry.unit), string(entry.source), why); %#ok<AGROW>
             end
         end
     end

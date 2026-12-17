@@ -34,14 +34,14 @@ rover = inputs.rover;
 
 height_difference_m = station.antenna_height_m.value - rover.antenna_height_m.value;
 path_m = hypot(link.ground_distance_m.value, height_difference_m);
-fspl = fspl_db(path_m, link.frequency_hz.value);
+path_loss_db = fspl_db(path_m, link.frequency_hz.value);
 
 tx_power_dbm = station.tx_power_dbm.value - station.tx_power_tolerance_db.value;
 received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_loss_db.value ...
-    - fspl + rover.antenna_gain_dbi.value - rover.cable_loss_db.value;
+    - path_loss_db + rover.antenna_gain_dbi.value - rover.cable_loss_db.value;
 
 results.inputs = inputs;
-results.driving.fspl_db = fspl;
+results.driving.fspl_db = path_loss_db;
 results.driving.tx_power_dbm = tx_power_dbm;
 results.driving.station_cable_loss_db = station.cable_loss_db.value;
 results.driving.station_antenna_gain_dbi = station.antenna_gain_dbi.value;
@@ -60,7 +60,11 @@ end
 
 function check_inputs(inputs)
 %CHECK_INPUTS Error if an input lacks a value, unit, label or source,
-%   or if an assumed input lacks a why.
+%   or if an assumed input lacks a why. inputs is the struct given to
+%   link_budget; nothing is returned.
+arguments
+    inputs (1,1) struct
+end
 required = struct( ...
     "link", ["ground_distance_m" "frequency_hz" "required_margin_db"], ...
     "station", ["tx_power_dbm" "tx_power_tolerance_db" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
@@ -74,32 +78,32 @@ for group = string(fieldnames(required))'
 end
 for group = string(fieldnames(inputs))'
     for name = string(fieldnames(inputs.(group)))'
-        in = inputs.(group).(name);
+        entry = inputs.(group).(name);
         for field = ["value" "unit" "label" "source"]
-            if ~isfield(in, field) || isempty(in.(field))
+            if ~isfield(entry, field) || isempty(entry.(field))
                 error("link_budget:invalidInput", ...
                     "Input %s.%s has no %s.", group, name, field);
             end
         end
-        if ~isnumeric(in.value) || ~isscalar(in.value) || ~isreal(in.value) || ~isfinite(in.value)
+        if ~isnumeric(entry.value) || ~isscalar(entry.value) || ~isreal(entry.value) || ~isfinite(entry.value)
             error("link_budget:invalidInput", ...
                 "Input %s.%s must have one finite real number as value.", group, name);
         end
         for field = ["unit" "source"]
-            if strlength(strip(string(in.(field)))) == 0
+            if strlength(strip(string(entry.(field)))) == 0
                 error("link_budget:invalidInput", ...
                     "Input %s.%s has a blank %s.", group, name, field);
             end
         end
-        if ~ismember(string(in.label), ["assumed" "datasheet" "calculated" "measured"])
+        if ~ismember(string(entry.label), ["assumed" "datasheet" "calculated" "measured"])
             error("link_budget:invalidInput", ...
-                "Input %s.%s has the unknown number label %s.", group, name, string(in.label));
+                "Input %s.%s has the unknown number label %s.", group, name, string(entry.label));
         end
         why = "";
-        if isfield(in, "why") && ~isempty(in.why)
-            why = string(in.why);
+        if isfield(entry, "why") && ~isempty(entry.why)
+            why = string(entry.why);
         end
-        if string(in.label) == "assumed" && strlength(strip(why)) == 0
+        if string(entry.label) == "assumed" && strlength(strip(why)) == 0
             error("link_budget:invalidInput", ...
                 "Input %s.%s is assumed but has no why.", group, name);
         end
