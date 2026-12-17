@@ -45,3 +45,11 @@ lines = splitlines(page);
 first_heading = find(startsWith(lines, "#"), 1);
 answer = join(lines(2:first_heading - 1), newline);
 end
+
+function testAnswerSaysHeltecV3IsAnExample(testCase)
+page = results_page(link_budget(make_link_inputs()));
+
+answer = answer_section(page);
+
+verifySubstring(testCase, answer, "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.");
+end

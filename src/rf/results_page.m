@@ -41,6 +41,8 @@ lines = [
     ""
     answer + " " + guesses
     ""
+    "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice."
+    ""
     "# Link budget results"
     ];
 page = join(lines, newline) + newline;
