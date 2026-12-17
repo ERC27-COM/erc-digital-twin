@@ -41,8 +41,15 @@ if isnan(driving.max_message_bytes)
 else
     largest_sentence = sprintf("Largest driving message that still fits: %d bytes.", driving.max_message_bytes);
 end
-slower_sentence = sprintf("Slower LoRa settings are left out: at SF%g, driving alone already breaks the %g%% limit.", ...
-    inputs.lora.spreading_factor.value + 1, 100 * inputs.link.duty_cycle_limit_ratio.value);
+next_sf = inputs.lora.spreading_factor.value + 1;
+limit_percent = 100 * inputs.link.duty_cycle_limit_ratio.value;
+if driving.duty_cycle_ratio_at_next_sf > inputs.link.duty_cycle_limit_ratio.value
+    slower_sentence = sprintf("Slower LoRa settings are left out: at SF%g, driving alone already breaks the %g%% limit.", ...
+        next_sf, limit_percent);
+else
+    slower_sentence = sprintf("Slower LoRa settings are left out: at SF%g, driving alone would use %.1f%% of the allowed %g%%; they are not calculated here.", ...
+        next_sf, 100 * driving.duty_cycle_ratio_at_next_sf, limit_percent);
+end
 assumed_sentence = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
 
 lines = [

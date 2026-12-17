@@ -185,6 +185,22 @@ verifySubstring(testCase, left_out, ...
     "Slower LoRa settings are left out: at SF8, driving alone already breaks the 10% limit.");
 end
 
+function testSlowerSettingSentenceDoesNotClaimABreakThatDoesNotHappen(testCase)
+% At 1 message per second SF8 uses 72.192 ms = 7.2192% (hand calculation in
+% test_link_budget, testSlowerSpreadingFactorBreaksTheDutyCycleLimit,
+% halved), under the 10% limit. The page must say what it would use, not
+% that it breaks the limit.
+inputs = make_link_inputs();
+inputs.driving.messages_per_s.value = 1;
+page = results_page(link_budget(inputs));
+lines = splitlines(page);
+left_out = join(lines(find(lines == "## Left out"):end), newline);
+
+verifySubstring(testCase, left_out, ...
+    "Slower LoRa settings are left out: at SF8, driving alone would use 7.2% of the allowed 10%; they are not calculated here.");
+verifyFalse(testCase, contains(left_out, "already breaks"));
+end
+
 function testAnswerShowsValueAndUnitOfEachAssumedNumber(testCase)
 inputs = make_link_inputs();
 inputs.station.cable_loss_db.value = 3.5;
