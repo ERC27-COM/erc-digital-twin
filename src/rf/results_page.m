@@ -119,8 +119,8 @@ lines = [
     "|---|---|---|---|---|---|---|"];
 for k = 1:numel(names)
     job = results.(fields(k));
-    lines(end+1, 1) = sprintf("| %s | %s | %s | %s | %.1f dB | %.1f%% |", names(k), directions(k), ...
-        required(k), yes_or_no(job.ok), job.margin_db, 100 * job.end_duty_cycle_ratio); %#ok<AGROW>
+    lines(end+1, 1) = sprintf("| %s | %s | %s | %s | %.1f dB | %.1f%% | %s |", names(k), directions(k), ...
+        required(k), yes_or_no(job.ok), job.margin_db, 100 * job.end_duty_cycle_ratio, job.reason); %#ok<AGROW>
 end
 end
 

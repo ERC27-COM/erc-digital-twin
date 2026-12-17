@@ -90,6 +90,26 @@ for k = 1:numel(expected_starts)
 end
 end
 
+function testJobTableGivesTheReasonForANoAndLeavesAYesEmpty(testCase)
+% Status once a second and the science numbers use 12.4% together (hand
+% calculation in test_link_budget, testStatusAndScienceNumbersFitAloneButNotTogether),
+% so both rover jobs get a no with that reason, in the last column. Driving
+% stays a yes and its reason cell is empty.
+inputs = make_link_inputs();
+inputs.status.messages_per_s.value = 1;
+results = link_budget(inputs);
+lines = splitlines(results_page(results));
+
+for job = ["Status" "Science numbers"]
+    row = lines(startsWith(lines, "| " + job + " |"));
+    field = replace(lower(job), " ", "_");
+    verifyTrue(testCase, endsWith(row, " | " + results.(field).reason + " |"), job);
+    verifySubstring(testCase, row, "Duty cycle 12.40%");
+end
+driving_row = lines(startsWith(lines, "| Driving and stop |"));
+verifyTrue(testCase, endsWith(driving_row, "| 8.2% |  |"));
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);
