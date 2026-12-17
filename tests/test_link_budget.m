@@ -419,6 +419,22 @@ inputs.lora.spreading_factor.value = 6;
 verifyError(testCase, @() link_budget(inputs), "link_budget:unsupportedSetting");
 end
 
+function testSlowerSpreadingFactorBreaksTheDutyCycleLimit(testCase)
+% The results page says that at SF8 driving alone already breaks the 10%
+% limit. Hand calculation, datasheet Rev 1.2 section 6.1.4, 10 bytes:
+%   symbol time = 2^8 / 125000 Hz = 2.048 ms
+%   Nsymbol = 8 + 4.25 + 8 + ceil((80 + 16 - 32 + 8 + 20)/32) * 5
+%           = 20.25 + 3*5 = 35.25 symbols -> 72.192 ms
+%   2 per s: 0.144384 of every second, over the 0.1 allowed.
+inputs = make_link_inputs();
+inputs.lora.spreading_factor.value = 8;
+
+results = link_budget(inputs);
+
+verifyEqual(testCase, results.driving.duty_cycle_ratio, 0.144384, "AbsTol", 1e-6);
+verifyFalse(testCase, results.driving.ok);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
