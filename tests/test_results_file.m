@@ -13,3 +13,11 @@ actual = string(fileread(fullfile(root, "RESULTS.md")));
 
 verifyEqual(testCase, actual, expected);
 end
+
+function testReadmeLinksToTheResultsPage(testCase)
+root = fileparts(fileparts(mfilename("fullpath")));
+
+readme = string(fileread(fullfile(root, "README.md")));
+
+verifySubstring(testCase, readme, "](RESULTS.md)");
+end
