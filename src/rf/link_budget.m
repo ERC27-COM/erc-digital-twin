@@ -58,6 +58,12 @@ function results = link_budget(inputs)
 %   video.piece_bytes (bytes): bits_per_s / (8 * piece_bytes) pieces per
 %   second, each with its sending time. It too is never added to the
 %   required jobs.
+%   Every job (driving, status, science_numbers, science_photo, video) also
+%   has margin_db (dB, the margin of its direction; the rover's jobs share
+%   the rover to station margin) and end_duty_cycle_ratio (0 to 1, the
+%   duty cycle of the end that sends it with the job counted in: the
+%   station total for driving, the rover total for status and science
+%   numbers, and the rover total plus the photo or the video).
 %   results.required_ok is true when all required jobs, which are the
 %   driving messages, the status and the science numbers, are a yes. The
 %   photo and the video are not required and do not enter it.
@@ -150,6 +156,16 @@ rover_subject = " for the status and science numbers together";
     results.status.margin_db, results.rover_duty_cycle_ratio + results.video.duty_cycle_ratio, ...
     " for the required jobs of the rover and the video together", ...
     sending_time_s(inputs.video.piece_bytes.value, inputs.lora), results.driving.gap_s, link);
+for job = ["science_numbers" "science_photo" "video"]
+    results.(job).margin_db = results.status.margin_db;
+end
+results.driving.end_duty_cycle_ratio = results.station_duty_cycle_ratio;
+results.status.end_duty_cycle_ratio = results.rover_duty_cycle_ratio;
+results.science_numbers.end_duty_cycle_ratio = results.rover_duty_cycle_ratio;
+results.science_photo.end_duty_cycle_ratio = results.rover_duty_cycle_ratio ...
+    + results.science_photo.duty_cycle_ratio;
+results.video.end_duty_cycle_ratio = results.rover_duty_cycle_ratio ...
+    + results.video.duty_cycle_ratio;
 results.required_ok = results.driving.ok && results.status.ok && results.science_numbers.ok;
 end
 

@@ -64,6 +64,32 @@ verifyTrue(testCase, issorted(positions));
 verifyTrue(testCase, startsWith(lines(positions(1) - 2), "| Job | Direction | Required | Works |"));
 end
 
+function testJobTableShowsMarginAndDutyCycleOfTheEnd(testCase)
+% Next to each yes or no: the margin in the direction of the job and the
+% duty cycle of the end that sends it, with the job counted in. A rover
+% transmit power of 15 dBm and a station sensitivity of -110 dBm give the
+% rover's jobs a margin of 52.8 dB (hand calculation in test_link_budget,
+% testStatusMarginUsesTheRoverTransmitterAndTheStationReceiver) while
+% driving keeps 70.8 dB. Duty cycles from the hand calculations in
+% test_link_budget, shown to one decimal: driving 8.2432%; status and
+% science numbers together 4.59819%; with the photo 269.3449% and with the
+% video 99284.598%.
+inputs = make_link_inputs();
+inputs.rover.tx_power_dbm.value = 15;
+inputs.station.sensitivity_dbm.value = -110;
+lines = splitlines(results_page(link_budget(inputs)));
+
+expected_starts = [
+    "| Driving and stop | station to rover | yes | yes | 70.8 dB | 8.2% |"
+    "| Status | rover to station | yes | yes | 52.8 dB | 4.6% |"
+    "| Science numbers | rover to station | yes | yes | 52.8 dB | 4.6% |"
+    "| Science photo | rover to station | not known yet | no | 52.8 dB | 269.3% |"
+    "| Video | rover to station | no, for comparison | no | 52.8 dB | 99284.6% |"];
+for k = 1:numel(expected_starts)
+    verifyNumElements(testCase, find(startsWith(lines, expected_starts(k))), 1, expected_starts(k));
+end
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);

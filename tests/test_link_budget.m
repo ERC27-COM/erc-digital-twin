@@ -685,6 +685,12 @@ verifyEqual(testCase, numbers, [269.34 10], "AbsTol", 0.01);
 verifyTrue(testCase, results.status.ok);
 verifyTrue(testCase, results.science_numbers.ok);
 verifyEqual(testCase, results.rover_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
+verifyEqual(testCase, results.science_photo.end_duty_cycle_ratio, 2.693449, "AbsTol", 1e-6);
+verifyEqual(testCase, results.status.end_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
+verifyEqual(testCase, results.driving.end_duty_cycle_ratio, 0.082432, "AbsTol", 1e-6);
+for job = ["science_numbers" "science_photo" "video"]
+    verifyEqual(testCase, results.(job).margin_db, results.status.margin_db, job);
+end
 end
 
 function testSmallPhotoGetsAYes(testCase)

@@ -6,11 +6,11 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 
 | Job | Direction | Required | Works | Margin | Duty cycle | Reason |
 |---|---|---|---|---|---|---|
-| Driving and stop | station to rover | yes | yes |
-| Status | rover to station | yes | yes |
-| Science numbers | rover to station | yes | yes |
-| Science photo | rover to station | not known yet | no |
-| Video | rover to station | no, for comparison | no |
+| Driving and stop | station to rover | yes | yes | 70.8 dB | 8.2% |
+| Status | rover to station | yes | yes | 70.8 dB | 4.6% |
+| Science numbers | rover to station | yes | yes | 70.8 dB | 4.6% |
+| Science photo | rover to station | not known yet | no | 70.8 dB | 269.3% |
+| Video | rover to station | no, for comparison | no | 70.8 dB | 99284.6% |
 
 # Link budget results
 
