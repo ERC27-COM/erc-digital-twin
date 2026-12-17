@@ -178,6 +178,18 @@ inputs.station.cable_loss_db.label = "guess";
 verifyError(testCase, @() link_budget(inputs), "link_budget:invalidInput");
 end
 
+function testRuleLabelIsAcceptedWithoutWhy(testCase)
+% "rule" is the label of a number from a law or from the competition
+% rules. Like a datasheet number, it needs a source but no why.
+inputs = make_link_inputs();
+inputs.link.duty_cycle_limit_ratio.label = "rule";
+inputs.link.duty_cycle_limit_ratio.why = "";
+
+results = link_budget(inputs);
+
+verifyTrue(testCase, results.driving.ok);
+end
+
 function testBlankTextIsRejected(testCase)
 % A unit or source made of spaces, or an empty string, explains nothing.
 for field = ["unit" "source"]
