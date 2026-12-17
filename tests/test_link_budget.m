@@ -360,6 +360,15 @@ verifyEqual(testCase, numbers, [10.2912 10], "AbsTol", 0.005);
 verifyFalse(testCase, contains(results.driving.reason, "Margin"));
 end
 
+function testYesHasAnEmptyReason(testCase)
+% The help text promises "" for a yes. A missing string would make
+% fprintf and string comparisons fail for any caller.
+results = link_budget(make_link_inputs());
+
+verifyTrue(testCase, results.driving.ok);
+verifyEqual(testCase, results.driving.reason, "");
+end
+
 function testNoForMarginAndDutyCycleGivesBothReasons(testCase)
 % A weak signal (sensitivity -50 dBm leaves a margin of about -1 dB) and
 % a busy channel (16 bytes twice a second, 10.2912%) are two reasons.

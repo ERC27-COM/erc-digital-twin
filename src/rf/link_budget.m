@@ -79,7 +79,10 @@ if ~duty_cycle_ok
     reasons(end+1) = sprintf("Duty cycle %.2f%% is above the allowed %.2f%%.", ...
         100 * results.driving.duty_cycle_ratio, 100 * link.duty_cycle_limit_ratio.value);
 end
-results.driving.reason = join(reasons, " ");
+results.driving.reason = "";
+if ~isempty(reasons)
+    results.driving.reason = join(reasons, " ");
+end
 end
 
 function time_s = sending_time_s(message_bytes, lora)
