@@ -162,6 +162,18 @@ verifySubstring(testCase, base_answer, "Largest driving message that still fits:
 verifySubstring(testCase, slow_answer, "Largest driving message that still fits: 50 bytes.");
 end
 
+function testAnswerSaysWhenNoDrivingMessageFits(testCase)
+% At 100 messages per second not even an empty message fits the 10% limit
+% (hand calculation in test_link_budget, testNoDrivingMessageFitsGivesNaN).
+inputs = make_link_inputs();
+inputs.driving.messages_per_s.value = 100;
+
+answer = answer_section(results_page(link_budget(inputs)));
+
+verifySubstring(testCase, answer, "No driving message fits within the duty cycle limit.");
+verifyFalse(testCase, contains(answer, "NaN"));
+end
+
 function testAnswerShowsValueAndUnitOfEachAssumedNumber(testCase)
 inputs = make_link_inputs();
 inputs.station.cable_loss_db.value = 3.5;

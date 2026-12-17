@@ -34,7 +34,11 @@ else
 end
 duty_sentence = sprintf("Duty cycle %.1f%% of the allowed %g%%.", ...
     100 * driving.duty_cycle_ratio, 100 * inputs.link.duty_cycle_limit_ratio.value);
-largest_sentence = sprintf("Largest driving message that still fits: %d bytes.", driving.max_message_bytes);
+if isnan(driving.max_message_bytes)
+    largest_sentence = "No driving message fits within the duty cycle limit.";
+else
+    largest_sentence = sprintf("Largest driving message that still fits: %d bytes.", driving.max_message_bytes);
+end
 assumed_sentence = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
 
 lines = [
