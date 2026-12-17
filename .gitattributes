@@ -31,3 +31,6 @@
 *.pdf binary
 *.png binary
 *.xlsx binary
+
+## The results page is generated with LF line endings, so the repo test matches on every system
+RESULTS.md text eol=lf

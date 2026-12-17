@@ -23,7 +23,7 @@ Level 0: project setup. MATLAB project, folder structure and Git are in place. N
 
 ## Results
 
-- [Radio link results](RESULTS.md): do driving commands reach the rover at 100 m? Calculated, not yet tested outdoors. Written by `scripts/write_results.m` from `config/link_inputs.json`.
+- [Radio link results](RESULTS.md): do driving commands reach the rover? Calculated, not yet tested outdoors. Written by `scripts/write_results.m` from `config/link_inputs.json`.
 - Altitude controller: coming with level 1.
 
 ## Requirements
