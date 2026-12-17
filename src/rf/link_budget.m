@@ -9,9 +9,18 @@ function results = link_budget(inputs)
 %   suffix of the input name (_m metres, _hz hertz, _dbm dBm, _db dB,
 %   _dbi dBi).
 %
-%   results.driving.fspl_db is the free-space path loss in dB over the real
-%   path between the antennas. results.driving.tx_power_dbm is the transmit
-%   power in dBm at the bad end of the datasheet tolerance. results.driving.margin_db is the margin in dB.
+%   results.inputs is a copy of inputs. results.driving holds the lines of
+%   the calculation, in dB, dBm or dBi as the name suffix says:
+%   tx_power_dbm (transmit power at the bad end of the datasheet
+%   tolerance), station_antenna_gain_dbi, station_cable_loss_db, fspl_db
+%   (free-space path loss over the real path between the antennas, with
+%   their heights), rover_antenna_gain_dbi, rover_cable_loss_db,
+%   received_power_dbm and margin_db. ok is true when margin_db is at
+%   least link.required_margin_db; reason is "" for a yes and one
+%   sentence for a no.
+%
+%   An input that is missing, has no value, unit, label or source, or is
+%   assumed without a why raises link_budget:invalidInput.
 
 arguments
     inputs (1,1) struct
