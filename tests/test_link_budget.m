@@ -562,6 +562,22 @@ for k = 1:numel(within_s)
 end
 end
 
+function testScienceNumbersLastPieceCountsAtFullSize(testCase)
+% 1100 bytes in 200-byte pieces are 5.5 pieces, so 6 pieces, and the help
+% text of link_budget counts the half-full one at the full 200 bytes (a
+% cautious choice: it never gives a duty cycle that is too low). 6 pieces
+% of 0.317696 s (hand calculation in testSendingTimeMatchesTheLoraFormula)
+% within 60 s: 6 * 0.317696 / 60 = 0.0317696.
+% AbsTol 1e-6 only covers the rounding of the hand values.
+inputs = make_link_inputs();
+inputs.science_numbers.total_bytes.value = 1100;
+
+results = link_budget(inputs);
+
+verifyEqual(testCase, results.science_numbers.piece_count, 6);
+verifyEqual(testCase, results.science_numbers.duty_cycle_ratio, 0.0317696, "AbsTol", 1e-6);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
