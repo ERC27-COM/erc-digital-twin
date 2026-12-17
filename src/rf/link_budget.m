@@ -33,7 +33,11 @@ function results = link_budget(inputs)
 %   results.status.margin_db is the margin in dB of the other direction,
 %   rover to station, for the jobs the rover sends: the rover transmits at
 %   the bad end of its datasheet tolerance and the station receives with
-%   station.sensitivity_dbm. The path loss is the same both ways.
+%   station.sensitivity_dbm. The path loss is the same both ways. Its lines,
+%   as for results.driving, are results.status.tx_power_dbm,
+%   rover_antenna_gain_dbi, rover_cable_loss_db, fspl_db,
+%   station_antenna_gain_dbi, station_cable_loss_db and
+%   received_power_dbm, in dBm, dBi or dB as the name suffix says.
 %   results.status.sending_time_s (seconds) and results.status.duty_cycle_ratio
 %   (0 to 1) are those of the status message, from the status inputs
 %   message_bytes (bytes) and messages_per_s (1/s).
@@ -119,9 +123,17 @@ results.driving.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
 results.driving.rover_cable_loss_db = rover.cable_loss_db.value;
 results.driving.received_power_dbm = received_dbm;
 results.driving.margin_db = received_dbm - rover.sensitivity_dbm.value;
-rover_received_dbm = rover.tx_power_dbm.value - rover.tx_power_tolerance_db.value ...
+rover_tx_power_dbm = rover.tx_power_dbm.value - rover.tx_power_tolerance_db.value;
+rover_received_dbm = rover_tx_power_dbm ...
     + rover.antenna_gain_dbi.value - rover.cable_loss_db.value - path_loss_db ...
     + station.antenna_gain_dbi.value - station.cable_loss_db.value;
+results.status.tx_power_dbm = rover_tx_power_dbm;
+results.status.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
+results.status.rover_cable_loss_db = rover.cable_loss_db.value;
+results.status.fspl_db = path_loss_db;
+results.status.station_antenna_gain_dbi = station.antenna_gain_dbi.value;
+results.status.station_cable_loss_db = station.cable_loss_db.value;
+results.status.received_power_dbm = rover_received_dbm;
 results.status.margin_db = rover_received_dbm - station.sensitivity_dbm.value;
 results.status.sending_time_s = sending_time_s(inputs.status.message_bytes.value, inputs.lora);
 results.status.duty_cycle_ratio = duty_cycle_ratio(inputs.status.message_bytes.value, ...

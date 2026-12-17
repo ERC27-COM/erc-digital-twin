@@ -83,6 +83,20 @@ lines = [
     table_row("Receiver sensitivity, rover", inputs.rover.sensitivity_dbm.value, "dBm")
     table_row("Margin", driving.margin_db, "dB")
     ""
+    "## Jobs from the rover, rover to station"
+    ""
+    "| Line | Value | Unit |"
+    "|---|---|---|"
+    table_row("Transmit power, rover (bad end of tolerance)", results.status.tx_power_dbm, "dBm")
+    table_row("Antenna gain, rover", results.status.rover_antenna_gain_dbi, "dBi")
+    table_row("Cable loss, rover", results.status.rover_cable_loss_db, "dB")
+    table_row("Free-space path loss", results.status.fspl_db, "dB")
+    table_row("Antenna gain, station", results.status.station_antenna_gain_dbi, "dBi")
+    table_row("Cable loss, station", results.status.station_cable_loss_db, "dB")
+    table_row("Received power", results.status.received_power_dbm, "dBm")
+    table_row("Receiver sensitivity, station", inputs.station.sensitivity_dbm.value, "dBm")
+    table_row("Margin", results.status.margin_db, "dB")
+    ""
     "## Input numbers"
     input_sections(inputs)
     ""

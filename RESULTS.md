@@ -30,6 +30,20 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 | Receiver sensitivity, rover | -122.0 | dBm |
 | Margin | 70.8 | dB |
 
+## Jobs from the rover, rover to station
+
+| Line | Value | Unit |
+|---|---|---|
+| Transmit power, rover (bad end of tolerance) | 20.0 | dBm |
+| Antenna gain, rover | 0.0 | dBi |
+| Cable loss, rover | 1.0 | dB |
+| Free-space path loss | 71.2 | dB |
+| Antenna gain, station | 2.0 | dBi |
+| Cable loss, station | 1.0 | dB |
+| Received power | -51.2 | dBm |
+| Receiver sensitivity, station | -122.0 | dBm |
+| Margin | 70.8 | dB |
+
 ## Input numbers
 
 ### assumed

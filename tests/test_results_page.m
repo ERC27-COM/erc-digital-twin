@@ -168,6 +168,43 @@ verifyFalse(testCase, contains(answer, "frequency"));
 verifyFalse(testCase, contains(answer, "cable"));
 end
 
+function testPageShowsEachLossOfTheRoverToStationDirectionOnItsOwnLine(testCase)
+% The jobs the rover sends have their own table, in the order the signal
+% travels. Rover transmit power 15 +/- 1 dBm (bad end 14 dBm), rover antenna
+% gain 4 dBi and cable 2 dB, station antenna gain 7 dBi and cable 3 dB,
+% station sensitivity -110 dBm. By hand, as in test_link_budget
+% (path 100.005 m, ITU-R P.525-5, Lbf = 71.19 dB):
+%   received = 14 + 4 - 2 - 71.19 + 7 - 3 = -51.19 dBm
+%   margin = -51.19 - (-110) = 58.81 dB
+% All shown to one decimal: 71.2, -51.2 and 58.8.
+inputs = make_link_inputs();
+inputs.rover.tx_power_dbm.value = 15;
+inputs.rover.antenna_gain_dbi.value = 4;
+inputs.rover.cable_loss_db.value = 2;
+inputs.station.antenna_gain_dbi.value = 7;
+inputs.station.cable_loss_db.value = 3;
+inputs.station.sensitivity_dbm.value = -110;
+lines = splitlines(results_page(link_budget(inputs)));
+
+heading = find(lines == "## Jobs from the rover, rover to station");
+verifyNumElements(testCase, heading, 1);
+next_heading = find(startsWith(lines(heading + 1:end), "#"), 1) + heading;
+section = lines(heading:next_heading - 1);
+expected_rows = [
+    "| Transmit power, rover (bad end of tolerance) | 14.0 | dBm |"
+    "| Antenna gain, rover | 4.0 | dBi |"
+    "| Cable loss, rover | 2.0 | dB |"
+    "| Free-space path loss | 71.2 | dB |"
+    "| Antenna gain, station | 7.0 | dBi |"
+    "| Cable loss, station | 3.0 | dB |"
+    "| Received power | -51.2 | dBm |"
+    "| Receiver sensitivity, station | -110.0 | dBm |"
+    "| Margin | 58.8 | dB |"];
+for row = expected_rows'
+    verifyTrue(testCase, any(section == row), row);
+end
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);

@@ -516,6 +516,11 @@ expected_margin_db = 14 + 0 - 1 - Lbf_db + 2 - 1 - (-110);
 results = link_budget(inputs);
 
 verifyEqual(testCase, results.status.margin_db, expected_margin_db, "AbsTol", 0.06);
+verifyEqual(testCase, results.status.tx_power_dbm, 14, "AbsTol", 1e-9);
+verifyEqual(testCase, results.status.fspl_db, Lbf_db, "AbsTol", 0.06);
+verifyEqual(testCase, results.status.received_power_dbm, expected_margin_db + (-110), "AbsTol", 0.06);
+verifyEqual(testCase, [results.status.rover_antenna_gain_dbi results.status.rover_cable_loss_db ...
+    results.status.station_antenna_gain_dbi results.status.station_cable_loss_db], [0 1 2 1]);
 verifyEqual(testCase, results.driving.margin_db, hand_received_dbm(32.4) - (-122), "AbsTol", 0.06);
 end
 
