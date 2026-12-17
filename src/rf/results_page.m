@@ -18,7 +18,8 @@ assumed_names = strings(1, 0);
 for group = string(fieldnames(inputs))'
     for name = string(fieldnames(inputs.(group)))'
         if string(inputs.(group).(name).label) == "assumed"
-            assumed_names(end+1) = group + "." + name; %#ok<AGROW>
+            assumed_names(end+1) = sprintf("%s.%s = %.10g %s", group, name, ...
+                inputs.(group).(name).value, string(inputs.(group).(name).unit)); %#ok<AGROW>
         end
     end
 end

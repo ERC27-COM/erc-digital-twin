@@ -133,3 +133,15 @@ for topic = topics
     verifySubstring(testCase, left_out, topic);
 end
 end
+
+function testAnswerShowsValueAndUnitOfEachAssumedNumber(testCase)
+inputs = make_link_inputs();
+inputs.station.cable_loss_db.value = 3.5;
+inputs.link.frequency_hz.value = 869525000;
+page = results_page(link_budget(inputs));
+
+answer = answer_section(page);
+
+verifySubstring(testCase, answer, "station.cable_loss_db = 3.5 dB");
+verifySubstring(testCase, answer, "link.frequency_hz = 869525000 Hz");
+end
