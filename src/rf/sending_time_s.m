@@ -1,7 +1,7 @@
 function time_s = sending_time_s(message_bytes, lora)
 %SENDING_TIME_S Sending time of one LoRa message, in seconds.
-%   time_s = SENDING_TIME_S(message_bytes, lora) returns the time on air of a
-%   message of message_bytes bytes (payload only), by the equation in
+%   time_s = SENDING_TIME_S(message_bytes, lora) returns how long the radio
+%   transmits one message of message_bytes bytes (payload only), by the equation in
 %   section 6.1.4 of the Semtech SX1261/2 datasheet Rev 1.2, for a packet
 %   with explicit header and payload CRC. lora is the lora group of the
 %   inputs: spreading_factor (1), bandwidth_hz (Hz), coding_rate_index
