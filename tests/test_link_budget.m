@@ -372,6 +372,19 @@ for k = 1:numel(rates_per_s)
 end
 end
 
+function testLargestDrivingMessageIsCappedAtTheChipLimit(testCase)
+% The SX1262 takes payloads of 0 to 255 bytes (datasheet Rev 1.2, Table
+% 13-68, see docs/references.md). At one message per 100 s even a
+% 255-byte message uses far less than 10%: ceil(2056/28)=74 -> 390.25
+% symbols -> 399.616 ms, 0.4% of the time. So the answer is 255, not more.
+inputs = make_link_inputs();
+inputs.driving.messages_per_s.value = 0.01;
+
+results = link_budget(inputs);
+
+verifyEqual(testCase, results.driving.max_message_bytes, 255);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

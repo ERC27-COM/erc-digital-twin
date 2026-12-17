@@ -103,15 +103,18 @@ function bytes = largest_message_bytes(lora, messages_per_s, limit_ratio)
 %LARGEST_MESSAGE_BYTES Largest message that keeps the duty cycle in the limit.
 %   bytes = LARGEST_MESSAGE_BYTES(lora, messages_per_s, limit_ratio)
 %   returns the largest payload, in bytes, that can be sent messages_per_s
-%   times a second (1/s) with a duty cycle of at most limit_ratio (0 to 1).
-%   lora is the lora group of the inputs, as for airtime_s.
+%   times a second (1/s) with a duty cycle of at most limit_ratio (0 to 1),
+%   but never more than 255 bytes, the largest LoRa payload of the SX1262
+%   (datasheet Rev 1.2, Table 13-68). lora is the lora group of the
+%   inputs, as for airtime_s.
 arguments
     lora (1,1) struct
     messages_per_s (1,1) double
     limit_ratio (1,1) double
 end
+max_payload_bytes = 255;
 bytes = 0;
-while airtime_s(bytes + 1, lora) * messages_per_s <= limit_ratio
+while bytes < max_payload_bytes && airtime_s(bytes + 1, lora) * messages_per_s <= limit_ratio
     bytes = bytes + 1;
 end
 end
