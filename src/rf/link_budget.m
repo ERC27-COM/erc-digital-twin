@@ -31,5 +31,9 @@ received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_los
 
 results.driving.fspl_db = fspl;
 results.driving.tx_power_dbm = tx_power_dbm;
+results.driving.station_cable_loss_db = station.cable_loss_db.value;
+results.driving.station_antenna_gain_dbi = station.antenna_gain_dbi.value;
+results.driving.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
+results.driving.rover_cable_loss_db = rover.cable_loss_db.value;
 results.driving.margin_db = received_dbm - rover.sensitivity_dbm.value;
 end

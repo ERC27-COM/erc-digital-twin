@@ -55,3 +55,27 @@ verifyEqual(testCase, wide_results.driving.tx_power_dbm, 18, "AbsTol", 1e-9);
 verifyEqual(testCase, base_results.driving.margin_db - wide_results.driving.margin_db, ...
     2, "AbsTol", 1e-9);
 end
+
+function testCablesAndGainsHaveOneLineEachEnd(testCase)
+% Each end has its own numbers. Changing them from the base case
+% (station gain 2 dBi, cable 1 dB; rover gain 0 dBi, cable 1 dB) to
+%   station gain 7 dBi (+5), station cable 3 dB (-2),
+%   rover gain 11 dBi (+11), rover cable 5 dB (-4)
+% changes the margin by 5 - 2 + 11 - 4 = 10 dB.
+base = make_link_inputs();
+changed = base;
+changed.station.antenna_gain_dbi.value = 7;
+changed.station.cable_loss_db.value = 3;
+changed.rover.antenna_gain_dbi.value = 11;
+changed.rover.cable_loss_db.value = 5;
+
+base_results = link_budget(base);
+changed_results = link_budget(changed);
+
+verifyEqual(testCase, changed_results.driving.station_antenna_gain_dbi, 7);
+verifyEqual(testCase, changed_results.driving.station_cable_loss_db, 3);
+verifyEqual(testCase, changed_results.driving.rover_antenna_gain_dbi, 11);
+verifyEqual(testCase, changed_results.driving.rover_cable_loss_db, 5);
+verifyEqual(testCase, changed_results.driving.margin_db - base_results.driving.margin_db, ...
+    10, "AbsTol", 1e-9);
+end
