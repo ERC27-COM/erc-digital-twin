@@ -10,7 +10,9 @@ lines = splitlines(page);
 verifyEqual(testCase, lines(1), "Calculated, not yet tested outdoors");
 end
 
-function testAnswerStatesYesAndNamesTheAssumedNumbers(testCase)
+function testAnswerStatesYesAndListsNoInputByItsFileName(testCase)
+% The long list of "group.name = value" is gone from the top; the table of
+% assumed numbers further down holds every input with that name.
 inputs = make_link_inputs();
 page = results_page(link_budget(inputs));
 
@@ -19,11 +21,7 @@ answer = answer_section(page);
 verifySubstring(testCase, answer, "**Yes: all required jobs work at 100 m along the ground.**");
 for group = string(fieldnames(inputs))'
     for name = string(fieldnames(inputs.(group)))'
-        if inputs.(group).(name).label == "assumed"
-            verifySubstring(testCase, answer, group + "." + name);
-        else
-            verifyFalse(testCase, contains(answer, group + "." + name));
-        end
+        verifyFalse(testCase, contains(answer, group + "." + name));
     end
 end
 end
@@ -146,6 +144,28 @@ verifySubstring(testCase, base_answer, ...
     "Duty cycle of the required jobs sent from the station: 8.2%; from the rover: 4.6%; at most 10% is allowed for each end.");
 verifySubstring(testCase, busy_answer, ...
     "Duty cycle of the required jobs sent from the station: 8.2%; from the rover: 12.4%; at most 10% is allowed for each end.");
+end
+
+function testAnswerNamesOnlyTheBiggestGuessesInPlainWords(testCase)
+% The top names the biggest assumed numbers only: distance, required
+% margin, driving message size and driving message rate (issue #17, and
+% the comment on spec #12). It points to the table of assumed numbers for
+% the rest. The values come from the inputs, so a changed input changes the
+% sentence, and a rate of 1 reads "1 message per second".
+inputs = make_link_inputs();
+inputs.link.ground_distance_m.value = 150;
+inputs.link.required_margin_db.value = 25;
+inputs.driving.message_bytes.value = 12;
+inputs.driving.messages_per_s.value = 1.5;
+answer = answer_section(results_page(link_budget(inputs)));
+inputs.driving.messages_per_s.value = 1;
+slow_answer = answer_section(results_page(link_budget(inputs)));
+
+verifySubstring(testCase, answer, ...
+    "The answer depends most on these assumed numbers: the distance of 150 m, the required margin of 25 dB, the driving message size of 12 bytes and the driving message rate of 1.5 messages per second. The table of assumed numbers below lists all of them.");
+verifySubstring(testCase, slow_answer, "the driving message rate of 1 message per second.");
+verifyFalse(testCase, contains(answer, "frequency"));
+verifyFalse(testCase, contains(answer, "cable"));
 end
 
 function answer = answer_section(page)
@@ -340,18 +360,6 @@ left_out = join(lines(find(lines == "## Left out"):end), newline);
 verifySubstring(testCase, left_out, ...
     "Slower LoRa settings are left out: SF11 needs low data rate optimization, which is not modelled.");
 verifyFalse(testCase, contains(left_out, "NaN"));
-end
-
-function testAnswerShowsValueAndUnitOfEachAssumedNumber(testCase)
-inputs = make_link_inputs();
-inputs.station.cable_loss_db.value = 3.5;
-inputs.link.frequency_hz.value = 869525000;
-page = results_page(link_budget(inputs));
-
-answer = answer_section(page);
-
-verifySubstring(testCase, answer, "station.cable_loss_db = 3.5 dB");
-verifySubstring(testCase, answer, "link.frequency_hz = 869525000 Hz");
 end
 
 function testNoAnswerStatesTheMarginReasonOnce(testCase)

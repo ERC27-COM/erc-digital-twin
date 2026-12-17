@@ -16,14 +16,10 @@ end
 inputs = results.inputs;
 driving = results.driving;
 
-assumed_names = strings(1, 0);
-for group = string(fieldnames(inputs))'
-    for name = string(fieldnames(inputs.(group)))'
-        if string(inputs.(group).(name).label) == "assumed"
-            assumed_names(end+1) = sprintf("%s.%s = %.10g %s", group, name, ...
-                inputs.(group).(name).value, string(inputs.(group).(name).unit)); %#ok<AGROW>
-        end
-    end
+rate_per_s = inputs.driving.messages_per_s.value;
+rate_unit = "messages per second";
+if rate_per_s == 1
+    rate_unit = "message per second";
 end
 
 distance_m = inputs.link.ground_distance_m.value;
@@ -41,11 +37,6 @@ duty_sentence = sprintf("Duty cycle of the required jobs sent from the station: 
 if isnan(driving.max_message_bytes)
     largest_sentence = "No driving message fits within the duty cycle limit.";
 else
-    rate_per_s = inputs.driving.messages_per_s.value;
-    rate_unit = "messages per second";
-    if rate_per_s == 1
-        rate_unit = "message per second";
-    end
     largest_sentence = sprintf("Largest driving message that still fits at %g %s: %d bytes.", ...
         rate_per_s, rate_unit, driving.max_message_bytes);
 end
@@ -61,7 +52,9 @@ else
     slower_sentence = sprintf("Slower LoRa settings are left out: at SF%g, driving alone would use %.1f%% of the allowed %g%%; they are not calculated here.", ...
         next_sf, 100 * driving.duty_cycle_ratio_at_next_sf, limit_percent);
 end
-assumed_sentence = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
+assumed_sentence = sprintf("The answer depends most on these assumed numbers: the distance of %g m, the required margin of %g dB, the driving message size of %g bytes and the driving message rate of %g %s. The table of assumed numbers below lists all of them.", ...
+    distance_m, inputs.link.required_margin_db.value, inputs.driving.message_bytes.value, ...
+    rate_per_s, rate_unit);
 
 lines = [
     "Calculated, not yet tested outdoors"
