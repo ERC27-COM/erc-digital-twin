@@ -162,9 +162,9 @@ inputs.driving.message_bytes.value = 16;
 no_answer = answer_section(results_page(link_budget(inputs)));
 
 verifySubstring(testCase, yes_answer, "Driving commands to the rover: yes");
-verifySubstring(testCase, yes_answer, "Duty cycle 8.2% of the allowed 10%.");
+verifySubstring(testCase, yes_answer, "Duty cycle 8.2%; at most 10% is allowed.");
 verifySubstring(testCase, no_answer, "Driving commands to the rover: no");
-verifySubstring(testCase, no_answer, "Duty cycle 10.3% of the allowed 10%.");
+verifySubstring(testCase, no_answer, "Duty cycle 10.3%; at most 10% is allowed.");
 end
 
 function testAnswerShowsTheLargestDrivingMessageThatFits(testCase)
