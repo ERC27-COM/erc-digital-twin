@@ -645,6 +645,25 @@ times_ms = str2double(regexp(results.science_numbers.reason, "[\d.]+(?= ms)", "m
 verifyEqual(testCase, times_ms, [317.70 292.12], "AbsTol", 0.005);
 end
 
+function testRoverJobsGetNoForAWeakSignalFromTheRover(testCase)
+% A station sensitivity of -50 dBm leaves a margin of about -1 dB for the
+% jobs the rover sends (received power -51.2 dBm, hand calculation in
+% testStatusMarginUsesTheRoverTransmitterAndTheStationReceiver). Both
+% rover jobs get a no with a margin reason, while driving, which the rover
+% receives with its own sensitivity, stays a yes.
+inputs = make_link_inputs();
+inputs.station.sensitivity_dbm.value = -50;
+
+results = link_budget(inputs);
+
+verifyTrue(testCase, results.driving.ok);
+for job = ["status" "science_numbers"]
+    verifyFalse(testCase, results.(job).ok, job);
+    verifySubstring(testCase, results.(job).reason, "Margin");
+    verifyFalse(testCase, contains(results.(job).reason, "Duty cycle"));
+end
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
