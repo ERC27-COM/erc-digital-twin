@@ -111,7 +111,7 @@ function lines = input_sections(inputs)
 arguments
     inputs (1,1) struct
 end
-labels = ["assumed" "datasheet" "calculated" "measured"];
+labels = ["assumed" "rule" "datasheet" "calculated" "measured"];
 lines = strings(0, 1);
 for label = labels
     rows = strings(0, 1);

@@ -100,6 +100,23 @@ for group = string(fieldnames(inputs))'
 end
 end
 
+function testRuleNumbersHaveTheirOwnSectionAndAreNotGuesses(testCase)
+% A number with the label "rule" gets its own "### rule" section, after the
+% assumed ones, and is not named among the assumed numbers of the answer.
+inputs = make_link_inputs();
+inputs.link.duty_cycle_limit_ratio.label = "rule";
+page = results_page(link_budget(inputs));
+lines = splitlines(page);
+
+assumed_heading = find(lines == "### assumed");
+rule_heading = find(lines == "### rule");
+row = find(startsWith(lines, "| link.duty_cycle_limit_ratio |"));
+verifyNumElements(testCase, rule_heading, 1);
+verifyNumElements(testCase, row, 1);
+verifyTrue(testCase, assumed_heading < rule_heading && rule_heading < row);
+verifyFalse(testCase, contains(answer_section(page), "link.duty_cycle_limit_ratio"));
+end
+
 function testEveryInputRowShowsUnitAndSource(testCase)
 inputs = make_link_inputs();
 inputs.station.cable_loss_db.unit = "dB (test unit)";
