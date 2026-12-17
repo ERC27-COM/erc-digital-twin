@@ -20,3 +20,21 @@ results = link_budget(make_link_inputs());
 
 verifyEqual(testCase, results.driving.margin_db, expected_margin_db, "AbsTol", 0.06);
 end
+
+function testPathLossUsesRealPathIncludingHeights(testCase)
+% Station antenna 101 m above the rover antenna at 100 m along the ground
+% gives a path of sqrt(100^2 + 100^2) = 141.42 m, which is sqrt(2) times
+% the 100 m of a flat path. Free-space path loss goes with 20*log10(d), so
+% the loss rises by 20*log10(sqrt(2)) = 3.01 dB, independent of fspl_db.
+% The base case path is 100.005 m, so AbsTol 0.01 dB covers that rounding.
+flat = make_link_inputs();
+flat.station.antenna_height_m.value = 1;
+tall = flat;
+tall.station.antenna_height_m.value = 101;
+
+flat_results = link_budget(flat);
+tall_results = link_budget(tall);
+
+verifyEqual(testCase, tall_results.driving.fspl_db - flat_results.driving.fspl_db, ...
+    3.01, "AbsTol", 0.01);
+end

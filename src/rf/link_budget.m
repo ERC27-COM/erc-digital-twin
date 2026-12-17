@@ -9,7 +9,8 @@ function results = link_budget(inputs)
 %   suffix of the input name (_m metres, _hz hertz, _dbm dBm, _db dB,
 %   _dbi dBi).
 %
-%   results.driving.margin_db is the margin in dB.
+%   results.driving.fspl_db is the free-space path loss in dB over the real
+%   path between the antennas. results.driving.margin_db is the margin in dB.
 
 arguments
     inputs (1,1) struct
@@ -27,5 +28,6 @@ tx_power_dbm = station.tx_power_dbm.value - station.tx_power_tolerance_db.value;
 received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_loss_db.value ...
     - fspl + rover.antenna_gain_dbi.value - rover.cable_loss_db.value;
 
+results.driving.fspl_db = fspl;
 results.driving.margin_db = received_dbm - rover.sensitivity_dbm.value;
 end
