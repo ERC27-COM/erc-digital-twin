@@ -53,3 +53,24 @@ answer = answer_section(page);
 
 verifySubstring(testCase, answer, "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.");
 end
+
+function testPageShowsEachLossOnItsOwnLine(testCase)
+inputs = make_link_inputs();
+inputs.station.antenna_gain_dbi.value = 7;
+inputs.station.cable_loss_db.value = 3;
+inputs.rover.antenna_gain_dbi.value = 11;
+inputs.rover.cable_loss_db.value = 5;
+results = link_budget(inputs);
+
+page = results_page(results);
+
+verifySubstring(testCase, page, "| Transmit power, station (bad end of tolerance) | 20.0 | dBm |");
+verifySubstring(testCase, page, "| Antenna gain, station | 7.0 | dBi |");
+verifySubstring(testCase, page, "| Cable loss, station | 3.0 | dB |");
+verifySubstring(testCase, page, sprintf("| Free-space path loss | %.1f | dB |", results.driving.fspl_db));
+verifySubstring(testCase, page, "| Antenna gain, rover | 11.0 | dBi |");
+verifySubstring(testCase, page, "| Cable loss, rover | 5.0 | dB |");
+verifySubstring(testCase, page, sprintf("| Received power | %.1f | dBm |", results.driving.received_power_dbm));
+verifySubstring(testCase, page, "| Receiver sensitivity, rover | -122.0 | dBm |");
+verifySubstring(testCase, page, sprintf("| Margin | %.1f | dB |", results.driving.margin_db));
+end

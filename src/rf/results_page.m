@@ -44,6 +44,24 @@ lines = [
     "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice."
     ""
     "# Link budget results"
+    ""
+    "## Driving commands, station to rover"
+    ""
+    "| Line | Value | Unit |"
+    "|---|---|---|"
+    table_row("Transmit power, station (bad end of tolerance)", driving.tx_power_dbm, "dBm")
+    table_row("Antenna gain, station", driving.station_antenna_gain_dbi, "dBi")
+    table_row("Cable loss, station", driving.station_cable_loss_db, "dB")
+    table_row("Free-space path loss", driving.fspl_db, "dB")
+    table_row("Antenna gain, rover", driving.rover_antenna_gain_dbi, "dBi")
+    table_row("Cable loss, rover", driving.rover_cable_loss_db, "dB")
+    table_row("Received power", driving.received_power_dbm, "dBm")
+    table_row("Receiver sensitivity, rover", inputs.rover.sensitivity_dbm.value, "dBm")
+    table_row("Margin", driving.margin_db, "dB")
     ];
 page = join(lines, newline) + newline;
+end
+
+function row = table_row(label, value, unit)
+row = sprintf("| %s | %.1f | %s |", label, value, unit);
 end
