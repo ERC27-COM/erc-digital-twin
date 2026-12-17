@@ -45,11 +45,20 @@ function results = link_budget(inputs)
 %   to 1) are the duty cycle of all required jobs sent from that end: the
 %   driving messages for the station; the status and the science numbers
 %   added together for the rover.
+%   results.driving.gap_s (seconds) is the time between the end of one
+%   driving message and the start of the next, 1 / messages_per_s minus
+%   results.driving.sending_time_s. The rover cannot listen while it sends,
+%   so its messages must fit in that gap.
+%   results.science_numbers.piece_sending_time_s (seconds) is the sending
+%   time of one piece.
 %   results.status.ok and results.science_numbers.ok are true when
-%   results.status.margin_db is at least link.required_margin_db and
-%   results.rover_duty_cycle_ratio is at most link.duty_cycle_limit_ratio.
-%   reason is "" for a yes and for a no one sentence for each limit that
-%   is broken, the duty cycle sentence giving the total of the rover.
+%   results.status.margin_db is at least link.required_margin_db,
+%   results.rover_duty_cycle_ratio is at most link.duty_cycle_limit_ratio,
+%   and one message of the job (the status message, one science piece)
+%   takes no longer to send than results.driving.gap_s. reason is "" for a
+%   yes and for a no one sentence for each limit that is broken, the duty
+%   cycle sentence giving the total of the rover and the gap sentence
+%   giving the sending time and the gap in ms.
 %
 %   An input that is missing, has no value, unit, label or source, or is
 %   assumed without a why raises link_budget:invalidInput.
@@ -103,34 +112,50 @@ results.science_numbers.duty_cycle_ratio = results.science_numbers.piece_count .
 results.station_duty_cycle_ratio = results.driving.duty_cycle_ratio;
 results.rover_duty_cycle_ratio = results.status.duty_cycle_ratio ...
     + results.science_numbers.duty_cycle_ratio;
+results.driving.gap_s = 1 / inputs.driving.messages_per_s.value - results.driving.sending_time_s;
+results.science_numbers.piece_sending_time_s = sending_time_s( ...
+    inputs.science_numbers.piece_bytes.value, inputs.lora);
 [results.driving.ok, results.driving.reason] = job_answer(results.driving.margin_db, ...
-    results.station_duty_cycle_ratio, "", link);
+    results.station_duty_cycle_ratio, "", 0, Inf, link);
 rover_subject = " for the status and science numbers together";
 [results.status.ok, results.status.reason] = job_answer(results.status.margin_db, ...
-    results.rover_duty_cycle_ratio, rover_subject, link);
+    results.rover_duty_cycle_ratio, rover_subject, results.status.sending_time_s, ...
+    results.driving.gap_s, link);
 [results.science_numbers.ok, results.science_numbers.reason] = job_answer( ...
-    results.status.margin_db, results.rover_duty_cycle_ratio, rover_subject, link);
+    results.status.margin_db, results.rover_duty_cycle_ratio, rover_subject, ...
+    results.science_numbers.piece_sending_time_s, results.driving.gap_s, link);
 end
 
-function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subject, link)
+function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subject, ...
+        message_time_s, gap_s, link)
 %JOB_ANSWER Yes or no for one job, with the reason for a no.
 %   [ok, reason] = JOB_ANSWER(margin_db, duty_cycle_ratio, duty_cycle_subject,
-%   link) is true when margin_db (dB) is at least link.required_margin_db
-%   and duty_cycle_ratio (0 to 1, all required jobs sent from the same end)
-%   is at most link.duty_cycle_limit_ratio. reason is "" for a yes and for
-%   a no one sentence for each limit that is broken; duty_cycle_subject
-%   (text, "" or starting with a space) is added after "Duty cycle 12.40%"
-%   to say which jobs the number covers.
+%   message_time_s, gap_s, link) is true when margin_db (dB) is at least
+%   link.required_margin_db, duty_cycle_ratio (0 to 1, all required jobs
+%   sent from the same end) is at most link.duty_cycle_limit_ratio, and
+%   message_time_s (the sending time of the job's largest message, in
+%   seconds) is at most gap_s (the time between two driving messages, in
+%   seconds; Inf for a job that has no gap to fit). reason is "" for a yes
+%   and for a no one sentence for each limit that is broken;
+%   duty_cycle_subject (text, "" or starting with a space) is added after
+%   "Duty cycle 12.40%" to say which jobs the number covers.
 arguments
     margin_db (1,1) double
     duty_cycle_ratio (1,1) double
     duty_cycle_subject (1,1) string
+    message_time_s (1,1) double
+    gap_s (1,1) double
     link (1,1) struct
 end
 margin_ok = margin_db >= link.required_margin_db.value;
 duty_cycle_ok = duty_cycle_ratio <= link.duty_cycle_limit_ratio.value;
-ok = margin_ok && duty_cycle_ok;
+fits_gap = message_time_s <= gap_s;
+ok = margin_ok && duty_cycle_ok && fits_gap;
 reasons = strings(1, 0);
+if ~fits_gap
+    reasons(end+1) = sprintf("A message takes %.2f ms to send but only %.2f ms fit between two driving messages.", ...
+        1e3 * message_time_s, 1e3 * gap_s);
+end
 if ~margin_ok
     reasons(end+1) = sprintf("Margin %.2f dB is below the required %.2f dB.", ...
         margin_db, link.required_margin_db.value);

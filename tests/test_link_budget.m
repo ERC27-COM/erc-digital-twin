@@ -619,6 +619,32 @@ for job = ["status" "science_numbers"]
 end
 end
 
+function testRoverMessageMustFitBetweenTwoDrivingMessages(testCase)
+% A LoRa radio cannot listen while it sends, so a message from the rover
+% must fit in the time between the end of one driving message and the
+% start of the next. At 3 driving messages per second they start 1/3 s
+% apart, and one takes 0.041216 s (hand calculation in
+% testSendingTimeMatchesTheLoraFormula), so the gap is
+%   1/3 - 0.041216 = 0.292117 s.
+% A 200-byte science piece takes 0.317696 s, which does not fit: a no. A
+% 50-byte status message takes 0.097536 s, which does fit: a yes. At the
+% base 2 per second the gap is 0.5 - 0.041216 = 0.458784 s, so the same
+% piece fits. AbsTol 1e-6 only covers the rounding of the hand values.
+base_results = link_budget(make_link_inputs());
+inputs = make_link_inputs();
+inputs.driving.messages_per_s.value = 3;
+
+results = link_budget(inputs);
+
+verifyEqual(testCase, base_results.driving.gap_s, 0.458784, "AbsTol", 1e-6);
+verifyEqual(testCase, results.driving.gap_s, 0.292117, "AbsTol", 1e-6);
+verifyTrue(testCase, base_results.science_numbers.ok);
+verifyTrue(testCase, results.status.ok);
+verifyFalse(testCase, results.science_numbers.ok);
+times_ms = str2double(regexp(results.science_numbers.reason, "[\d.]+(?= ms)", "match"));
+verifyEqual(testCase, times_ms, [317.70 292.12], "AbsTol", 0.005);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
