@@ -32,7 +32,7 @@
   "lora": {
     "spreading_factor": {
       "value": 7,
-      "unit": "1",
+      "unit": "(no unit)",
       "label": "assumed",
       "source": "COM team link budget spec, GitHub issue 12",
       "why": "A low spreading factor keeps the sending time short; every step up roughly doubles it."
@@ -46,7 +46,7 @@
     },
     "coding_rate_index": {
       "value": 1,
-      "unit": "1 (1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8)",
+      "unit": "(no unit; 1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8)",
       "label": "assumed",
       "source": "COM team link budget spec, GitHub issue 12; CR numbering from Semtech SX1261/2 datasheet Rev 1.2, section 6.1.4",
       "why": "Coding rate 4/5 adds the least error correction and so the shortest sending time."
@@ -69,7 +69,7 @@
     },
     "messages_per_s": {
       "value": 2,
-      "unit": "1/s",
+      "unit": "messages per second",
       "label": "assumed",
       "source": "COM team link budget spec, GitHub issue 12",
       "why": "The rover gets a driving or stop message twice a second."
