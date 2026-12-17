@@ -28,6 +28,17 @@ for group = string(fieldnames(inputs))'
 end
 end
 
+function testAnswerStatesNoWithTheReason(testCase)
+inputs = make_link_inputs();
+inputs.rover.sensitivity_dbm.value = -50;
+results = link_budget(inputs);
+
+answer = answer_section(results_page(results));
+
+verifySubstring(testCase, answer, "Driving commands to the rover: no");
+verifySubstring(testCase, answer, results.driving.reason);
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);

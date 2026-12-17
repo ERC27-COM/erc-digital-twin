@@ -31,6 +31,9 @@ end
 answer = sprintf("Driving commands to the rover: %s. Margin %.1f dB at %g m along the ground; %.1f dB is required.", ...
     verdict, driving.margin_db, inputs.link.ground_distance_m.value, ...
     inputs.link.required_margin_db.value);
+if ~driving.ok
+    answer = answer + " " + driving.reason;
+end
 guesses = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
 
 lines = [
