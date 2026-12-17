@@ -42,12 +42,20 @@ _Avoid_: Task, data stream
 The share of time a radio is sending. The law limits it on some frequency bands.
 _Avoid_: Sending limit, airtime
 
+**Sending time**:
+How long the radio transmits to send one message, in seconds.
+_Avoid_: Airtime, time on air
+
+**Spreading factor (SF)**:
+LoRa's speed setting. One step up roughly doubles the **sending time**, but the receiver can read a weaker signal.
+_Avoid_: Speed, data rate
+
 **Short drop**:
 A brief loss of signal strength when the rover moves a little. Radio engineers call this fading.
 _Avoid_: Noise
 
 **Number label**:
-How a number is known: assumed, datasheet, calculated or measured.
+How a number is known: assumed, datasheet, rule (from a law or from the competition rules), calculated or measured.
 _Avoid_: Status, confidence
 
 **Results page**:

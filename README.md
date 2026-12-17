@@ -13,7 +13,9 @@ A digital twin of the rover radio links and the competition drone:
 
 ## Status
 
-Level 0: project setup. MATLAB project, folder structure and Git are in place. No models yet.
+Level 0: project setup. MATLAB project, folder structure and Git are in place.
+
+The radio link budget for driving commands is calculated but not yet tested outdoors. The drone models have not been started.
 
 ## How to run
 
