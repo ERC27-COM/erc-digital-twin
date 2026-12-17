@@ -1,6 +1,6 @@
 Calculated, not yet tested outdoors
 
-Driving commands to the rover: yes. Margin 70.8 dB at 100 m along the ground; 20.0 dB is required. Duty cycle 8.2%; at most 10% is allowed. Largest driving message that still fits at 2 messages per second: 15 bytes. The answer depends on these assumed numbers: link.ground_distance_m = 100 m, link.frequency_hz = 869525000 Hz, link.required_margin_db = 20 dB, lora.spreading_factor = 7 (no unit), lora.bandwidth_hz = 125000 Hz, lora.coding_rate_index = 1 (no unit; 1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8), lora.preamble_symbols = 8 symbols, driving.message_bytes = 10 bytes, driving.messages_per_s = 2 messages per second, status.message_bytes = 50 bytes, status.messages_per_s = 0.2 messages per second, station.antenna_gain_dbi = 2 dBi, station.cable_loss_db = 1 dB, station.antenna_height_m = 2 m, rover.antenna_gain_dbi = 0 dBi, rover.cable_loss_db = 1 dB, rover.antenna_height_m = 1 m.
+Driving commands to the rover: yes. Margin 70.8 dB at 100 m along the ground; 20.0 dB is required. Duty cycle 8.2%; at most 10% is allowed. Largest driving message that still fits at 2 messages per second: 15 bytes. The answer depends on these assumed numbers: link.ground_distance_m = 100 m, link.frequency_hz = 869525000 Hz, link.required_margin_db = 20 dB, lora.spreading_factor = 7 (no unit), lora.bandwidth_hz = 125000 Hz, lora.coding_rate_index = 1 (no unit; 1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8), lora.preamble_symbols = 8 symbols, driving.message_bytes = 10 bytes, driving.messages_per_s = 2 messages per second, status.message_bytes = 50 bytes, status.messages_per_s = 0.2 messages per second, science_numbers.total_bytes = 1000 bytes, science_numbers.within_s = 60 s, science_numbers.piece_bytes = 200 bytes, station.antenna_gain_dbi = 2 dBi, station.cable_loss_db = 1 dB, station.antenna_height_m = 2 m, rover.antenna_gain_dbi = 0 dBi, rover.cable_loss_db = 1 dB, rover.antenna_height_m = 1 m.
 
 The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 
@@ -37,6 +37,9 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 | driving.messages_per_s | 2 | messages per second | COM team link budget spec, GitHub issue 12 | The rover gets a driving or stop message twice a second. |
 | status.message_bytes | 50 | bytes | COM team link budget spec, GitHub issue 12 | Size of one status message the rover sends to the station. |
 | status.messages_per_s | 0.2 | messages per second | COM team link budget spec, GitHub issue 12 | The rover sends a status message every 5 seconds. |
+| science_numbers.total_bytes | 1000 | bytes | COM team link budget spec, GitHub issue 12 | Amount of science numbers the rover sends in one go; 1 kB is 1000 bytes. |
+| science_numbers.within_s | 60 | s | COM team link budget spec, GitHub issue 12 | The science numbers must reach the station within a minute. |
+| science_numbers.piece_bytes | 200 | bytes | COM team link budget spec, GitHub issue 12 | Science data is sent in pieces so that one piece fits between two driving messages. |
 | station.antenna_gain_dbi | 2 | dBi | COM team assumption; no station antenna chosen yet | A small gain is assumed until the station antenna is chosen. |
 | station.cable_loss_db | 1 | dB | COM team assumption; station not built yet | Placeholder for cable and connector loss until the station is built. |
 | station.antenna_height_m | 2 | m | COM team assumption; no mast chosen yet | Station antenna on a mast above the ground. |

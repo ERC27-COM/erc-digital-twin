@@ -540,6 +540,28 @@ for k = 1:numel(rates_per_s)
 end
 end
 
+function testScienceNumbersDutyCycle(testCase)
+% 1000 bytes in 200-byte pieces are 5 pieces. One piece takes 317.696 ms
+% to send (hand calculation in testSendingTimeMatchesTheLoraFormula), and
+% all of them are sent within 60 s, so
+%   duty cycle = 5 * 0.317696 s / 60 s = 1.58848 / 60 = 0.0264747.
+% Within 30 s it is twice as much, 0.0529493. AbsTol 1e-6 only covers the
+% rounding of the hand values.
+within_s = [60 30];
+expected_ratio = [0.0264747 0.0529493];
+
+for k = 1:numel(within_s)
+    inputs = make_link_inputs();
+    inputs.science_numbers.within_s.value = within_s(k);
+
+    results = link_budget(inputs);
+
+    verifyEqual(testCase, results.science_numbers.piece_count, 5);
+    verifyEqual(testCase, results.science_numbers.duty_cycle_ratio, expected_ratio(k), ...
+        "AbsTol", 1e-6, sprintf("within %g s", within_s(k)));
+end
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

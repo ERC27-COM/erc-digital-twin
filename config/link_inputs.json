@@ -91,6 +91,29 @@
       "why": "The rover sends a status message every 5 seconds."
     }
   },
+  "science_numbers": {
+    "total_bytes": {
+      "value": 1000,
+      "unit": "bytes",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "Amount of science numbers the rover sends in one go; 1 kB is 1000 bytes."
+    },
+    "within_s": {
+      "value": 60,
+      "unit": "s",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "The science numbers must reach the station within a minute."
+    },
+    "piece_bytes": {
+      "value": 200,
+      "unit": "bytes",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "Science data is sent in pieces so that one piece fits between two driving messages."
+    }
+  },
   "station": {
     "tx_power_dbm": {
       "value": 21,
