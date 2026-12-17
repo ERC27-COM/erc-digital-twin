@@ -13,7 +13,7 @@ function results = link_budget(inputs)
 %
 %   results.inputs is a copy of inputs. results.driving holds the lines of
 %   the calculation, in dB, dBm, dBi or seconds as the name suffix says:
-%   airtime_s (sending time of one driving message), duty_cycle_ratio
+%   sending_time_s (sending time of one driving message), duty_cycle_ratio
 %   (share of time spent sending the driving messages, 0 to 1),
 %   max_message_bytes (the largest driving message, in bytes, that keeps
 %   duty_cycle_ratio within the limit at the same message rate),
@@ -48,8 +48,8 @@ received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_los
     - path_loss_db + rover.antenna_gain_dbi.value - rover.cable_loss_db.value;
 
 results.inputs = inputs;
-results.driving.airtime_s = airtime_s(inputs.driving.message_bytes.value, inputs.lora);
-results.driving.duty_cycle_ratio = results.driving.airtime_s * inputs.driving.messages_per_s.value;
+results.driving.sending_time_s = sending_time_s(inputs.driving.message_bytes.value, inputs.lora);
+results.driving.duty_cycle_ratio = results.driving.sending_time_s * inputs.driving.messages_per_s.value;
 results.driving.max_message_bytes = largest_message_bytes(inputs.lora, ...
     inputs.driving.messages_per_s.value, link.duty_cycle_limit_ratio.value);
 results.driving.fspl_db = path_loss_db;
@@ -75,9 +75,9 @@ end
 results.driving.reason = join(reasons, " ");
 end
 
-function time_s = airtime_s(message_bytes, lora)
-%AIRTIME_S Sending time of one LoRa message, in seconds.
-%   time_s = AIRTIME_S(message_bytes, lora) returns the time on air of a
+function time_s = sending_time_s(message_bytes, lora)
+%SENDING_TIME_S Sending time of one LoRa message, in seconds.
+%   time_s = SENDING_TIME_S(message_bytes, lora) returns the time on air of a
 %   message of message_bytes bytes (payload only), by the equation in
 %   section 6.1.4 of the Semtech SX1261/2 datasheet Rev 1.2, for a packet
 %   with explicit header and payload CRC. lora is the lora group of the
@@ -117,19 +117,19 @@ function bytes = largest_message_bytes(lora, messages_per_s, limit_ratio)
 %   or NaN if not even an empty message fits, but never more than 255
 %   bytes, the largest LoRa payload of the SX1262
 %   (datasheet Rev 1.2, Table 13-68). lora is the lora group of the
-%   inputs, as for airtime_s.
+%   inputs, as for sending_time_s.
 arguments
     lora (1,1) struct
     messages_per_s (1,1) double
     limit_ratio (1,1) double
 end
 max_payload_bytes = 255;
-if airtime_s(0, lora) * messages_per_s > limit_ratio
+if sending_time_s(0, lora) * messages_per_s > limit_ratio
     bytes = NaN;
     return
 end
 bytes = 0;
-while bytes < max_payload_bytes && airtime_s(bytes + 1, lora) * messages_per_s <= limit_ratio
+while bytes < max_payload_bytes && sending_time_s(bytes + 1, lora) * messages_per_s <= limit_ratio
     bytes = bytes + 1;
 end
 end

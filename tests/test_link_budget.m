@@ -265,7 +265,7 @@ for k = 1:numel(message_bytes)
 
     results = link_budget(inputs);
 
-    verifyEqual(testCase, results.driving.airtime_s, expected_s(k), "AbsTol", 1e-6, ...
+    verifyEqual(testCase, results.driving.sending_time_s, expected_s(k), "AbsTol", 1e-6, ...
         sprintf("%d bytes", message_bytes(k)));
 end
 end

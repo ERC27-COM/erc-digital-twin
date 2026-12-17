@@ -43,7 +43,7 @@ for SF7 to SF12 without low data rate optimization, where PL is the payload in b
 
 Table 13-68 (page 92), LoRa PayloadLength: 0x00 to 0xFF, so 0 to 255 bytes.
 
-Used in `src/rf/link_budget.m` (`airtime_s`) and `tests/test_link_budget.m` (`testSendingTimeMatchesTheLoraFormula`).
+Used in `src/rf/link_budget.m` (`sending_time_s`) and `tests/test_link_budget.m` (`testSendingTimeMatchesTheLoraFormula`).
 
 ## Commission Implementing Decision (EU) 2025/105
 
