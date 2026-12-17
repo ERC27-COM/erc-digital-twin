@@ -824,6 +824,27 @@ verifyTrue(testCase, results.science_numbers.ok);
 verifyTrue(testCase, results.driving.ok);
 end
 
+function testRoverJobWithEveryLimitBrokenGivesOneSentenceForEach(testCase)
+% The help text promises one sentence for each limit that is broken. Break
+% all three for the science numbers at once: a station sensitivity of
+% -50 dBm (margin about -1 dB), one status message a second (the rover
+% uses 9.7536% + 2.64747% = 12.40%, testStatusAndScienceNumbersFitAloneButNotTogether)
+% and 3 driving messages a second (gap 0.292117 s against the 0.317696 s
+% of a piece, testRoverMessageMustFitBetweenTwoDrivingMessages).
+inputs = make_link_inputs();
+inputs.station.sensitivity_dbm.value = -50;
+inputs.status.messages_per_s.value = 1;
+inputs.driving.messages_per_s.value = 3;
+
+results = link_budget(inputs);
+
+reason = results.science_numbers.reason;
+verifyFalse(testCase, results.science_numbers.ok);
+verifyNumElements(testCase, strfind(reason, "fit between two driving messages"), 1);
+verifyNumElements(testCase, strfind(reason, "Margin"), 1);
+verifyNumElements(testCase, strfind(reason, "Duty cycle"), 1);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
