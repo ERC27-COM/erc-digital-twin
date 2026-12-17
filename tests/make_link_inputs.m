@@ -1,0 +1,30 @@
+function inputs = make_link_inputs()
+%MAKE_LINK_INPUTS Valid example input set for link_budget tests.
+%   inputs = MAKE_LINK_INPUTS() returns the input struct that link_budget
+%   expects, in the same shape as config/link_inputs.json after
+%   jsondecode. Each input is a struct with the fields value, unit, label,
+%   source and why. The numbers are for tests only; the real numbers live
+%   in config/link_inputs.json.
+%
+%   Units of the values are given by the unit field and by the name suffix
+%   (_m metres, _hz hertz, _dbm dBm, _db dB, _dbi dBi).
+
+inputs.link.ground_distance_m = make_input(100, "m", "assumed", "test", "test");
+inputs.link.frequency_hz = make_input(869.525e6, "Hz", "assumed", "test", "test");
+inputs.link.required_margin_db = make_input(20, "dB", "assumed", "test", "test");
+
+inputs.station.tx_power_dbm = make_input(21, "dBm", "datasheet", "test", "");
+inputs.station.tx_power_tolerance_db = make_input(1, "dB", "datasheet", "test", "");
+inputs.station.antenna_gain_dbi = make_input(2, "dBi", "assumed", "test", "test");
+inputs.station.cable_loss_db = make_input(1, "dB", "assumed", "test", "test");
+inputs.station.antenna_height_m = make_input(2, "m", "assumed", "test", "test");
+
+inputs.rover.sensitivity_dbm = make_input(-122, "dBm", "datasheet", "test", "");
+inputs.rover.antenna_gain_dbi = make_input(0, "dBi", "assumed", "test", "test");
+inputs.rover.cable_loss_db = make_input(1, "dB", "assumed", "test", "test");
+inputs.rover.antenna_height_m = make_input(1, "m", "assumed", "test", "test");
+end
+
+function s = make_input(value, unit, label, source, why)
+s = struct("value", value, "unit", unit, "label", label, "source", source, "why", why);
+end

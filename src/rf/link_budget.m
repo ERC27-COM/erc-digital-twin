@@ -1,0 +1,31 @@
+function results = link_budget(inputs)
+%LINK_BUDGET Radio link budget for driving commands, station to rover.
+%   results = LINK_BUDGET(inputs) calculates the received power and the
+%   margin for the driving commands sent from the station to the rover.
+%
+%   inputs is a struct in the shape of config/link_inputs.json: the groups
+%   link, station and rover, each holding inputs with the fields value,
+%   unit, label, source and why. Values are in the unit named by the
+%   suffix of the input name (_m metres, _hz hertz, _dbm dBm, _db dB,
+%   _dbi dBi).
+%
+%   results.driving.margin_db is the margin in dB.
+
+arguments
+    inputs (1,1) struct
+end
+
+link = inputs.link;
+station = inputs.station;
+rover = inputs.rover;
+
+height_difference_m = station.antenna_height_m.value - rover.antenna_height_m.value;
+path_m = hypot(link.ground_distance_m.value, height_difference_m);
+fspl = fspl_db(path_m, link.frequency_hz.value);
+
+tx_power_dbm = station.tx_power_dbm.value - station.tx_power_tolerance_db.value;
+received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_loss_db.value ...
+    - fspl + rover.antenna_gain_dbi.value - rover.cable_loss_db.value;
+
+results.driving.margin_db = received_dbm - rover.sensitivity_dbm.value;
+end
