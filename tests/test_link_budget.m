@@ -291,6 +291,34 @@ for k = 1:numel(rates_per_s)
 end
 end
 
+function testDrivingFitsJustUnderAndJustOverTheDutyCycleLimit(testCase)
+% The limit is 10% (see docs/references.md). Hand calculations as in
+% testSendingTimeMatchesTheLoraFormula, Nsymbol = 20.25 + 5*ceil((8*PL + 16)/28):
+%   15 bytes: ceil(136/28)=5 -> 45.25 symbols -> 46.336 ms, 2 per s: 9.2672%  -> yes
+%   16 bytes: ceil(144/28)=6 -> 50.25 symbols -> 51.456 ms, 2 per s: 10.2912% -> no
+%   10 bytes: 41.216 ms; 2.42 per s: 9.9743% -> yes; 2.43 per s: 10.0155% -> no
+% The margin is 70 dB, so only the duty cycle can turn the answer to no.
+cases = [15 2; 10 2.42];       % message bytes, messages per second: just under
+over_cases = [16 2; 10 2.43];  % just over
+
+for row = cases'
+    inputs = make_link_inputs();
+    inputs.driving.message_bytes.value = row(1);
+    inputs.driving.messages_per_s.value = row(2);
+
+    verifyTrue(testCase, link_budget(inputs).driving.ok, ...
+        sprintf("%d bytes, %g per s", row(1), row(2)));
+end
+for row = over_cases'
+    inputs = make_link_inputs();
+    inputs.driving.message_bytes.value = row(1);
+    inputs.driving.messages_per_s.value = row(2);
+
+    verifyFalse(testCase, link_budget(inputs).driving.ok, ...
+        sprintf("%d bytes, %g per s", row(1), row(2)));
+end
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

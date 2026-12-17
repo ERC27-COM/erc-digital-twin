@@ -20,8 +20,9 @@ function results = link_budget(inputs)
 %   (free-space path loss over the real path between the antennas, with
 %   their heights), rover_antenna_gain_dbi, rover_cable_loss_db,
 %   received_power_dbm and margin_db. ok is true when margin_db is at
-%   least link.required_margin_db; reason is "" for a yes and one
-%   sentence for a no.
+%   least link.required_margin_db and duty_cycle_ratio is at most
+%   link.duty_cycle_limit_ratio; reason is "" for a yes and for a no one
+%   sentence for each limit that is broken.
 %
 %   An input that is missing, has no value, unit, label or source, or is
 %   assumed without a why raises link_budget:invalidInput.
@@ -55,13 +56,19 @@ results.driving.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
 results.driving.rover_cable_loss_db = rover.cable_loss_db.value;
 results.driving.received_power_dbm = received_dbm;
 results.driving.margin_db = received_dbm - rover.sensitivity_dbm.value;
-results.driving.ok = results.driving.margin_db >= link.required_margin_db.value;
-if results.driving.ok
-    results.driving.reason = "";
-else
-    results.driving.reason = sprintf("Margin %.2f dB is below the required %.2f dB.", ...
+margin_ok = results.driving.margin_db >= link.required_margin_db.value;
+duty_cycle_ok = results.driving.duty_cycle_ratio <= link.duty_cycle_limit_ratio.value;
+results.driving.ok = margin_ok && duty_cycle_ok;
+reasons = strings(1, 0);
+if ~margin_ok
+    reasons(end+1) = sprintf("Margin %.2f dB is below the required %.2f dB.", ...
         results.driving.margin_db, link.required_margin_db.value);
 end
+if ~duty_cycle_ok
+    reasons(end+1) = sprintf("Duty cycle %.2f%% is above the allowed %.2f%%.", ...
+        100 * results.driving.duty_cycle_ratio, 100 * link.duty_cycle_limit_ratio.value);
+end
+results.driving.reason = join(reasons, " ");
 end
 
 function time_s = airtime_s(message_bytes, lora)
@@ -96,7 +103,7 @@ arguments
     inputs (1,1) struct
 end
 required = struct( ...
-    "link", ["ground_distance_m" "frequency_hz" "required_margin_db"], ...
+    "link", ["ground_distance_m" "frequency_hz" "required_margin_db" "duty_cycle_limit_ratio"], ...
     "lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
     "driving", ["message_bytes" "messages_per_s"], ...
     "station", ["tx_power_dbm" "tx_power_tolerance_db" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...

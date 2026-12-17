@@ -45,6 +45,18 @@ Table 13-68 (page 92), LoRa PayloadLength: 0x00 to 0xFF, so 0 to 255 bytes.
 
 Used in `src/rf/link_budget.m` (`airtime_s`) and `tests/test_link_budget.m` (`testSendingTimeMatchesTheLoraFormula`).
 
+## Commission Implementing Decision (EU) 2025/105
+
+Source: https://publications.europa.eu/resource/celex/32025D0105, fetched with the headers `Accept: application/xhtml+xml` and `Accept-Language: eng` (the EUR-Lex pages themselves answered with an empty bot-check page; the Official Journal text is the same document; fetched 2026-12-17).
+
+Annex, table of non-specific short-range devices, row 54: 869.4 - 869.65 MHz, 500 mW e.r.p., "Requirements on techniques to access spectrum and mitigate interference apply. Alternatively, a duty cycle <= 10 % applies." In force from 1 January 2020.
+
+The Annex defines duty cycle as the sum of the "on" times of a single transmitter divided by the observation period, which is a continuous hour unless the annex says otherwise.
+
+The 10% is therefore the limit for a radio that does not use the spectrum access techniques. The decision does not say what happens if it does.
+
+Used in `config/link_inputs.json` (`link.duty_cycle_limit_ratio`) and `tests/test_link_budget.m` (`testDrivingFitsJustUnderAndJustOverTheDutyCycleLimit`).
+
 ## Not opened
 
-Commission Implementing Decision (EU) 2025/105, band 54 (868 MHz band, 500 mW e.r.p., 10% duty cycle): EUR-Lex returned no content to the fetch, so it is source missing. Nothing in the code or inputs cites it yet.
+Nothing is source missing at the moment.
