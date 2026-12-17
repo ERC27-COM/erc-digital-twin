@@ -27,6 +27,24 @@ The spec of issue #12 says -124 dBm at SF7; the datasheet says -122 dBm and `con
 
 Used in `config/link_inputs.json`.
 
+## Semtech SX1261/2 datasheet — DS.SX1261-2.W.APP, Rev. 1.2, June 2019
+
+Source: https://cdn.sparkfun.com/assets/6/b/5/1/4/SX1262_datasheet.pdf (a copy of the Semtech datasheet; Semtech's own download link returned a web page, not the PDF. 111 pages; fetched, extracted with `pdftotext` and the equation page rendered as an image and read, 2026-12-17). The Heltec V3 uses the SX1262.
+
+Section 6.1.4, LoRa time on air (page 41). The equations are images in the PDF:
+
+```
+ToA = 2^SF / BW * Nsymbol                       (BW in kHz gives ToA in ms)
+Nsymbol = Npreamble + 4.25 + 8
+          + ceil( max(8*PL + N_bit_CRC - 4*SF + 8 + N_symbol_header, 0) / (4*SF) ) * (CR + 4)
+```
+
+for SF7 to SF12 without low data rate optimization, where PL is the payload in bytes, N_bit_CRC = 16 if CRC is on and 0 if not, and N_symbol_header = 20 with explicit header and 0 with implicit. With low data rate optimization the divisor is 4*(SF - 2). SF5 and SF6 use 6.25 instead of 4.25 and no "+ 8" in the ceil. CR is 1, 2, 3 or 4 for coding rates 4/5, 4/6, 4/7 and 4/8. Section 6.1.1.4: low data rate optimization is usually recommended when the symbol time is 16.38 ms or more.
+
+Table 13-68 (page 92), LoRa PayloadLength: 0x00 to 0xFF, so 0 to 255 bytes.
+
+Used in `src/rf/link_budget.m` (`airtime_s`) and `tests/test_link_budget.m` (`testSendingTimeMatchesTheLoraFormula`).
+
 ## Not opened
 
 Commission Implementing Decision (EU) 2025/105, band 54 (868 MHz band, 500 mW e.r.p., 10% duty cycle): EUR-Lex returned no content to the fetch, so it is source missing. Nothing in the code or inputs cites it yet.

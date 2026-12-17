@@ -5,13 +5,15 @@ function results = link_budget(inputs)
 %
 %   inputs is a struct in the shape of config/link_inputs.json: the groups
 %   link, station and rover, each holding inputs with the fields value,
-%   unit, label, source and why. Values are in the unit named by the
-%   suffix of the input name (_m metres, _hz hertz, _dbm dBm, _db dB,
-%   _dbi dBi).
+%   unit, label, source and why. The groups also include lora and driving.
+%   Values are in the unit named by the suffix of the input name (_m
+%   metres, _hz hertz, _dbm dBm, _db dB, _dbi dBi); lora and driving
+%   inputs are counts (spreading_factor, coding_rate_index,
+%   preamble_symbols, message_bytes).
 %
 %   results.inputs is a copy of inputs. results.driving holds the lines of
-%   the calculation, in dB, dBm or dBi as the name suffix says:
-%   tx_power_dbm (transmit power at the bad end of the datasheet
+%   the calculation, in dB, dBm, dBi or seconds as the name suffix says:
+%   airtime_s (sending time of one driving message), tx_power_dbm (transmit power at the bad end of the datasheet
 %   tolerance), station_antenna_gain_dbi, station_cable_loss_db, fspl_db
 %   (free-space path loss over the real path between the antennas, with
 %   their heights), rover_antenna_gain_dbi, rover_cable_loss_db,
@@ -41,6 +43,7 @@ received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_los
     - path_loss_db + rover.antenna_gain_dbi.value - rover.cable_loss_db.value;
 
 results.inputs = inputs;
+results.driving.airtime_s = airtime_s(inputs.driving.message_bytes.value, inputs.lora);
 results.driving.fspl_db = path_loss_db;
 results.driving.tx_power_dbm = tx_power_dbm;
 results.driving.station_cable_loss_db = station.cable_loss_db.value;
@@ -58,6 +61,30 @@ else
 end
 end
 
+function time_s = airtime_s(message_bytes, lora)
+%AIRTIME_S Sending time of one LoRa message, in seconds.
+%   time_s = AIRTIME_S(message_bytes, lora) returns the time on air of a
+%   message of message_bytes bytes (payload only), by the equation in
+%   section 6.1.4 of the Semtech SX1261/2 datasheet Rev 1.2, for a packet
+%   with explicit header and payload CRC. lora is the lora group of the
+%   inputs: spreading_factor (1), bandwidth_hz (Hz), coding_rate_index
+%   (1 for 4/5 up to 4 for 4/8) and preamble_symbols (symbols). Low data
+%   rate optimization is not modelled; it is only recommended for symbol
+%   times of 16.38 ms and more.
+arguments
+    message_bytes (1,1) double
+    lora (1,1) struct
+end
+sf = lora.spreading_factor.value;
+cr = lora.coding_rate_index.value;
+crc_bits = 16;
+header_symbols = 20;
+symbol_time_s = 2^sf / lora.bandwidth_hz.value;
+payload_symbols = ceil(max(8*message_bytes + crc_bits - 4*sf + 8 + header_symbols, 0) / (4*sf)) * (cr + 4);
+symbols = lora.preamble_symbols.value + 4.25 + 8 + payload_symbols;
+time_s = symbols * symbol_time_s;
+end
+
 function check_inputs(inputs)
 %CHECK_INPUTS Error if an input lacks a value, unit, label or source,
 %   or if an assumed input lacks a why. inputs is the struct given to
@@ -67,6 +94,8 @@ arguments
 end
 required = struct( ...
     "link", ["ground_distance_m" "frequency_hz" "required_margin_db"], ...
+    "lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
+    "driving", "message_bytes", ...
     "station", ["tx_power_dbm" "tx_power_tolerance_db" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
     "rover", ["sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"]);
 for group = string(fieldnames(required))'

@@ -244,6 +244,32 @@ verifyNumElements(testCase, numbers, 2);
 verifyNotEqual(testCase, numbers(1), numbers(2));
 end
 
+function testSendingTimeMatchesTheLoraFormula(testCase)
+% Semtech SX1261/2 datasheet Rev 1.2, section 6.1.4 (see docs/references.md),
+% hand calculated for SF7, 125 kHz, coding rate 4/5 (CR = 1), 8 preamble
+% symbols, explicit header, CRC on:
+%   symbol time = 2^7 / 125000 Hz = 1.024 ms
+%   Nsymbol = 8 + 4.25 + 8 + ceil((8*PL + 16 - 4*7 + 8 + 20) / (4*7)) * 5
+%           = 20.25 + 5 * ceil((8*PL + 16) / 28)
+%   10 bytes:  ceil( 96/28)= 4 -> 40.25 symbols -> 41.216 ms
+%   50 bytes:  ceil(416/28)=15 -> 95.25 symbols -> 97.536 ms
+%  200 bytes:  ceil(1616/28)=58 -> 310.25 symbols -> 317.696 ms
+% The formula is exact, so AbsTol 1e-6 s only covers the rounding of the
+% hand values to 1 microsecond. That is far inside the 1% the ticket allows.
+message_bytes = [10 50 200];
+expected_s = [0.041216 0.097536 0.317696];
+
+for k = 1:numel(message_bytes)
+    inputs = make_link_inputs();
+    inputs.driving.message_bytes.value = message_bytes(k);
+
+    results = link_budget(inputs);
+
+    verifyEqual(testCase, results.driving.airtime_s, expected_s(k), "AbsTol", 1e-6, ...
+        sprintf("%d bytes", message_bytes(k)));
+end
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

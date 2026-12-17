@@ -13,6 +13,13 @@ inputs.link.ground_distance_m = make_input(100, "m", "assumed", "test", "test");
 inputs.link.frequency_hz = make_input(869.525e6, "Hz", "assumed", "test", "test");
 inputs.link.required_margin_db = make_input(20, "dB", "assumed", "test", "test");
 
+inputs.lora.spreading_factor = make_input(7, "1", "assumed", "test", "test");
+inputs.lora.bandwidth_hz = make_input(125000, "Hz", "assumed", "test", "test");
+inputs.lora.coding_rate_index = make_input(1, "1", "assumed", "test", "test");
+inputs.lora.preamble_symbols = make_input(8, "symbols", "assumed", "test", "test");
+
+inputs.driving.message_bytes = make_input(10, "bytes", "assumed", "test", "test");
+
 inputs.station.tx_power_dbm = make_input(21, "dBm", "datasheet", "test", "");
 inputs.station.tx_power_tolerance_db = make_input(1, "dB", "datasheet", "test", "");
 inputs.station.antenna_gain_dbi = make_input(2, "dBi", "assumed", "test", "test");

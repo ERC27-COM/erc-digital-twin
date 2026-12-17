@@ -1,6 +1,6 @@
 Calculated, not yet tested outdoors
 
-Driving commands to the rover: yes. Margin 70.8 dB at 100 m along the ground; 20.0 dB is required. The answer depends on these assumed numbers: link.ground_distance_m = 100 m, link.frequency_hz = 869525000 Hz, link.required_margin_db = 20 dB, station.antenna_gain_dbi = 2 dBi, station.cable_loss_db = 1 dB, station.antenna_height_m = 2 m, rover.antenna_gain_dbi = 0 dBi, rover.cable_loss_db = 1 dB, rover.antenna_height_m = 1 m.
+Driving commands to the rover: yes. Margin 70.8 dB at 100 m along the ground; 20.0 dB is required. The answer depends on these assumed numbers: link.ground_distance_m = 100 m, link.frequency_hz = 869525000 Hz, link.required_margin_db = 20 dB, lora.spreading_factor = 7 1, lora.bandwidth_hz = 125000 Hz, lora.coding_rate_index = 1 1 (1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8), lora.preamble_symbols = 8 symbols, driving.message_bytes = 10 bytes, station.antenna_gain_dbi = 2 dBi, station.cable_loss_db = 1 dB, station.antenna_height_m = 2 m, rover.antenna_gain_dbi = 0 dBi, rover.cable_loss_db = 1 dB, rover.antenna_height_m = 1 m.
 
 The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 
@@ -29,6 +29,11 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 | link.ground_distance_m | 100 | m | COM team link budget spec, GitHub issue 12 | Distance along the ground between the station and the rover that the link must work over. |
 | link.frequency_hz | 869525000 | Hz | COM team choice; inside the 867-870 MHz range of Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1. Legal band: source missing, not checked here | A frequency in the European 868 MHz range that the example board supports; the legal band is not yet checked. |
 | link.required_margin_db | 20 | dB | COM team link budget spec, GitHub issue 12 | Leaves room for losses that this calculation does not include, such as short drops. |
+| lora.spreading_factor | 7 | 1 | COM team link budget spec, GitHub issue 12 | A low spreading factor keeps the sending time short; every step up roughly doubles it. |
+| lora.bandwidth_hz | 125000 | Hz | COM team link budget spec, GitHub issue 12; Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2), Table 3.5.2 gives the sensitivity at 125 kHz | The channel width at which the example board's sensitivity is given. |
+| lora.coding_rate_index | 1 | 1 (1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8) | COM team link budget spec, GitHub issue 12; CR numbering from Semtech SX1261/2 datasheet Rev 1.2, section 6.1.4 | Coding rate 4/5 adds the least error correction and so the shortest sending time. |
+| lora.preamble_symbols | 8 | symbols | COM team link budget spec, GitHub issue 12 | A short preamble keeps the sending time down; the formula adds 4.25 symbols to it. |
+| driving.message_bytes | 10 | bytes | COM team link budget spec, GitHub issue 12 | Size of one driving or stop message sent to the rover. |
 | station.antenna_gain_dbi | 2 | dBi | COM team assumption; no station antenna chosen yet | A small gain is assumed until the station antenna is chosen. |
 | station.cable_loss_db | 1 | dB | COM team assumption; station not built yet | Placeholder for cable and connector loss until the station is built. |
 | station.antenna_height_m | 2 | m | COM team assumption; no mast chosen yet | Station antenna on a mast above the ground. |
