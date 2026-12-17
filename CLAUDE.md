@@ -1,6 +1,6 @@
 ## Project conventions
 
-- Run tests with `/Applications/MATLAB_R2026a.app/bin/matlab -batch "openProject(pwd); runtests('tests')"`. The `openProject` part is required: without it src/ is not on the MATLAB path.
+- Run tests with `/Applications/MATLAB_R2026a.app/bin/matlab -batch "openProject(pwd); r = runtests('tests'); fprintf('PASSED=%d FAILED=%d\n', nnz([r.Passed]), nnz([r.Failed]))"`. For one file, use `runtests('tests/<file>.m')`. The `openProject` part is required: without it src/ is not on the MATLAB path. Start one MATLAB run per command, with a timeout of 300000 ms. On MATLAB error 5001, stop and tell me.
 - Code rules: CODING_STANDARDS.md.
 - Code review: start both review sub-agents (Standards and Spec) with model "opus" and effort "high". Tell the Standards sub-agent to open every newly cited source itself and check the number against it, not just against docs/references.md.
 - New domain terms: ask me before adding them to GLOSSARY.md.

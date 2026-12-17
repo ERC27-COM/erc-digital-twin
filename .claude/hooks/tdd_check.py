@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Code runs this before every file edit. It keeps the agent to one test at a time.
+"""Claude Code runs this before every file edit and shell command. It keeps the agent to one test at a time.
 
 It counts the new tests that are not committed yet:
   - adding a test is allowed only if that makes one
@@ -13,6 +13,16 @@ from pathlib import Path
 
 event = json.load(sys.stdin)
 edit = event["tool_input"]
+if event["tool_name"] == "Bash":  # a shell edit would skip the checks below
+    file = r"[^\s;|&]*\b(src|tests)/[^\s;|&]*\.m\b"
+    shell = rf">\s*{file}|\btee\b[^;|&]*{file}|\bsed\s+(-\w+\s+)*-i.*{file}"
+    script = r"write_text|open\([^)]*['\"][wa]\+?['\"]"
+    command = edit["command"]
+    if re.search(shell, command) or (re.search(script, command) and re.search(file, command)):
+        sys.exit(print("TDD check: change files in src/ and tests/ with the Edit or Write tool, "
+                       "not with a shell command, so that this check can see the change.",
+                       file=sys.stderr) or 2)
+    sys.exit(0)
 root = Path(os.environ["CLAUDE_PROJECT_DIR"]).resolve()
 path = Path(edit["file_path"]).resolve()
 folder = path.relative_to(root).parts[0] if root in path.parents else ""
