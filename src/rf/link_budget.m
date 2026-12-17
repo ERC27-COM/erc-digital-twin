@@ -49,7 +49,8 @@ received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_los
 
 results.inputs = inputs;
 results.driving.sending_time_s = sending_time_s(inputs.driving.message_bytes.value, inputs.lora);
-results.driving.duty_cycle_ratio = results.driving.sending_time_s * inputs.driving.messages_per_s.value;
+results.driving.duty_cycle_ratio = duty_cycle_ratio(inputs.driving.message_bytes.value, ...
+    inputs.lora, inputs.driving.messages_per_s.value);
 results.driving.max_message_bytes = largest_message_bytes(inputs.lora, ...
     inputs.driving.messages_per_s.value, link.duty_cycle_limit_ratio.value);
 results.driving.fspl_db = path_loss_db;
@@ -109,6 +110,20 @@ symbols = lora.preamble_symbols.value + 4.25 + 8 + payload_symbols;
 time_s = symbols * symbol_time_s;
 end
 
+function ratio = duty_cycle_ratio(message_bytes, lora, messages_per_s)
+%DUTY_CYCLE_RATIO Share of time spent sending one kind of message, 0 to 1.
+%   ratio = DUTY_CYCLE_RATIO(message_bytes, lora, messages_per_s) is the
+%   sending time of one message of message_bytes bytes (see sending_time_s,
+%   seconds) times messages_per_s (1/s). lora is the lora group of the
+%   inputs. The result is dimensionless.
+arguments
+    message_bytes (1,1) double
+    lora (1,1) struct
+    messages_per_s (1,1) double
+end
+ratio = sending_time_s(message_bytes, lora) * messages_per_s;
+end
+
 function bytes = largest_message_bytes(lora, messages_per_s, limit_ratio)
 %LARGEST_MESSAGE_BYTES Largest message that keeps the duty cycle in the limit.
 %   bytes = LARGEST_MESSAGE_BYTES(lora, messages_per_s, limit_ratio)
@@ -124,12 +139,12 @@ arguments
     limit_ratio (1,1) double
 end
 max_payload_bytes = 255;
-if sending_time_s(0, lora) * messages_per_s > limit_ratio
+if duty_cycle_ratio(0, lora, messages_per_s) > limit_ratio
     bytes = NaN;
     return
 end
 bytes = 0;
-while bytes < max_payload_bytes && sending_time_s(bytes + 1, lora) * messages_per_s <= limit_ratio
+while bytes < max_payload_bytes && duty_cycle_ratio(bytes + 1, lora, messages_per_s) <= limit_ratio
     bytes = bytes + 1;
 end
 end
