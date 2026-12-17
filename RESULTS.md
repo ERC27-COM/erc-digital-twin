@@ -1,6 +1,6 @@
 Calculated, not yet tested outdoors
 
-Driving commands to the rover: yes. Margin 70.8 dB at 100 m along the ground; 20.0 dB is required. The answer depends on these assumed numbers: link.ground_distance_m = 100 m, link.frequency_hz = 869525000 Hz, link.required_margin_db = 20 dB, link.duty_cycle_limit_ratio = 0.1 ratio, lora.spreading_factor = 7 1, lora.bandwidth_hz = 125000 Hz, lora.coding_rate_index = 1 1 (1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8), lora.preamble_symbols = 8 symbols, driving.message_bytes = 10 bytes, driving.messages_per_s = 2 1/s, station.antenna_gain_dbi = 2 dBi, station.cable_loss_db = 1 dB, station.antenna_height_m = 2 m, rover.antenna_gain_dbi = 0 dBi, rover.cable_loss_db = 1 dB, rover.antenna_height_m = 1 m.
+Driving commands to the rover: yes. Margin 70.8 dB at 100 m along the ground; 20.0 dB is required. Duty cycle 8.2% of the allowed 10%. The answer depends on these assumed numbers: link.ground_distance_m = 100 m, link.frequency_hz = 869525000 Hz, link.required_margin_db = 20 dB, link.duty_cycle_limit_ratio = 0.1 ratio, lora.spreading_factor = 7 1, lora.bandwidth_hz = 125000 Hz, lora.coding_rate_index = 1 1 (1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8), lora.preamble_symbols = 8 symbols, driving.message_bytes = 10 bytes, driving.messages_per_s = 2 1/s, station.antenna_gain_dbi = 2 dBi, station.cable_loss_db = 1 dB, station.antenna_height_m = 2 m, rover.antenna_gain_dbi = 0 dBi, rover.cable_loss_db = 1 dB, rover.antenna_height_m = 1 m.
 
 The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 

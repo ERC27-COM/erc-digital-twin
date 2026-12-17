@@ -32,12 +32,14 @@ else
     answer = sprintf("Driving commands to the rover: no. %s Distance: %g m along the ground.", ...
         driving.reason, distance_m);
 end
+duty_sentence = sprintf("Duty cycle %.1f%% of the allowed %g%%.", ...
+    100 * driving.duty_cycle_ratio, 100 * inputs.link.duty_cycle_limit_ratio.value);
 assumed_sentence = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
 
 lines = [
     "Calculated, not yet tested outdoors"
     ""
-    answer + " " + assumed_sentence
+    answer + " " + duty_sentence + " " + assumed_sentence
     ""
     "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice."
     ""

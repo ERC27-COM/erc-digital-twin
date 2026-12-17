@@ -135,6 +135,21 @@ for topic = topics
 end
 end
 
+function testAnswerShowsTheDutyCycleNextToYesOrNo(testCase)
+% Base inputs: 10 bytes twice a second use 2 * 41.216 ms = 8.2432% of the
+% time (hand calculation in test_link_budget), shown to one decimal as 8.2%.
+% 16 bytes twice a second use 10.2912%, shown as 10.3%. The limit is 10%.
+yes_answer = answer_section(results_page(link_budget(make_link_inputs())));
+inputs = make_link_inputs();
+inputs.driving.message_bytes.value = 16;
+no_answer = answer_section(results_page(link_budget(inputs)));
+
+verifySubstring(testCase, yes_answer, "Driving commands to the rover: yes");
+verifySubstring(testCase, yes_answer, "Duty cycle 8.2% of the allowed 10%.");
+verifySubstring(testCase, no_answer, "Driving commands to the rover: no");
+verifySubstring(testCase, no_answer, "Duty cycle 10.3% of the allowed 10%.");
+end
+
 function testAnswerShowsValueAndUnitOfEachAssumedNumber(testCase)
 inputs = make_link_inputs();
 inputs.station.cable_loss_db.value = 3.5;
