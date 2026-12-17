@@ -34,12 +34,13 @@ else
 end
 duty_sentence = sprintf("Duty cycle %.1f%% of the allowed %g%%.", ...
     100 * driving.duty_cycle_ratio, 100 * inputs.link.duty_cycle_limit_ratio.value);
+largest_sentence = sprintf("Largest driving message that still fits: %d bytes.", driving.max_message_bytes);
 assumed_sentence = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
 
 lines = [
     "Calculated, not yet tested outdoors"
     ""
-    answer + " " + duty_sentence + " " + assumed_sentence
+    answer + " " + duty_sentence + " " + largest_sentence + " " + assumed_sentence
     ""
     "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice."
     ""
