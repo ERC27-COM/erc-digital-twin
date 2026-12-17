@@ -4,6 +4,14 @@ Driving commands to the rover: yes. Margin 70.8 dB at 100 m along the ground; 20
 
 The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 
+| Job | Direction | Required | Works | Margin | Duty cycle | Reason |
+|---|---|---|---|---|---|---|
+| Driving and stop | station to rover | yes | yes |
+| Status | rover to station | yes | yes |
+| Science numbers | rover to station | yes | yes |
+| Science photo | rover to station | not known yet | no |
+| Video | rover to station | no, for comparison | no |
+
 # Link budget results
 
 ## Driving commands, station to rover

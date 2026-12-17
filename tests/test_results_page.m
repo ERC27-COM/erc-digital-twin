@@ -39,6 +39,31 @@ verifySubstring(testCase, answer, "Driving commands to the rover: no");
 verifySubstring(testCase, answer, results.driving.reason);
 end
 
+function testJobTableHasOneRowPerJobWithDirectionAndAnswer(testCase)
+% The five jobs of spec #12, in its order. Driving and stop go from the
+% station to the rover; the rest go from the rover to the station. At the
+% base inputs the three required jobs get a yes and the photo and the
+% video a no (hand calculations in test_link_budget). The photo is "not
+% known yet" as a requirement and the video is "no, for comparison".
+page = results_page(link_budget(make_link_inputs()));
+lines = splitlines(page);
+
+expected_starts = [
+    "| Driving and stop | station to rover | yes | yes |"
+    "| Status | rover to station | yes | yes |"
+    "| Science numbers | rover to station | yes | yes |"
+    "| Science photo | rover to station | not known yet | no |"
+    "| Video | rover to station | no, for comparison | no |"];
+positions = zeros(size(expected_starts));
+for k = 1:numel(expected_starts)
+    row = find(startsWith(lines, expected_starts(k)));
+    verifyNumElements(testCase, row, 1, expected_starts(k));
+    positions(k) = row;
+end
+verifyTrue(testCase, issorted(positions));
+verifyTrue(testCase, startsWith(lines(positions(1) - 2), "| Job | Direction | Required | Works |"));
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);
@@ -250,6 +275,8 @@ inputs = make_link_inputs();
 inputs.rover.sensitivity_dbm.value = -50;
 
 answer = answer_section(results_page(link_budget(inputs)));
+text_lines = splitlines(answer);
+answer_text = join(text_lines(~startsWith(text_lines, "|")), newline);
 
-verifyNumElements(testCase, strfind(answer, "Margin"), 1);
+verifyNumElements(testCase, strfind(answer_text, "Margin"), 1);
 end

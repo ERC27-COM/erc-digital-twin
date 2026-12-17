@@ -68,6 +68,8 @@ lines = [
     ""
     "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice."
     ""
+    job_table(results)
+    ""
     "# Link budget results"
     ""
     "## Driving commands, station to rover"
@@ -97,6 +99,39 @@ lines = [
     "- Added by later tickets: ground reflection, extra loss, the legal power limit, the status, science, photo and video jobs with their duty cycle, the total for each end, the check that one message fits between two driving messages, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m."
     ];
 page = join(lines, newline) + newline;
+end
+
+function lines = job_table(results)
+%JOB_TABLE Markdown lines of the job table, one row per job.
+%   lines = JOB_TABLE(results) returns the header and a row for each job:
+%   driving and stop, status, science numbers, science photo and video, in
+%   that order, with its direction, whether it is required and the yes or
+%   no from link_budget. results is the struct returned by link_budget.
+arguments
+    results (1,1) struct
+end
+names = ["Driving and stop" "Status" "Science numbers" "Science photo" "Video"];
+directions = ["station to rover" "rover to station" "rover to station" "rover to station" "rover to station"];
+required = ["yes" "yes" "yes" "not known yet" "no, for comparison"];
+fields = ["driving" "status" "science_numbers" "science_photo" "video"];
+lines = [
+    "| Job | Direction | Required | Works | Margin | Duty cycle | Reason |"
+    "|---|---|---|---|---|---|---|"];
+for k = 1:numel(names)
+    lines(end+1, 1) = sprintf("| %s | %s | %s | %s |", names(k), directions(k), ...
+        required(k), yes_or_no(results.(fields(k)).ok)); %#ok<AGROW>
+end
+end
+
+function text = yes_or_no(flag)
+%YES_OR_NO "yes" for true and "no" for false. flag is a logical scalar.
+arguments
+    flag (1,1) logical
+end
+text = "no";
+if flag
+    text = "yes";
+end
 end
 
 function row = table_row(label, value, unit)
