@@ -2,6 +2,24 @@ function tests = test_sending_time
 tests = functiontests(localfunctions);
 end
 
+function testUnsupportedSettingsRaiseTheDocumentedError(testCase)
+% The help text promises link_budget:unsupportedSetting for a spreading
+% factor below 7 (the datasheet has another equation for SF5 and SF6,
+% Rev 1.2 section 6.1.4) and for a symbol time of 16.38 ms or more. At
+% SF11 and 125 kHz the symbol time is 2^11 / 125000 Hz = 16.384 ms, over
+% the limit (section 6.1.1.4); at SF10 it is 8.192 ms, so SF10 is fine.
+for sf = [6 11]
+    lora = make_link_inputs().lora;
+    lora.spreading_factor.value = sf;
+
+    verifyError(testCase, @() sending_time_s(10, lora), "link_budget:unsupportedSetting", ...
+        sprintf("SF%d", sf));
+end
+lora = make_link_inputs().lora;
+lora.spreading_factor.value = 10;
+verifyGreaterThan(testCase, sending_time_s(10, lora), 0);
+end
+
 function testSendingTimeOfStatusAndScienceMessageSizes(testCase)
 % sending_time_s is a function of its own, so the status and science jobs
 % can ask for other message sizes than the driving message. Semtech
