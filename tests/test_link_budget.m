@@ -385,6 +385,19 @@ results = link_budget(inputs);
 verifyEqual(testCase, results.driving.max_message_bytes, 255);
 end
 
+function testNoDrivingMessageFitsGivesNaN(testCase)
+% At 100 messages per second even an empty message does not fit: its
+% payload part is ceil(16/28)=1 -> 20.25 + 5 = 25.25 symbols -> 25.856 ms,
+% and 100 * 25.856 ms = 258.56% of the time. NaN says "none", where 0
+% would read as "an empty message fits".
+inputs = make_link_inputs();
+inputs.driving.messages_per_s.value = 100;
+
+results = link_budget(inputs);
+
+verifyTrue(testCase, isnan(results.driving.max_message_bytes));
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
