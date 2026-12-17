@@ -99,3 +99,13 @@ received_dbm = 20 + 2 - 1 - Lbf_db + 0 - 1;
 inputs = make_link_inputs();
 inputs.rover.sensitivity_dbm.value = received_dbm - target_margin_db;
 end
+
+function testNoJustBelowMarginLimitGivesReason(testCase)
+inputs = inputs_with_margin(19.5);
+
+results = link_budget(inputs);
+
+verifyFalse(testCase, results.driving.ok);
+verifySubstring(testCase, results.driving.reason, "19.5 dB");
+verifySubstring(testCase, results.driving.reason, "20.0 dB");
+end

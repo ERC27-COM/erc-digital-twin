@@ -37,4 +37,10 @@ results.driving.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
 results.driving.rover_cable_loss_db = rover.cable_loss_db.value;
 results.driving.margin_db = received_dbm - rover.sensitivity_dbm.value;
 results.driving.ok = results.driving.margin_db >= link.required_margin_db.value;
+if results.driving.ok
+    results.driving.reason = "";
+else
+    results.driving.reason = sprintf("Margin %.1f dB is below the required %.1f dB.", ...
+        results.driving.margin_db, link.required_margin_db.value);
+end
 end
