@@ -205,6 +205,22 @@ for row = expected_rows'
 end
 end
 
+function testLeftOutDoesNotListTheBuiltJobsAsMissing(testCase)
+% The status, science, photo and video jobs, the total for each end and
+% the check that one message fits between two driving messages are on the
+% page now, so the "Left out" section must not promise them later, and its
+% question covers all required jobs and not only driving.
+page = results_page(link_budget(make_link_inputs()));
+lines = splitlines(page);
+left_out = join(lines(find(lines == "## Left out"):end), newline);
+
+verifySubstring(testCase, left_out, "do the required jobs (driving and stop, status and science numbers) work");
+for built = ["status, science, photo and video" "total for each end" ...
+        "one message fits between two driving messages"]
+    verifyFalse(testCase, contains(left_out, built), built);
+end
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);
@@ -309,10 +325,8 @@ left_out = join(lines(start:end), newline);
 
 % Left out by the spec, and the parts that later tickets add.
 topics = ["the hill" "short drops" "uneven ground" "other teams' radios" ...
-    "radio software" "ground reflection" "extra loss" "duty cycle" ...
-    "legal power limit" "status, science, photo and video" ...
-    "margin plot" "different LoRa settings" ...
-    "total for each end" "one message fits between two driving messages"];
+    "radio software" "ground reflection" "extra loss" ...
+    "legal power limit" "margin plot" "different LoRa settings"];
 for topic = topics
     verifySubstring(testCase, left_out, topic);
 end

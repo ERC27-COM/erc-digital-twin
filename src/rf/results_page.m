@@ -102,12 +102,12 @@ lines = [
     ""
     "## Left out"
     ""
-    "This page answers one question: do driving commands reach the rover at the distance above, in an open field. It does not answer the following."
+    "This page answers one question: do the required jobs (driving and stop, status and science numbers) work at the distance above, in an open field. It does not answer the following."
     ""
     "- Not calculated: the hill, short drops (fading), uneven ground and other teams' radios."
     "- The radio software that decides what is sent when."
     "- " + slower_sentence
-    "- Added by later tickets: ground reflection, extra loss, the legal power limit, the status, science, photo and video jobs with their duty cycle, the total for each end, the check that one message fits between two driving messages, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m."
+    "- Added by later tickets: ground reflection, extra loss, the legal power limit, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m."
     ];
 page = join(lines, newline) + newline;
 end
