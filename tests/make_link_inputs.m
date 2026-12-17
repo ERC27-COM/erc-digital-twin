@@ -12,7 +12,7 @@ function inputs = make_link_inputs()
 inputs.link.ground_distance_m = make_input(100, "m", "assumed", "test", "test");
 inputs.link.frequency_hz = make_input(869.525e6, "Hz", "assumed", "test", "test");
 inputs.link.required_margin_db = make_input(20, "dB", "assumed", "test", "test");
-inputs.link.duty_cycle_limit_ratio = make_input(0.1, "ratio", "assumed", "test", "test");
+inputs.link.duty_cycle_limit_ratio = make_input(0.1, "ratio", "rule", "test", "");
 
 inputs.lora.spreading_factor = make_input(7, "1", "assumed", "test", "test");
 inputs.lora.bandwidth_hz = make_input(125000, "Hz", "assumed", "test", "test");

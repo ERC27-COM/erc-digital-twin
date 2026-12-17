@@ -11,8 +11,8 @@
       "value": 869525000,
       "unit": "Hz",
       "label": "assumed",
-      "source": "COM team choice; inside the 867-870 MHz range of Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1. Legal band: source missing, not checked here",
-      "why": "A frequency in the European 868 MHz range that the example board supports; the legal band is not yet checked."
+      "source": "COM team choice; inside the 867-870 MHz range of Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1, and inside the 869.4-869.65 MHz of band 54 of Commission Implementing Decision (EU) 2025/105, Annex (see docs/references.md)",
+      "why": "A frequency in the European 868 MHz range that the example board supports and that the law allows (band 54); the choice itself is ours."
     },
     "required_margin_db": {
       "value": 20,
@@ -24,7 +24,7 @@
     "duty_cycle_limit_ratio": {
       "value": 0.1,
       "unit": "ratio",
-      "label": "assumed",
+      "label": "rule",
       "source": "Commission Implementing Decision (EU) 2025/105, Annex, band 54 (869.4-869.65 MHz): a duty cycle of at most 10 % applies as the alternative to spectrum access techniques; counted per transmitter over one hour. COM team link budget spec, GitHub issue 12. The competition's own limit is not checked here",
       "why": "The legal limit of the band, taken from the law and not measured; the stricter of the law and the competition rules would apply."
     }

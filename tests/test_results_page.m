@@ -81,7 +81,7 @@ inputs.station.cable_loss_db.label = "measured";
 page = results_page(link_budget(inputs));
 lines = splitlines(page);
 
-headings = ["### assumed" "### datasheet" "### measured"];
+headings = ["### assumed" "### rule" "### datasheet" "### measured"];
 positions = zeros(size(headings));
 for k = 1:numel(headings)
     positions(k) = find(lines == headings(k));
