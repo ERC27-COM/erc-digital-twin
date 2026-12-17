@@ -58,10 +58,44 @@ lines = [
     table_row("Received power", driving.received_power_dbm, "dBm")
     table_row("Receiver sensitivity, rover", inputs.rover.sensitivity_dbm.value, "dBm")
     table_row("Margin", driving.margin_db, "dB")
+    ""
+    "## Input numbers"
+    input_sections(inputs)
     ];
 page = join(lines, newline) + newline;
 end
 
 function row = table_row(label, value, unit)
 row = sprintf("| %s | %.1f | %s |", label, value, unit);
+end
+
+function lines = input_sections(inputs)
+% One section per number label, assumed first, each with a row per input.
+labels = ["assumed" "datasheet" "calculated" "measured"];
+lines = strings(0, 1);
+for label = labels
+    rows = strings(0, 1);
+    for group = string(fieldnames(inputs))'
+        for name = string(fieldnames(inputs.(group)))'
+            in = inputs.(group).(name);
+            if string(in.label) == label
+                why = "";
+                if isfield(in, "why")
+                    why = string(in.why);
+                end
+                rows(end+1, 1) = sprintf("| %s.%s | %.10g | %s | %s | %s |", ...
+                    group, name, in.value, string(in.unit), string(in.source), why); %#ok<AGROW>
+            end
+        end
+    end
+    if ~isempty(rows)
+        lines = [lines
+            ""
+            "### " + label
+            ""
+            "| Input | Value | Unit | Source | Why |"
+            "|---|---|---|---|---|"
+            rows]; %#ok<AGROW>
+    end
+end
 end

@@ -74,3 +74,28 @@ verifySubstring(testCase, page, sprintf("| Received power | %.1f | dBm |", resul
 verifySubstring(testCase, page, "| Receiver sensitivity, rover | -122.0 | dBm |");
 verifySubstring(testCase, page, sprintf("| Margin | %.1f | dB |", results.driving.margin_db));
 end
+
+function testInputsAreGroupedByLabelWithAssumedFirst(testCase)
+inputs = make_link_inputs();
+inputs.station.cable_loss_db.label = "measured";
+page = results_page(link_budget(inputs));
+lines = splitlines(page);
+
+headings = ["### assumed" "### datasheet" "### measured"];
+positions = zeros(size(headings));
+for k = 1:numel(headings)
+    positions(k) = find(lines == headings(k));
+end
+verifyTrue(testCase, issorted(positions));
+
+for group = string(fieldnames(inputs))'
+    for name = string(fieldnames(inputs.(group)))'
+        label = string(inputs.(group).(name).label);
+        row = find(startsWith(lines, "| " + group + "." + name + " |"));
+        verifyNumElements(testCase, row, 1);
+        own = find(headings == "### " + label);
+        upper = [positions(own + 1:end) numel(lines) + 1];
+        verifyTrue(testCase, row > positions(own) && row < upper(1), group + "." + name);
+    end
+end
+end
