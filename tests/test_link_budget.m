@@ -398,6 +398,17 @@ results = link_budget(inputs);
 verifyTrue(testCase, isnan(results.driving.max_message_bytes));
 end
 
+function testSettingNeedingLowDataRateOptimizationIsRejected(testCase)
+% At SF11 and 125 kHz the symbol time is 2^11 / 125000 Hz = 16.384 ms,
+% above the 16.38 ms from which the datasheet (Rev 1.2, section 6.1.1.4)
+% recommends low data rate optimization. link_budget does not model it,
+% so it must refuse instead of giving a wrong sending time.
+inputs = make_link_inputs();
+inputs.lora.spreading_factor.value = 11;
+
+verifyError(testCase, @() link_budget(inputs), "link_budget:unsupportedSetting");
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

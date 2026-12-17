@@ -83,8 +83,8 @@ function time_s = airtime_s(message_bytes, lora)
 %   with explicit header and payload CRC. lora is the lora group of the
 %   inputs: spreading_factor (1), bandwidth_hz (Hz), coding_rate_index
 %   (1 for 4/5 up to 4 for 4/8) and preamble_symbols (symbols). Low data
-%   rate optimization is not modelled; it is only recommended for symbol
-%   times of 16.38 ms and more.
+%   rate optimization is not modelled: a symbol time of 16.38 ms or more,
+%   where the datasheet recommends it, raises link_budget:unsupportedSetting.
 arguments
     message_bytes (1,1) double
     lora (1,1) struct
@@ -94,6 +94,11 @@ cr = lora.coding_rate_index.value;
 crc_bits = 16;
 header_symbols = 20;
 symbol_time_s = 2^sf / lora.bandwidth_hz.value;
+if symbol_time_s >= 16.38e-3
+    error("link_budget:unsupportedSetting", ...
+        "The symbol time %.2f ms needs low data rate optimization, which is not modelled.", ...
+        1e3 * symbol_time_s);
+end
 payload_symbols = ceil(max(8*message_bytes + crc_bits - 4*sf + 8 + header_symbols, 0) / (4*sf)) * (cr + 4);
 symbols = lora.preamble_symbols.value + 4.25 + 8 + payload_symbols;
 time_s = symbols * symbol_time_s;
