@@ -79,3 +79,23 @@ verifyEqual(testCase, changed_results.driving.rover_cable_loss_db, 5);
 verifyEqual(testCase, changed_results.driving.margin_db - base_results.driving.margin_db, ...
     10, "AbsTol", 1e-9);
 end
+
+function testYesJustAboveMarginLimit(testCase)
+inputs = inputs_with_margin(20.5);
+
+results = link_budget(inputs);
+
+verifyTrue(testCase, results.driving.ok);
+end
+
+function inputs = inputs_with_margin(target_margin_db)
+% Base inputs with the receiver sensitivity set so that the hand
+% calculated margin is target_margin_db. Hand calculation as in
+% testMarginAtReferenceDistance, but with the constant 32.45 (exact value
+% about 32.4478), so the error is below 0.01 dB, much less than the 0.5 dB
+% the tests keep from the 20 dB limit.
+Lbf_db = 32.45 + 20*log10(869.525) + 20*log10(0.100005);
+received_dbm = 20 + 2 - 1 - Lbf_db + 0 - 1;
+inputs = make_link_inputs();
+inputs.rover.sensitivity_dbm.value = received_dbm - target_margin_db;
+end
