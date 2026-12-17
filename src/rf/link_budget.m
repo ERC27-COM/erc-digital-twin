@@ -1,7 +1,9 @@
 function results = link_budget(inputs)
-%LINK_BUDGET Radio link budget for driving commands, station to rover.
-%   results = LINK_BUDGET(inputs) calculates the received power and the
-%   margin for the driving commands sent from the station to the rover.
+%LINK_BUDGET Radio link budget for the jobs between station and rover.
+%   results = LINK_BUDGET(inputs) calculates the received power, the margin
+%   and the duty cycle for the driving commands sent from the station to
+%   the rover, and for the status, science numbers, science photo and video
+%   sent from the rover to the station.
 %
 %   inputs is a struct in the shape of config/link_inputs.json: the groups
 %   link, station and rover, each holding inputs with the fields value,

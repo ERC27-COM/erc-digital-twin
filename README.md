@@ -15,7 +15,7 @@ A digital twin of the rover radio links and the competition drone:
 
 Level 0: project setup. MATLAB project, folder structure and Git are in place.
 
-The radio link budget for driving commands is calculated but not yet tested outdoors. The drone models have not been started.
+The radio link budget for the jobs between the station and the rover (driving, status, science numbers, photo and video) is calculated but not yet tested outdoors. The drone models have not been started.
 
 ## How to run
 
@@ -25,7 +25,7 @@ The radio link budget for driving commands is calculated but not yet tested outd
 
 ## Results
 
-- [Radio link results](RESULTS.md): do driving commands reach the rover? Calculated, not yet tested outdoors. Written by `scripts/write_results.m` from `config/link_inputs.json`.
+- [Radio link results](RESULTS.md): do the required jobs work over 100 m? Calculated, not yet tested outdoors. Written by `scripts/write_results.m` from `config/link_inputs.json`.
 - Altitude controller: coming with level 1.
 
 ## Requirements
