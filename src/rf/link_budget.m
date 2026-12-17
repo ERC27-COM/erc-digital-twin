@@ -48,7 +48,8 @@ end
 end
 
 function check_inputs(inputs)
-%CHECK_INPUTS Error if any input lacks a value, unit, label or source.
+%CHECK_INPUTS Error if an input lacks a value, unit, label or source,
+%   or if an assumed input lacks a why.
 for group = string(fieldnames(inputs))'
     for name = string(fieldnames(inputs.(group)))'
         in = inputs.(group).(name);
@@ -57,6 +58,10 @@ for group = string(fieldnames(inputs))'
                 error("link_budget:invalidInput", ...
                     "Input %s.%s has no %s.", group, name, field);
             end
+        end
+        if string(in.label) == "assumed" && (~isfield(in, "why") || strlength(string(in.why)) == 0)
+            error("link_budget:invalidInput", ...
+                "Input %s.%s is assumed but has no why.", group, name);
         end
     end
 end

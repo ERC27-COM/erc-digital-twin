@@ -141,3 +141,33 @@ for group = groups
     end
 end
 end
+
+function testAssumedInputWithoutWhyIsRejected(testCase)
+% Each assumed input needs one sentence on why. Datasheet inputs do not.
+base = make_link_inputs();
+for group = string(fieldnames(base))'
+    for name = string(fieldnames(base.(group)))'
+        if base.(group).(name).label ~= "assumed"
+            continue
+        end
+        without_why = base;
+        without_why.(group).(name) = rmfield(without_why.(group).(name), "why");
+        blank_why = base;
+        blank_why.(group).(name).why = "";
+        for broken = {without_why, blank_why}
+            try
+                link_budget(broken{1});
+                error_id = "";
+                message = "";
+            catch err
+                error_id = string(err.identifier);
+                message = string(err.message);
+            end
+            verifyEqual(testCase, error_id, "link_budget:invalidInput", ...
+                group + "." + name);
+            verifySubstring(testCase, message, group + "." + name);
+            verifySubstring(testCase, message, "why");
+        end
+    end
+end
+end
