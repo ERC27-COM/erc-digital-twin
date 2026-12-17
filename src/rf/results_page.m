@@ -66,7 +66,7 @@ lines = [
     ""
     "- Not calculated: the hill, short drops (fading), uneven ground and other teams' radios."
     "- The radio software that decides what is sent when."
-    "- Added by later tickets: ground reflection, extra loss, duty cycle and the legal power limit, the status, science, photo and video jobs, the largest driving message that fits, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m."
+    "- Added by later tickets: ground reflection, extra loss, duty cycle and the legal power limit, the status, science, photo and video jobs, the total for each end, the largest driving message that fits, the check that one message fits between two driving messages, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m."
     ];
 page = join(lines, newline) + newline;
 end
