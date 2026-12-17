@@ -39,7 +39,13 @@ duty_sentence = sprintf("Duty cycle %.1f%%; at most %g%% is allowed.", ...
 if isnan(driving.max_message_bytes)
     largest_sentence = "No driving message fits within the duty cycle limit.";
 else
-    largest_sentence = sprintf("Largest driving message that still fits: %d bytes.", driving.max_message_bytes);
+    rate_per_s = inputs.driving.messages_per_s.value;
+    rate_unit = "messages per second";
+    if rate_per_s == 1
+        rate_unit = "message per second";
+    end
+    largest_sentence = sprintf("Largest driving message that still fits at %g %s: %d bytes.", ...
+        rate_per_s, rate_unit, driving.max_message_bytes);
 end
 next_sf = inputs.lora.spreading_factor.value + 1;
 limit_percent = 100 * inputs.link.duty_cycle_limit_ratio.value;

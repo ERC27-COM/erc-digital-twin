@@ -175,8 +175,8 @@ inputs = make_link_inputs();
 inputs.driving.messages_per_s.value = 1;
 slow_answer = answer_section(results_page(link_budget(inputs)));
 
-verifySubstring(testCase, base_answer, "Largest driving message that still fits: 15 bytes.");
-verifySubstring(testCase, slow_answer, "Largest driving message that still fits: 50 bytes.");
+verifySubstring(testCase, base_answer, "Largest driving message that still fits at 2 messages per second: 15 bytes.");
+verifySubstring(testCase, slow_answer, "Largest driving message that still fits at 1 message per second: 50 bytes.");
 end
 
 function testAnswerSaysWhenNoDrivingMessageFits(testCase)
