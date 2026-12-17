@@ -845,6 +845,23 @@ verifyNumElements(testCase, strfind(reason, "Margin"), 1);
 verifyNumElements(testCase, strfind(reason, "Duty cycle"), 1);
 end
 
+function testPhotoYesDoesNotTurnARequiredNoIntoAYes(testCase)
+% 16-byte driving messages twice a second use 10.2912% of the station's
+% time (testNoForDutyCycleGivesReasonWithBothNumbers), so driving is a
+% no and the required answer is a no. A 400-byte photo gets a yes on its
+% own (testSmallPhotoGetsAYes), and that yes must not change the answer
+% for the required jobs.
+inputs = make_link_inputs();
+inputs.driving.message_bytes.value = 16;
+inputs.science_photo.total_bytes.value = 400;
+
+results = link_budget(inputs);
+
+verifyTrue(testCase, results.science_photo.ok);
+verifyFalse(testCase, results.driving.ok);
+verifyFalse(testCase, results.required_ok);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
