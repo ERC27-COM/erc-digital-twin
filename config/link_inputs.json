@@ -1,0 +1,92 @@
+{
+  "link": {
+    "ground_distance_m": {
+      "value": 100,
+      "unit": "m",
+      "label": "assumed",
+      "source": "COM team requirement for this link budget",
+      "why": "Distance along the ground between the station and the rover that the link must work over."
+    },
+    "frequency_hz": {
+      "value": 869525000,
+      "unit": "Hz",
+      "label": "assumed",
+      "source": "COM team choice; inside the 867-870 MHz range of Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2, document Rev 1.1), Table 3.5.1. Legal band: source missing, not checked here",
+      "why": "A frequency in the European 868 MHz range that the example board supports; the legal band is not yet checked."
+    },
+    "required_margin_db": {
+      "value": 20,
+      "unit": "dB",
+      "label": "assumed",
+      "source": "COM team requirement for this link budget",
+      "why": "Leaves room for losses that this calculation does not include, such as short drops."
+    }
+  },
+  "station": {
+    "tx_power_dbm": {
+      "value": 21,
+      "unit": "dBm",
+      "label": "datasheet",
+      "source": "Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2, document Rev 1.1), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm",
+      "why": ""
+    },
+    "tx_power_tolerance_db": {
+      "value": 1,
+      "unit": "dB",
+      "label": "datasheet",
+      "source": "Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2, document Rev 1.1), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm",
+      "why": ""
+    },
+    "antenna_gain_dbi": {
+      "value": 2,
+      "unit": "dBi",
+      "label": "assumed",
+      "source": "COM team assumption; no station antenna chosen yet",
+      "why": "A small gain is assumed until the station antenna is chosen."
+    },
+    "cable_loss_db": {
+      "value": 1,
+      "unit": "dB",
+      "label": "assumed",
+      "source": "COM team assumption; station not built yet",
+      "why": "Placeholder for cable and connector loss until the station is built."
+    },
+    "antenna_height_m": {
+      "value": 2,
+      "unit": "m",
+      "label": "assumed",
+      "source": "COM team assumption; no mast chosen yet",
+      "why": "Station antenna on a mast above the ground."
+    }
+  },
+  "rover": {
+    "sensitivity_dbm": {
+      "value": -122,
+      "unit": "dBm",
+      "label": "datasheet",
+      "source": "Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2, document Rev 1.1), Table 3.5.2, SF7, 125 kHz bandwidth: -122 dBm",
+      "why": ""
+    },
+    "antenna_gain_dbi": {
+      "value": 0,
+      "unit": "dBi",
+      "label": "assumed",
+      "source": "COM team assumption; no rover antenna chosen yet",
+      "why": "A simple antenna with no gain is assumed until the rover antenna is chosen."
+    },
+    "cable_loss_db": {
+      "value": 1,
+      "unit": "dB",
+      "label": "assumed",
+      "source": "COM team assumption; rover not built yet",
+      "why": "Placeholder for cable and connector loss until the rover is built."
+    },
+    "antenna_height_m": {
+      "value": 1,
+      "unit": "m",
+      "label": "assumed",
+      "source": "COM team assumption; rover antenna mounting not chosen yet",
+      "why": "Rover antenna about one metre above the ground."
+    }
+  }
+}

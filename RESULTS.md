@@ -1,0 +1,53 @@
+Calculated, not yet tested outdoors
+
+Driving commands to the rover: yes. Margin 70.8 dB at 100 m along the ground; 20.0 dB is required. The answer depends on these assumed numbers: link.ground_distance_m, link.frequency_hz, link.required_margin_db, station.antenna_gain_dbi, station.cable_loss_db, station.antenna_height_m, rover.antenna_gain_dbi, rover.cable_loss_db, rover.antenna_height_m.
+
+The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
+
+# Link budget results
+
+## Driving commands, station to rover
+
+| Line | Value | Unit |
+|---|---|---|
+| Transmit power, station (bad end of tolerance) | 20.0 | dBm |
+| Antenna gain, station | 2.0 | dBi |
+| Cable loss, station | 1.0 | dB |
+| Free-space path loss | 71.2 | dB |
+| Antenna gain, rover | 0.0 | dBi |
+| Cable loss, rover | 1.0 | dB |
+| Received power | -51.2 | dBm |
+| Receiver sensitivity, rover | -122.0 | dBm |
+| Margin | 70.8 | dB |
+
+## Input numbers
+
+### assumed
+
+| Input | Value | Unit | Source | Why |
+|---|---|---|---|---|
+| link.ground_distance_m | 100 | m | COM team requirement for this link budget | Distance along the ground between the station and the rover that the link must work over. |
+| link.frequency_hz | 869525000 | Hz | COM team choice; inside the 867-870 MHz range of Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2, document Rev 1.1), Table 3.5.1. Legal band: source missing, not checked here | A frequency in the European 868 MHz range that the example board supports; the legal band is not yet checked. |
+| link.required_margin_db | 20 | dB | COM team requirement for this link budget | Leaves room for losses that this calculation does not include, such as short drops. |
+| station.antenna_gain_dbi | 2 | dBi | COM team assumption; no station antenna chosen yet | A small gain is assumed until the station antenna is chosen. |
+| station.cable_loss_db | 1 | dB | COM team assumption; station not built yet | Placeholder for cable and connector loss until the station is built. |
+| station.antenna_height_m | 2 | m | COM team assumption; no mast chosen yet | Station antenna on a mast above the ground. |
+| rover.antenna_gain_dbi | 0 | dBi | COM team assumption; no rover antenna chosen yet | A simple antenna with no gain is assumed until the rover antenna is chosen. |
+| rover.cable_loss_db | 1 | dB | COM team assumption; rover not built yet | Placeholder for cable and connector loss until the rover is built. |
+| rover.antenna_height_m | 1 | m | COM team assumption; rover antenna mounting not chosen yet | Rover antenna about one metre above the ground. |
+
+### datasheet
+
+| Input | Value | Unit | Source | Why |
+|---|---|---|---|---|
+| station.tx_power_dbm | 21 | dBm | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2, document Rev 1.1), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm |  |
+| station.tx_power_tolerance_db | 1 | dB | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2, document Rev 1.1), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm |  |
+| rover.sensitivity_dbm | -122 | dBm | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2, document Rev 1.1), Table 3.5.2, SF7, 125 kHz bandwidth: -122 dBm |  |
+
+## Left out
+
+This page answers one question: do driving commands reach the rover at the distance above, in an open field. It does not answer the following.
+
+- Not calculated: the hill, short drops (fading), uneven ground and other teams' radios.
+- The radio software that decides what is sent when.
+- Added by later tickets: ground reflection, extra loss, duty cycle and the legal power limit, the status, science, photo and video jobs, the largest driving message that fits, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m.
