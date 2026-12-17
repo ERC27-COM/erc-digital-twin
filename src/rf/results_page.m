@@ -11,6 +11,34 @@ arguments
     results (1,1) struct
 end
 
-lines = "Calculated, not yet tested outdoors";
+inputs = results.inputs;
+driving = results.driving;
+
+assumed_names = strings(1, 0);
+for group = string(fieldnames(inputs))'
+    for name = string(fieldnames(inputs.(group)))'
+        if string(inputs.(group).(name).label) == "assumed"
+            assumed_names(end+1) = group + "." + name; %#ok<AGROW>
+        end
+    end
+end
+
+if driving.ok
+    verdict = "yes";
+else
+    verdict = "no";
+end
+answer = sprintf("Driving commands to the rover: %s. Margin %.1f dB at %g m along the ground; %.1f dB is required.", ...
+    verdict, driving.margin_db, inputs.link.ground_distance_m.value, ...
+    inputs.link.required_margin_db.value);
+guesses = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
+
+lines = [
+    "Calculated, not yet tested outdoors"
+    ""
+    answer + " " + guesses
+    ""
+    "# Link budget results"
+    ];
 page = join(lines, newline) + newline;
 end
