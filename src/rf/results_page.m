@@ -39,6 +39,8 @@ if isnan(driving.max_message_bytes)
 else
     largest_sentence = sprintf("Largest driving message that still fits: %d bytes.", driving.max_message_bytes);
 end
+slower_sentence = sprintf("Slower LoRa settings are left out: at SF%g, driving alone already breaks the %g%% limit.", ...
+    inputs.lora.spreading_factor.value + 1, 100 * inputs.link.duty_cycle_limit_ratio.value);
 assumed_sentence = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
 
 lines = [
@@ -73,7 +75,8 @@ lines = [
     ""
     "- Not calculated: the hill, short drops (fading), uneven ground and other teams' radios."
     "- The radio software that decides what is sent when."
-    "- Added by later tickets: ground reflection, extra loss, duty cycle and the legal power limit, the status, science, photo and video jobs, the total for each end, the largest driving message that fits, the check that one message fits between two driving messages, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m."
+    "- " + slower_sentence
+    "- Added by later tickets: ground reflection, extra loss, the legal power limit, the status, science, photo and video jobs with their duty cycle, the total for each end, the check that one message fits between two driving messages, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m."
     ];
 page = join(lines, newline) + newline;
 end

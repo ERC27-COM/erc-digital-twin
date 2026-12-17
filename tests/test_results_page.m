@@ -174,6 +174,17 @@ verifySubstring(testCase, answer, "No driving message fits within the duty cycle
 verifyFalse(testCase, contains(answer, "NaN"));
 end
 
+function testPageSaysWhySlowerSettingsAreLeftOut(testCase)
+% Driving alone uses 14.4% at SF8 (hand calculation in test_link_budget,
+% testSlowerSpreadingFactorBreaksTheDutyCycleLimit), over the 10% limit.
+page = results_page(link_budget(make_link_inputs()));
+lines = splitlines(page);
+left_out = join(lines(find(lines == "## Left out"):end), newline);
+
+verifySubstring(testCase, left_out, ...
+    "Slower LoRa settings are left out: at SF8, driving alone already breaks the 10% limit.");
+end
+
 function testAnswerShowsValueAndUnitOfEachAssumedNumber(testCase)
 inputs = make_link_inputs();
 inputs.station.cable_loss_db.value = 3.5;

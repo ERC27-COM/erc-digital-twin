@@ -57,4 +57,5 @@ This page answers one question: do driving commands reach the rover at the dista
 
 - Not calculated: the hill, short drops (fading), uneven ground and other teams' radios.
 - The radio software that decides what is sent when.
-- Added by later tickets: ground reflection, extra loss, duty cycle and the legal power limit, the status, science, photo and video jobs, the total for each end, the largest driving message that fits, the check that one message fits between two driving messages, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m.
+- Slower LoRa settings are left out: at SF8, driving alone already breaks the 10% limit.
+- Added by later tickets: ground reflection, extra loss, the legal power limit, the status, science, photo and video jobs with their duty cycle, the total for each end, the check that one message fits between two driving messages, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m.
