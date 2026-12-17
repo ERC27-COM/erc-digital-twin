@@ -199,3 +199,15 @@ inputs.station.cable_loss_db.label = "guess";
 
 verifyError(testCase, @() link_budget(inputs), "link_budget:invalidInput");
 end
+
+function testBlankTextIsRejected(testCase)
+% A unit or source made of spaces, or an empty string, explains nothing.
+for field = ["unit" "source"]
+    for blank = ["" "   "]
+        inputs = make_link_inputs();
+        inputs.station.cable_loss_db.(field) = blank;
+
+        verifyError(testCase, @() link_budget(inputs), "link_budget:invalidInput");
+    end
+end
+end

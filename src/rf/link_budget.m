@@ -70,6 +70,12 @@ for group = string(fieldnames(inputs))'
                     "Input %s.%s has no %s.", group, name, field);
             end
         end
+        for field = ["unit" "source"]
+            if strlength(strip(string(in.(field)))) == 0
+                error("link_budget:invalidInput", ...
+                    "Input %s.%s has a blank %s.", group, name, field);
+            end
+        end
         if ~ismember(string(in.label), ["assumed" "datasheet" "calculated" "measured"])
             error("link_budget:invalidInput", ...
                 "Input %s.%s has the unknown number label %s.", group, name, string(in.label));
