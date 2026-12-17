@@ -15,6 +15,8 @@ function results = link_budget(inputs)
 %   the calculation, in dB, dBm, dBi or seconds as the name suffix says:
 %   airtime_s (sending time of one driving message), duty_cycle_ratio
 %   (share of time spent sending the driving messages, 0 to 1),
+%   max_message_bytes (the largest driving message, in bytes, that keeps
+%   duty_cycle_ratio within the limit at the same message rate),
 %   tx_power_dbm (transmit power at the bad end of the datasheet
 %   tolerance), station_antenna_gain_dbi, station_cable_loss_db, fspl_db
 %   (free-space path loss over the real path between the antennas, with
@@ -48,6 +50,8 @@ received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_los
 results.inputs = inputs;
 results.driving.airtime_s = airtime_s(inputs.driving.message_bytes.value, inputs.lora);
 results.driving.duty_cycle_ratio = results.driving.airtime_s * inputs.driving.messages_per_s.value;
+results.driving.max_message_bytes = largest_message_bytes(inputs.lora, ...
+    inputs.driving.messages_per_s.value, link.duty_cycle_limit_ratio.value);
 results.driving.fspl_db = path_loss_db;
 results.driving.tx_power_dbm = tx_power_dbm;
 results.driving.station_cable_loss_db = station.cable_loss_db.value;
@@ -93,6 +97,23 @@ symbol_time_s = 2^sf / lora.bandwidth_hz.value;
 payload_symbols = ceil(max(8*message_bytes + crc_bits - 4*sf + 8 + header_symbols, 0) / (4*sf)) * (cr + 4);
 symbols = lora.preamble_symbols.value + 4.25 + 8 + payload_symbols;
 time_s = symbols * symbol_time_s;
+end
+
+function bytes = largest_message_bytes(lora, messages_per_s, limit_ratio)
+%LARGEST_MESSAGE_BYTES Largest message that keeps the duty cycle in the limit.
+%   bytes = LARGEST_MESSAGE_BYTES(lora, messages_per_s, limit_ratio)
+%   returns the largest payload, in bytes, that can be sent messages_per_s
+%   times a second (1/s) with a duty cycle of at most limit_ratio (0 to 1).
+%   lora is the lora group of the inputs, as for airtime_s.
+arguments
+    lora (1,1) struct
+    messages_per_s (1,1) double
+    limit_ratio (1,1) double
+end
+bytes = 0;
+while airtime_s(bytes + 1, lora) * messages_per_s <= limit_ratio
+    bytes = bytes + 1;
+end
 end
 
 function check_inputs(inputs)

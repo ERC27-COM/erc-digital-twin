@@ -350,6 +350,28 @@ verifySubstring(testCase, results.driving.reason, "Margin");
 verifySubstring(testCase, results.driving.reason, "Duty cycle");
 end
 
+function testLargestDrivingMessageThatFits(testCase)
+% Hand calculations with Nsymbol = 20.25 + 5*ceil((8*PL + 16)/28) and a
+% symbol time of 1.024 ms, against the 10% limit:
+%   2 per s: 15 bytes 46.336 ms -> 9.2672%; 16 bytes 51.456 ms -> 10.2912%.
+%            The largest message that fits is 15 bytes.
+%   1 per s: 50 bytes 97.536 ms -> 9.7536%;
+%            51 bytes: ceil(424/28)=16 -> 100.25 symbols -> 102.656 ms -> 10.2656%.
+%            The largest message that fits is 50 bytes.
+rates_per_s = [2 1];
+expected_bytes = [15 50];
+
+for k = 1:numel(rates_per_s)
+    inputs = make_link_inputs();
+    inputs.driving.messages_per_s.value = rates_per_s(k);
+
+    results = link_budget(inputs);
+
+    verifyEqual(testCase, results.driving.max_message_bytes, expected_bytes(k), ...
+        sprintf("%g messages per second", rates_per_s(k)));
+end
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
