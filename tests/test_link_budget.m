@@ -38,3 +38,20 @@ tall_results = link_budget(tall);
 verifyEqual(testCase, tall_results.driving.fspl_db - flat_results.driving.fspl_db, ...
     3.01, "AbsTol", 0.01);
 end
+
+function testTransmitPowerUsesBadEndOfTolerance(testCase)
+% Datasheet says 21 +/- 1 dBm, so the bad end is 21 - 1 = 20 dBm. With a
+% tolerance of 3 dB it is 21 - 3 = 18 dBm. Every dB less transmit power is
+% one dB less margin, so the margin falls by 2 dB between the two cases.
+base = make_link_inputs();
+wide = base;
+wide.station.tx_power_tolerance_db.value = 3;
+
+base_results = link_budget(base);
+wide_results = link_budget(wide);
+
+verifyEqual(testCase, base_results.driving.tx_power_dbm, 20, "AbsTol", 1e-9);
+verifyEqual(testCase, wide_results.driving.tx_power_dbm, 18, "AbsTol", 1e-9);
+verifyEqual(testCase, base_results.driving.margin_db - wide_results.driving.margin_db, ...
+    2, "AbsTol", 1e-9);
+end
