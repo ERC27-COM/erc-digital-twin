@@ -409,6 +409,16 @@ inputs.lora.spreading_factor.value = 11;
 verifyError(testCase, @() link_budget(inputs), "link_budget:unsupportedSetting");
 end
 
+function testSpreadingFactorBelowSevenIsRejected(testCase)
+% The datasheet (Rev 1.2, section 6.1.4) gives a different equation for SF5
+% and SF6 (6.25 instead of 4.25, and no "+ 8" in the ceil). link_budget
+% only has the equation for SF7 and up, so it must refuse SF6.
+inputs = make_link_inputs();
+inputs.lora.spreading_factor.value = 6;
+
+verifyError(testCase, @() link_budget(inputs), "link_budget:unsupportedSetting");
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

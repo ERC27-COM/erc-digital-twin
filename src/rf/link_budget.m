@@ -85,11 +85,16 @@ function time_s = airtime_s(message_bytes, lora)
 %   (1 for 4/5 up to 4 for 4/8) and preamble_symbols (symbols). Low data
 %   rate optimization is not modelled: a symbol time of 16.38 ms or more,
 %   where the datasheet recommends it, raises link_budget:unsupportedSetting.
+%   So does a spreading factor below 7, which has its own equation.
 arguments
     message_bytes (1,1) double
     lora (1,1) struct
 end
 sf = lora.spreading_factor.value;
+if sf < 7
+    error("link_budget:unsupportedSetting", ...
+        "Spreading factor %g is not modelled; the equation here is for SF7 and up.", sf);
+end
 cr = lora.coding_rate_index.value;
 crc_bits = 16;
 header_symbols = 20;
