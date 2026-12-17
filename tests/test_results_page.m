@@ -145,3 +145,12 @@ answer = answer_section(page);
 verifySubstring(testCase, answer, "station.cable_loss_db = 3.5 dB");
 verifySubstring(testCase, answer, "link.frequency_hz = 869525000 Hz");
 end
+
+function testNoAnswerStatesTheMarginOnce(testCase)
+inputs = make_link_inputs();
+inputs.rover.sensitivity_dbm.value = -50;
+
+answer = answer_section(results_page(link_budget(inputs)));
+
+verifyNumElements(testCase, strfind(answer, "Margin"), 1);
+end

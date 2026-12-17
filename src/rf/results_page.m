@@ -24,23 +24,20 @@ for group = string(fieldnames(inputs))'
     end
 end
 
+distance_m = inputs.link.ground_distance_m.value;
 if driving.ok
-    verdict = "yes";
+    answer = sprintf("Driving commands to the rover: yes. Margin %.1f dB at %g m along the ground; %.1f dB is required.", ...
+        driving.margin_db, distance_m, inputs.link.required_margin_db.value);
 else
-    verdict = "no";
+    answer = sprintf("Driving commands to the rover: no. %s Distance: %g m along the ground.", ...
+        driving.reason, distance_m);
 end
-answer = sprintf("Driving commands to the rover: %s. Margin %.1f dB at %g m along the ground; %.1f dB is required.", ...
-    verdict, driving.margin_db, inputs.link.ground_distance_m.value, ...
-    inputs.link.required_margin_db.value);
-if ~driving.ok
-    answer = answer + " " + driving.reason;
-end
-guesses = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
+assumed_sentence = "The answer depends on these assumed numbers: " + join(assumed_names, ", ") + ".";
 
 lines = [
     "Calculated, not yet tested outdoors"
     ""
-    answer + " " + guesses
+    answer + " " + assumed_sentence
     ""
     "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice."
     ""
