@@ -270,6 +270,30 @@ for k = 1:numel(message_bytes)
 end
 end
 
+function testSendingTimeFollowsCodingRateBandwidthAndPreamble(testCase)
+% Datasheet Rev 1.2 section 6.1.4, 10 bytes, SF7 (see
+% testSendingTimeMatchesTheLoraFormula). Base: ceil(96/28)=4, Nsymbol 40.25.
+%   coding rate 4/8 (CR = 4): 4 * (4+4) = 32 -> 8 + 4.25 + 8 + 32 = 52.25
+%       symbols * 1.024 ms = 53.504 ms
+%   bandwidth 250 kHz: symbol time 128/250000 Hz = 0.512 ms,
+%       40.25 symbols -> 20.608 ms
+%   preamble 12 symbols: 12 + 4.25 + 8 + 20 = 44.25 symbols -> 45.312 ms
+% AbsTol 1e-6 s only covers the rounding of the hand values.
+cases = {"coding_rate_index", 4, 0.053504
+         "bandwidth_hz", 250000, 0.020608
+         "preamble_symbols", 12, 0.045312};
+
+for k = 1:size(cases, 1)
+    inputs = make_link_inputs();
+    inputs.lora.(cases{k, 1}).value = cases{k, 2};
+
+    results = link_budget(inputs);
+
+    verifyEqual(testCase, results.driving.sending_time_s, cases{k, 3}, "AbsTol", 1e-6, ...
+        cases{k, 1});
+end
+end
+
 function testDutyCycleIsSendingTimeTimesMessageRate(testCase)
 % Duty cycle is the share of time spent sending (see GLOSSARY.md). One
 % 10-byte message takes 41.216 ms (hand calculation in
