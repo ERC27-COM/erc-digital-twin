@@ -75,6 +75,22 @@
       "why": "The rover gets a driving or stop message twice a second."
     }
   },
+  "status": {
+    "message_bytes": {
+      "value": 50,
+      "unit": "bytes",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "Size of one status message the rover sends to the station."
+    },
+    "messages_per_s": {
+      "value": 0.2,
+      "unit": "messages per second",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "The rover sends a status message every 5 seconds."
+    }
+  },
   "station": {
     "tx_power_dbm": {
       "value": 21,

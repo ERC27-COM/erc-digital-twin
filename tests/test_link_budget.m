@@ -519,6 +519,27 @@ verifyEqual(testCase, results.status.margin_db, expected_margin_db, "AbsTol", 0.
 verifyEqual(testCase, results.driving.margin_db, hand_received_dbm(32.4) - (-122), "AbsTol", 0.06);
 end
 
+function testStatusSendingTimeAndDutyCycle(testCase)
+% A 50-byte status message every 5 s (0.2 per second) takes 97.536 ms to
+% send (hand calculation in testSendingTimeMatchesTheLoraFormula), so
+%   duty cycle = 0.2 * 0.097536 s = 0.0195072 of every second.
+% A rate of 1 per second gives 0.097536. AbsTol 1e-6 only covers the
+% rounding of the hand values.
+rates_per_s = [0.2 1];
+expected_ratio = [0.0195072 0.097536];
+
+for k = 1:numel(rates_per_s)
+    inputs = make_link_inputs();
+    inputs.status.messages_per_s.value = rates_per_s(k);
+
+    results = link_budget(inputs);
+
+    verifyEqual(testCase, results.status.sending_time_s, 0.097536, "AbsTol", 1e-6);
+    verifyEqual(testCase, results.status.duty_cycle_ratio, expected_ratio(k), "AbsTol", 1e-6, ...
+        sprintf("%g messages per second", rates_per_s(k)));
+end
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

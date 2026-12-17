@@ -34,6 +34,9 @@ function results = link_budget(inputs)
 %   rover to station, for the jobs the rover sends: the rover transmits at
 %   the bad end of its datasheet tolerance and the station receives with
 %   station.sensitivity_dbm. The path loss is the same both ways.
+%   results.status.sending_time_s (seconds) and results.status.duty_cycle_ratio
+%   (0 to 1) are those of the status message, from the status inputs
+%   message_bytes (bytes) and messages_per_s (1/s).
 %
 %   An input that is missing, has no value, unit, label or source, or is
 %   assumed without a why raises link_budget:invalidInput.
@@ -76,6 +79,9 @@ rover_received_dbm = rover.tx_power_dbm.value - rover.tx_power_tolerance_db.valu
     + rover.antenna_gain_dbi.value - rover.cable_loss_db.value - path_loss_db ...
     + station.antenna_gain_dbi.value - station.cable_loss_db.value;
 results.status.margin_db = rover_received_dbm - station.sensitivity_dbm.value;
+results.status.sending_time_s = sending_time_s(inputs.status.message_bytes.value, inputs.lora);
+results.status.duty_cycle_ratio = duty_cycle_ratio(inputs.status.message_bytes.value, ...
+    inputs.lora, inputs.status.messages_per_s.value);
 margin_ok = results.driving.margin_db >= link.required_margin_db.value;
 duty_cycle_ok = results.driving.duty_cycle_ratio <= link.duty_cycle_limit_ratio.value;
 results.driving.ok = margin_ok && duty_cycle_ok;
@@ -166,6 +172,7 @@ required = struct( ...
     "link", ["ground_distance_m" "frequency_hz" "required_margin_db" "duty_cycle_limit_ratio"], ...
     "lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
     "driving", ["message_bytes" "messages_per_s"], ...
+    "status", ["message_bytes" "messages_per_s"], ...
     "station", ["tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
     "rover", ["tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"]);
 for group = string(fieldnames(required))'
