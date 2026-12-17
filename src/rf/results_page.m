@@ -5,7 +5,9 @@ function page = results_page(results)
 %   nothing and does not save: scripts/write_results.m saves it.
 %
 %   results is the struct returned by link_budget. Numbers on the page are
-%   in the units named in the text (dB, dBm, dBi, m, Hz).
+%   in the units named in the text (dB, dBm, dBi, m, Hz, bytes, and
+%   percent for the duty cycle, which link_budget gives as a ratio from 0
+%   to 1). Apart from that conversion for display, it only formats.
 
 arguments
     results (1,1) struct

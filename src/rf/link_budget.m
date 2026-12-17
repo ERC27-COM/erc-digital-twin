@@ -7,9 +7,11 @@ function results = link_budget(inputs)
 %   link, station and rover, each holding inputs with the fields value,
 %   unit, label, source and why. The groups also include lora and driving.
 %   Values are in the unit named by the suffix of the input name (_m
-%   metres, _hz hertz, _dbm dBm, _db dB, _dbi dBi); lora and driving
-%   inputs are counts (spreading_factor, coding_rate_index,
-%   preamble_symbols, message_bytes) or rates (messages_per_s, in 1/s).
+%   metres, _hz hertz, _dbm dBm, _db dB, _dbi dBi, _ratio a dimensionless
+%   share from 0 to 1, _per_s a rate in 1/s); lora and driving inputs are
+%   counts (spreading_factor, coding_rate_index, preamble_symbols,
+%   message_bytes) or rates (messages_per_s, in 1/s). The bandwidth_hz of
+%   the lora group is in hertz.
 %
 %   results.inputs is a copy of inputs. results.driving holds the lines of
 %   the calculation, in dB, dBm, dBi or seconds as the name suffix says:
