@@ -50,6 +50,17 @@ end
 function check_inputs(inputs)
 %CHECK_INPUTS Error if an input lacks a value, unit, label or source,
 %   or if an assumed input lacks a why.
+required = struct( ...
+    "link", ["ground_distance_m" "frequency_hz" "required_margin_db"], ...
+    "station", ["tx_power_dbm" "tx_power_tolerance_db" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
+    "rover", ["sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"]);
+for group = string(fieldnames(required))'
+    for name = required.(group)
+        if ~isfield(inputs, group) || ~isfield(inputs.(group), name)
+            error("link_budget:invalidInput", "Input %s.%s is missing.", group, name);
+        end
+    end
+end
 for group = string(fieldnames(inputs))'
     for name = string(fieldnames(inputs.(group)))'
         in = inputs.(group).(name);
