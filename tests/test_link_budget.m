@@ -724,6 +724,45 @@ verifyTrue(testCase, results.science_numbers.ok);
 verifyEqual(testCase, results.rover_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
 end
 
+function testRequiredOkIsAYesOnlyWhenEveryRequiredJobIsAYes(testCase)
+% Required jobs are driving, status and science numbers. At the base inputs
+% all three are a yes (and photo and video are a no, which must not
+% matter). One no among them, whichever it is, makes the whole answer a no.
+% Each case breaks exactly one job:
+%   driving: 16 bytes twice a second use 10.29% of the time
+%       (testNoForDutyCycleGivesReasonWithBothNumbers); the rover jobs are
+%       sent by the rover and keep their yes.
+%   status and science numbers: a station sensitivity of -50 dBm leaves a
+%       margin of about -1 dB for the rover's jobs only.
+%   science numbers only: a 255-byte piece takes 0.399616 s (ceil(2056/28)
+%       = 74 -> 390.25 symbols * 1.024 ms) but at 2.4 driving messages a
+%       second the gap is 1/2.4 - 0.041216 = 0.375451 s, so it does not
+%       fit; driving uses 2.4 * 0.041216 = 9.89% and stays a yes, and the
+%       status message (0.097536 s) still fits.
+base = link_budget(make_link_inputs());
+verifyTrue(testCase, base.required_ok);
+verifyFalse(testCase, base.science_photo.ok);
+verifyFalse(testCase, base.video.ok);
+
+driving = make_link_inputs();
+driving.driving.message_bytes.value = 16;
+rover_signal = make_link_inputs();
+rover_signal.station.sensitivity_dbm.value = -50;
+science = make_link_inputs();
+science.science_numbers.piece_bytes.value = 255;
+science.driving.messages_per_s.value = 2.4;
+cases = {driving, [false true true]
+         rover_signal, [true false false]
+         science, [true true false]};
+
+for k = 1:size(cases, 1)
+    results = link_budget(cases{k, 1});
+    verifyEqual(testCase, [results.driving.ok results.status.ok results.science_numbers.ok], ...
+        cases{k, 2}, sprintf("case %d", k));
+    verifyFalse(testCase, results.required_ok, sprintf("case %d", k));
+end
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
