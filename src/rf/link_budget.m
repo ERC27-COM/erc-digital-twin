@@ -70,6 +70,10 @@ for group = string(fieldnames(inputs))'
                     "Input %s.%s has no %s.", group, name, field);
             end
         end
+        if ~ismember(string(in.label), ["assumed" "datasheet" "calculated" "measured"])
+            error("link_budget:invalidInput", ...
+                "Input %s.%s has the unknown number label %s.", group, name, string(in.label));
+        end
         if string(in.label) == "assumed" && (~isfield(in, "why") || strlength(string(in.why)) == 0)
             error("link_budget:invalidInput", ...
                 "Input %s.%s is assumed but has no why.", group, name);

@@ -191,3 +191,11 @@ for group = string(fieldnames(base))'
     end
 end
 end
+
+function testUnknownNumberLabelIsRejected(testCase)
+% The number labels are assumed, datasheet, calculated and measured.
+inputs = make_link_inputs();
+inputs.station.cable_loss_db.label = "guess";
+
+verifyError(testCase, @() link_budget(inputs), "link_budget:invalidInput");
+end
