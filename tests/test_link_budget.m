@@ -704,6 +704,26 @@ verifyTrue(testCase, results.science_photo.ok);
 verifyEqual(testCase, results.science_photo.reason, "");
 end
 
+function testVideoGetsItsOwnNoAndDoesNotChangeTheRequiredJobs(testCase)
+% 5 Mbit/s is 5e6 / 8 = 625000 bytes per second, which is 625000 / 200 =
+% 3125 pieces of 200 bytes per second. Each takes 0.317696 s (hand
+% calculation in testSendingTimeMatchesTheLoraFormula), so the radio would
+% have to send for 3125 * 0.317696 = 992.8 s of every second: a duty cycle
+% of 99280%. With the required jobs of the rover (0.0459819) it is
+% 992.846. The video gets a no, and the required jobs keep their yes and
+% their total. AbsTol 1e-6 covers the rounding of the hand values; the
+% reason is rounded to two decimals, so its AbsTol is 0.01.
+results = link_budget(make_link_inputs());
+
+verifyEqual(testCase, results.video.duty_cycle_ratio, 992.8, "AbsTol", 1e-6);
+verifyFalse(testCase, results.video.ok);
+numbers = str2double(regexp(results.video.reason, "[\d.]+(?=%)", "match"));
+verifyEqual(testCase, numbers, [99284.60 10], "AbsTol", 0.01);
+verifyTrue(testCase, results.status.ok);
+verifyTrue(testCase, results.science_numbers.ok);
+verifyEqual(testCase, results.rover_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

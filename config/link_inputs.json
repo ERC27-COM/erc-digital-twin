@@ -137,6 +137,22 @@
       "why": "Photo data is sent in the same 200-byte pieces as the science numbers."
     }
   },
+  "video": {
+    "bits_per_s": {
+      "value": 5000000,
+      "unit": "bit/s",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "A video stream of 5 Mbit/s, kept for comparison; video is not a required job."
+    },
+    "piece_bytes": {
+      "value": 200,
+      "unit": "bytes",
+      "label": "assumed",
+      "source": "COM team assumption; the link budget spec gives no message size for video",
+      "why": "Video is sent in the same 200-byte pieces as the photo."
+    }
+  },
   "station": {
     "tx_power_dbm": {
       "value": 21,
