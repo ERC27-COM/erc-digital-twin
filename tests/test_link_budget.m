@@ -270,6 +270,27 @@ for k = 1:numel(message_bytes)
 end
 end
 
+function testDutyCycleIsSendingTimeTimesMessageRate(testCase)
+% Duty cycle is the share of time spent sending (see GLOSSARY.md). One
+% 10-byte message takes 41.216 ms (hand calculation in
+% testSendingTimeMatchesTheLoraFormula), so
+%   2 messages per second: 2 * 0.041216 s = 0.082432 of every second
+%   0.5 messages per second: 0.5 * 0.041216 s = 0.020608
+% AbsTol 1e-6 only covers the rounding of the hand values.
+rates_per_s = [2 0.5];
+expected_ratio = [0.082432 0.020608];
+
+for k = 1:numel(rates_per_s)
+    inputs = make_link_inputs();
+    inputs.driving.messages_per_s.value = rates_per_s(k);
+
+    results = link_budget(inputs);
+
+    verifyEqual(testCase, results.driving.duty_cycle_ratio, expected_ratio(k), "AbsTol", 1e-6, ...
+        sprintf("%g messages per second", rates_per_s(k)));
+end
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

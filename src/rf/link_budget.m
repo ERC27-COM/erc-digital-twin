@@ -9,11 +9,13 @@ function results = link_budget(inputs)
 %   Values are in the unit named by the suffix of the input name (_m
 %   metres, _hz hertz, _dbm dBm, _db dB, _dbi dBi); lora and driving
 %   inputs are counts (spreading_factor, coding_rate_index,
-%   preamble_symbols, message_bytes).
+%   preamble_symbols, message_bytes) or rates (messages_per_s, in 1/s).
 %
 %   results.inputs is a copy of inputs. results.driving holds the lines of
 %   the calculation, in dB, dBm, dBi or seconds as the name suffix says:
-%   airtime_s (sending time of one driving message), tx_power_dbm (transmit power at the bad end of the datasheet
+%   airtime_s (sending time of one driving message), duty_cycle_ratio
+%   (share of time spent sending the driving messages, 0 to 1),
+%   tx_power_dbm (transmit power at the bad end of the datasheet
 %   tolerance), station_antenna_gain_dbi, station_cable_loss_db, fspl_db
 %   (free-space path loss over the real path between the antennas, with
 %   their heights), rover_antenna_gain_dbi, rover_cable_loss_db,
@@ -44,6 +46,7 @@ received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_los
 
 results.inputs = inputs;
 results.driving.airtime_s = airtime_s(inputs.driving.message_bytes.value, inputs.lora);
+results.driving.duty_cycle_ratio = results.driving.airtime_s * inputs.driving.messages_per_s.value;
 results.driving.fspl_db = path_loss_db;
 results.driving.tx_power_dbm = tx_power_dbm;
 results.driving.station_cable_loss_db = station.cable_loss_db.value;
@@ -95,7 +98,7 @@ end
 required = struct( ...
     "link", ["ground_distance_m" "frequency_hz" "required_margin_db"], ...
     "lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
-    "driving", "message_bytes", ...
+    "driving", ["message_bytes" "messages_per_s"], ...
     "station", ["tx_power_dbm" "tx_power_tolerance_db" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
     "rover", ["sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"]);
 for group = string(fieldnames(required))'

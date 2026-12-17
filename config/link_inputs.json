@@ -59,6 +59,13 @@
       "label": "assumed",
       "source": "COM team link budget spec, GitHub issue 12",
       "why": "Size of one driving or stop message sent to the rover."
+    },
+    "messages_per_s": {
+      "value": 2,
+      "unit": "1/s",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "The rover gets a driving or stop message twice a second."
     }
   },
   "station": {
