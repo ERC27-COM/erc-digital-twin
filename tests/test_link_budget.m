@@ -109,3 +109,35 @@ verifyFalse(testCase, results.driving.ok);
 verifySubstring(testCase, results.driving.reason, "19.5 dB");
 verifySubstring(testCase, results.driving.reason, "20.0 dB");
 end
+
+function testInputMissingValueUnitLabelOrSourceIsRejected(testCase)
+% Every input, with each of the four required fields removed or empty,
+% must be rejected with an error that names the input.
+base = make_link_inputs();
+required_fields = ["value" "unit" "label" "source"];
+groups = string(fieldnames(base))';
+for group = groups
+    for name = string(fieldnames(base.(group)))'
+        for field = required_fields
+            removed = base;
+            removed.(group).(name) = rmfield(removed.(group).(name), field);
+            emptied = base;
+            emptied.(group).(name).(field) = [];
+            for broken = {removed, emptied}
+                try
+                    link_budget(broken{1});
+                    error_id = "";
+                    message = "";
+                catch err
+                    error_id = string(err.identifier);
+                    message = string(err.message);
+                end
+                verifyEqual(testCase, error_id, "link_budget:invalidInput", ...
+                    group + "." + name + " without " + field);
+                verifySubstring(testCase, message, group + "." + name);
+                verifySubstring(testCase, message, field);
+            end
+        end
+    end
+end
+end

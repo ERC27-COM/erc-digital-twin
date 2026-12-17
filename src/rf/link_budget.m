@@ -17,6 +17,8 @@ arguments
     inputs (1,1) struct
 end
 
+check_inputs(inputs);
+
 link = inputs.link;
 station = inputs.station;
 rover = inputs.rover;
@@ -42,5 +44,20 @@ if results.driving.ok
 else
     results.driving.reason = sprintf("Margin %.1f dB is below the required %.1f dB.", ...
         results.driving.margin_db, link.required_margin_db.value);
+end
+end
+
+function check_inputs(inputs)
+%CHECK_INPUTS Error if any input lacks a value, unit, label or source.
+for group = string(fieldnames(inputs))'
+    for name = string(fieldnames(inputs.(group)))'
+        in = inputs.(group).(name);
+        for field = ["value" "unit" "label" "source"]
+            if ~isfield(in, field) || isempty(in.(field))
+                error("link_budget:invalidInput", ...
+                    "Input %s.%s has no %s.", group, name, field);
+            end
+        end
+    end
 end
 end
