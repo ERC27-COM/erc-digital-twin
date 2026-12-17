@@ -17,6 +17,8 @@ function results = link_budget(inputs)
 %   the calculation, in dB, dBm, dBi or seconds as the name suffix says:
 %   sending_time_s (sending time of one driving message), duty_cycle_ratio
 %   (share of time spent sending the driving messages, 0 to 1),
+%   duty_cycle_ratio_at_next_sf (the same one spreading factor slower, NaN
+%   where that setting is not modelled),
 %   max_message_bytes (the largest driving message, in bytes, that keeps
 %   duty_cycle_ratio within the limit at the same message rate),
 %   tx_power_dbm (transmit power at the bad end of the datasheet
@@ -53,6 +55,8 @@ results.inputs = inputs;
 results.driving.sending_time_s = sending_time_s(inputs.driving.message_bytes.value, inputs.lora);
 results.driving.duty_cycle_ratio = duty_cycle_ratio(inputs.driving.message_bytes.value, ...
     inputs.lora, inputs.driving.messages_per_s.value);
+results.driving.duty_cycle_ratio_at_next_sf = duty_cycle_ratio_at_next_sf( ...
+    inputs.driving.message_bytes.value, inputs.lora, inputs.driving.messages_per_s.value);
 results.driving.max_message_bytes = largest_message_bytes(inputs.lora, ...
     inputs.driving.messages_per_s.value, link.duty_cycle_limit_ratio.value);
 results.driving.fspl_db = path_loss_db;
@@ -124,6 +128,28 @@ arguments
     messages_per_s (1,1) double
 end
 ratio = sending_time_s(message_bytes, lora) * messages_per_s;
+end
+
+function ratio = duty_cycle_ratio_at_next_sf(message_bytes, lora, messages_per_s)
+%DUTY_CYCLE_RATIO_AT_NEXT_SF Duty cycle one spreading factor slower, 0 to 1.
+%   ratio = DUTY_CYCLE_RATIO_AT_NEXT_SF(message_bytes, lora, messages_per_s)
+%   is duty_cycle_ratio with the spreading factor raised by one and
+%   everything else as given (dimensionless). It is NaN where that setting
+%   is not modelled (link_budget:unsupportedSetting).
+arguments
+    message_bytes (1,1) double
+    lora (1,1) struct
+    messages_per_s (1,1) double
+end
+lora.spreading_factor.value = lora.spreading_factor.value + 1;
+try
+    ratio = duty_cycle_ratio(message_bytes, lora, messages_per_s);
+catch err
+    if err.identifier ~= "link_budget:unsupportedSetting"
+        rethrow(err);
+    end
+    ratio = NaN;
+end
 end
 
 function bytes = largest_message_bytes(lora, messages_per_s, limit_ratio)

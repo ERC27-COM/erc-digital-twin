@@ -443,6 +443,19 @@ inputs.lora.spreading_factor.value = 6;
 verifyError(testCase, @() link_budget(inputs), "link_budget:unsupportedSetting");
 end
 
+function testDutyCycleAtTheNextSpreadingFactor(testCase)
+% From SF7 the next step is SF8: 14.4384% (hand calculation in
+% testSlowerSpreadingFactorBreaksTheDutyCycleLimit). From SF10 the next
+% step is SF11, which link_budget does not model (symbol time 16.384 ms,
+% see testSettingNeedingLowDataRateOptimizationIsRejected), so NaN.
+base = make_link_inputs();
+sf10 = make_link_inputs();
+sf10.lora.spreading_factor.value = 10;
+
+verifyEqual(testCase, link_budget(base).driving.duty_cycle_ratio_at_next_sf, 0.144384, "AbsTol", 1e-6);
+verifyTrue(testCase, isnan(link_budget(sf10).driving.duty_cycle_ratio_at_next_sf));
+end
+
 function testSlowerSpreadingFactorBreaksTheDutyCycleLimit(testCase)
 % The results page says that at SF8 driving alone already breaks the 10%
 % limit. Hand calculation, datasheet Rev 1.2 section 6.1.4, 10 bytes:
