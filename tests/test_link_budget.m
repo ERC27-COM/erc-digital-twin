@@ -562,6 +562,7 @@ for k = 1:numel(within_s)
     results = link_budget(inputs);
 
     verifyEqual(testCase, results.science_numbers.piece_count, 5);
+    verifyEqual(testCase, results.science_numbers.piece_sending_time_s, 0.317696, "AbsTol", 1e-6);
     verifyEqual(testCase, results.science_numbers.duty_cycle_ratio, expected_ratio(k), ...
         "AbsTol", 1e-6, sprintf("within %g s", within_s(k)));
 end
@@ -727,6 +728,8 @@ function testVideoGetsItsOwnNoAndDoesNotChangeTheRequiredJobs(testCase)
 results = link_budget(make_link_inputs());
 
 verifyEqual(testCase, results.video.duty_cycle_ratio, 992.8, "AbsTol", 1e-6);
+verifyEqual(testCase, results.video.end_duty_cycle_ratio, 992.8459819, "AbsTol", 1e-6);
+verifyEqual(testCase, results.science_numbers.end_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
 verifyFalse(testCase, results.video.ok);
 numbers = str2double(regexp(results.video.reason, "[\d.]+(?=%)", "match"));
 verifyEqual(testCase, numbers, [99284.60 10], "AbsTol", 0.01);
@@ -771,6 +774,31 @@ for k = 1:size(cases, 1)
     verifyEqual(testCase, [results.driving.ok results.status.ok results.science_numbers.ok], ...
         cases{k, 2}, sprintf("case %d", k));
     verifyFalse(testCase, results.required_ok, sprintf("case %d", k));
+end
+end
+
+function testPhotoAndVideoGetNoForAWeakSignalAndForAMessageThatDoesNotFitTheGap(testCase)
+% The photo and the video are checked with the same three limits as the
+% required jobs, so each limit can be the reason for their no. At the base
+% inputs only the duty cycle is: the reason names neither the margin nor
+% the gap. A station sensitivity of -50 dBm leaves a margin of about -1 dB
+% (testRoverJobsGetNoForAWeakSignalFromTheRover). At 3 driving messages a
+% second the gap is 0.292117 s (testRoverMessageMustFitBetweenTwoDrivingMessages),
+% shorter than the 0.317696 s of a 200-byte piece.
+base = link_budget(make_link_inputs());
+weak = make_link_inputs();
+weak.station.sensitivity_dbm.value = -50;
+busy = make_link_inputs();
+busy.driving.messages_per_s.value = 3;
+
+weak_results = link_budget(weak);
+busy_results = link_budget(busy);
+
+for job = ["science_photo" "video"]
+    verifyFalse(testCase, contains(base.(job).reason, "Margin"), job);
+    verifyFalse(testCase, contains(base.(job).reason, "fit between"), job);
+    verifySubstring(testCase, weak_results.(job).reason, "Margin");
+    verifySubstring(testCase, busy_results.(job).reason, "fit between two driving messages");
 end
 end
 
