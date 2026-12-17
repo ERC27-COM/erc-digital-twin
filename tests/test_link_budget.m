@@ -211,3 +211,12 @@ for field = ["unit" "source"]
     end
 end
 end
+
+function testNonNumericValueIsRejected(testCase)
+for bad = {"100", NaN, Inf, [1 2], 1 + 1i}
+    inputs = make_link_inputs();
+    inputs.link.ground_distance_m.value = bad{1};
+
+    verifyError(testCase, @() link_budget(inputs), "link_budget:invalidInput");
+end
+end

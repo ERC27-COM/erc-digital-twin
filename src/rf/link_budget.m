@@ -70,6 +70,10 @@ for group = string(fieldnames(inputs))'
                     "Input %s.%s has no %s.", group, name, field);
             end
         end
+        if ~isnumeric(in.value) || ~isscalar(in.value) || ~isreal(in.value) || ~isfinite(in.value)
+            error("link_budget:invalidInput", ...
+                "Input %s.%s must have one finite real number as value.", group, name);
+        end
         for field = ["unit" "source"]
             if strlength(strip(string(in.(field)))) == 0
                 error("link_budget:invalidInput", ...
