@@ -687,6 +687,23 @@ verifyTrue(testCase, results.science_numbers.ok);
 verifyEqual(testCase, results.rover_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
 end
 
+function testSmallPhotoGetsAYes(testCase)
+% A 400-byte photo is 2 pieces of 0.317696 s (hand calculation in
+% testSendingTimeMatchesTheLoraFormula) within 60 s: 2 * 0.317696 / 60 =
+% 0.0105899. With the required jobs of the rover (0.0459819) that is
+% 0.0565718, 5.66% of the time, under the 10% limit, and the margin is
+% fine, so the photo gets a yes with an empty reason.
+% AbsTol 1e-6 only covers the rounding of the hand values.
+inputs = make_link_inputs();
+inputs.science_photo.total_bytes.value = 400;
+
+results = link_budget(inputs);
+
+verifyEqual(testCase, results.science_photo.duty_cycle_ratio, 0.0105899, "AbsTol", 1e-6);
+verifyTrue(testCase, results.science_photo.ok);
+verifyEqual(testCase, results.science_photo.reason, "");
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
