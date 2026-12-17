@@ -30,6 +30,11 @@ function results = link_budget(inputs)
 %   link.duty_cycle_limit_ratio; reason is "" for a yes and for a no one
 %   sentence for each limit that is broken.
 %
+%   results.status.margin_db is the margin in dB of the other direction,
+%   rover to station, for the jobs the rover sends: the rover transmits at
+%   the bad end of its datasheet tolerance and the station receives with
+%   station.sensitivity_dbm. The path loss is the same both ways.
+%
 %   An input that is missing, has no value, unit, label or source, or is
 %   assumed without a why raises link_budget:invalidInput.
 
@@ -67,6 +72,10 @@ results.driving.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
 results.driving.rover_cable_loss_db = rover.cable_loss_db.value;
 results.driving.received_power_dbm = received_dbm;
 results.driving.margin_db = received_dbm - rover.sensitivity_dbm.value;
+rover_received_dbm = rover.tx_power_dbm.value - rover.tx_power_tolerance_db.value ...
+    + rover.antenna_gain_dbi.value - rover.cable_loss_db.value - path_loss_db ...
+    + station.antenna_gain_dbi.value - station.cable_loss_db.value;
+results.status.margin_db = rover_received_dbm - station.sensitivity_dbm.value;
 margin_ok = results.driving.margin_db >= link.required_margin_db.value;
 duty_cycle_ok = results.driving.duty_cycle_ratio <= link.duty_cycle_limit_ratio.value;
 results.driving.ok = margin_ok && duty_cycle_ok;
@@ -157,8 +166,8 @@ required = struct( ...
     "link", ["ground_distance_m" "frequency_hz" "required_margin_db" "duty_cycle_limit_ratio"], ...
     "lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
     "driving", ["message_bytes" "messages_per_s"], ...
-    "station", ["tx_power_dbm" "tx_power_tolerance_db" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
-    "rover", ["sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"]);
+    "station", ["tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
+    "rover", ["tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"]);
 for group = string(fieldnames(required))'
     for name = required.(group)
         if ~isfield(inputs, group) || ~isfield(inputs.(group), name)

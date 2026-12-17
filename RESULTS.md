@@ -54,6 +54,9 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 |---|---|---|---|---|
 | station.tx_power_dbm | 21 | dBm | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm |  |
 | station.tx_power_tolerance_db | 1 | dB | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm |  |
+| station.sensitivity_dbm | -122 | dBm | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.2, SF7, 125 kHz bandwidth: -122 dBm (the datasheet calls these typical values) |  |
+| rover.tx_power_dbm | 21 | dBm | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm |  |
+| rover.tx_power_tolerance_db | 1 | dB | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm |  |
 | rover.sensitivity_dbm | -122 | dBm | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.2, SF7, 125 kHz bandwidth: -122 dBm (the datasheet calls these typical values) |  |
 
 ## Left out

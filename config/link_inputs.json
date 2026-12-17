@@ -110,9 +110,30 @@
       "label": "assumed",
       "source": "COM team assumption; no mast chosen yet",
       "why": "Station antenna on a mast above the ground."
+    },
+    "sensitivity_dbm": {
+      "value": -122,
+      "unit": "dBm",
+      "label": "datasheet",
+      "source": "Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.2, SF7, 125 kHz bandwidth: -122 dBm (the datasheet calls these typical values)",
+      "why": ""
     }
   },
   "rover": {
+    "tx_power_dbm": {
+      "value": 21,
+      "unit": "dBm",
+      "label": "datasheet",
+      "source": "Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm",
+      "why": ""
+    },
+    "tx_power_tolerance_db": {
+      "value": 1,
+      "unit": "dB",
+      "label": "datasheet",
+      "source": "Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm",
+      "why": ""
+    },
     "sensitivity_dbm": {
       "value": -122,
       "unit": "dBm",

@@ -27,7 +27,10 @@ inputs.station.tx_power_tolerance_db = make_input(1, "dB", "datasheet", "test", 
 inputs.station.antenna_gain_dbi = make_input(2, "dBi", "assumed", "test", "test");
 inputs.station.cable_loss_db = make_input(1, "dB", "assumed", "test", "test");
 inputs.station.antenna_height_m = make_input(2, "m", "assumed", "test", "test");
+inputs.station.sensitivity_dbm = make_input(-122, "dBm", "datasheet", "test", "");
 
+inputs.rover.tx_power_dbm = make_input(21, "dBm", "datasheet", "test", "");
+inputs.rover.tx_power_tolerance_db = make_input(1, "dB", "datasheet", "test", "");
 inputs.rover.sensitivity_dbm = make_input(-122, "dBm", "datasheet", "test", "");
 inputs.rover.antenna_gain_dbi = make_input(0, "dBi", "assumed", "test", "test");
 inputs.rover.cable_loss_db = make_input(1, "dB", "assumed", "test", "test");

@@ -493,6 +493,32 @@ verifyEqual(testCase, results.driving.duty_cycle_ratio, 0.144384, "AbsTol", 1e-6
 verifyFalse(testCase, results.driving.ok);
 end
 
+function testStatusMarginUsesTheRoverTransmitterAndTheStationReceiver(testCase)
+% Jobs sent by the rover go the other way: the rover transmits and the
+% station receives. Antenna gain and cable loss count the same in both
+% directions, but the transmit power and the sensitivity belong to the
+% end that sends and the end that receives. Rover transmit power
+% 15 +/- 1 dBm (bad end 14 dBm) and station sensitivity -110 dBm, with
+% the ITU-R P.525-5 loss of hand_received_dbm (path 100.005 m, constant
+% 32.4):
+%   Lbf = 32.4 + 20*log10(869.525) + 20*log10(0.100005) = 71.19 dB
+%   received = 14 dBm + 0 dBi - 1 dB - Lbf + 2 dBi - 1 dB = -57.19 dBm
+%   margin = -57.19 - (-110) = 52.81 dB
+% The driving margin (station transmits, rover receives) keeps its 70.8 dB.
+% AbsTol 0.06 dB covers the rounded 32.4 constant, as in
+% testMarginAtReferenceDistance.
+inputs = make_link_inputs();
+inputs.rover.tx_power_dbm.value = 15;
+inputs.station.sensitivity_dbm.value = -110;
+Lbf_db = 32.4 + 20*log10(869.525) + 20*log10(0.100005);
+expected_margin_db = 14 + 0 - 1 - Lbf_db + 2 - 1 - (-110);
+
+results = link_budget(inputs);
+
+verifyEqual(testCase, results.status.margin_db, expected_margin_db, "AbsTol", 0.06);
+verifyEqual(testCase, results.driving.margin_db, hand_received_dbm(32.4) - (-122), "AbsTol", 0.06);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
