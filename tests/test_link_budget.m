@@ -106,8 +106,8 @@ inputs = inputs_with_margin(19.5);
 results = link_budget(inputs);
 
 verifyFalse(testCase, results.driving.ok);
-verifySubstring(testCase, results.driving.reason, "19.5 dB");
-verifySubstring(testCase, results.driving.reason, "20.0 dB");
+numbers = str2double(regexp(results.driving.reason, "[\d.]+(?= dB)", "match"));
+verifyEqual(testCase, numbers, [19.5 20], "AbsTol", 0.02);
 end
 
 function testInputMissingValueUnitLabelOrSourceIsRejected(testCase)
@@ -251,4 +251,18 @@ for blank = {"   ", []}
 
     verifyError(testCase, @() link_budget(inputs), "link_budget:invalidInput");
 end
+end
+
+function testReasonShowsDifferentNumbersForANearMiss(testCase)
+% A margin 0.04 dB under the limit must not read "20.0 dB is below 20.0 dB".
+base = make_link_inputs();
+margin_db = link_budget(base).driving.margin_db;
+near_miss = base;
+near_miss.link.required_margin_db.value = margin_db + 0.04;
+
+results = link_budget(near_miss);
+
+numbers = regexp(results.driving.reason, "[\d.]+(?= dB)", "match");
+verifyNumElements(testCase, numbers, 2);
+verifyNotEqual(testCase, numbers(1), numbers(2));
 end

@@ -53,7 +53,7 @@ results.driving.ok = results.driving.margin_db >= link.required_margin_db.value;
 if results.driving.ok
     results.driving.reason = "";
 else
-    results.driving.reason = sprintf("Margin %.1f dB is below the required %.1f dB.", ...
+    results.driving.reason = sprintf("Margin %.2f dB is below the required %.2f dB.", ...
         results.driving.margin_db, link.required_margin_db.value);
 end
 end
