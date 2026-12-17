@@ -1,8 +1,6 @@
 Calculated, not yet tested outdoors
 
-Driving commands to the rover: yes. Margin 70.8 dB at 100 m along the ground; 20.0 dB is required. Duty cycle 8.2%; at most 10% is allowed. Largest driving message that still fits at 2 messages per second: 15 bytes. The answer depends on these assumed numbers: link.ground_distance_m = 100 m, link.frequency_hz = 869525000 Hz, link.required_margin_db = 20 dB, lora.spreading_factor = 7 (no unit), lora.bandwidth_hz = 125000 Hz, lora.coding_rate_index = 1 (no unit; 1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8), lora.preamble_symbols = 8 symbols, driving.message_bytes = 10 bytes, driving.messages_per_s = 2 messages per second, status.message_bytes = 50 bytes, status.messages_per_s = 0.2 messages per second, science_numbers.total_bytes = 1000 bytes, science_numbers.within_s = 60 s, science_numbers.piece_bytes = 200 bytes, science_photo.total_bytes = 100000 bytes, science_photo.within_s = 60 s, science_photo.piece_bytes = 200 bytes, video.bits_per_s = 5000000 bit/s, video.piece_bytes = 200 bytes, station.antenna_gain_dbi = 2 dBi, station.cable_loss_db = 1 dB, station.antenna_height_m = 2 m, rover.antenna_gain_dbi = 0 dBi, rover.cable_loss_db = 1 dB, rover.antenna_height_m = 1 m.
-
-The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
+**Yes: all required jobs work at 100 m along the ground.**
 
 | Job | Direction | Required | Works | Margin | Duty cycle | Reason |
 |---|---|---|---|---|---|---|
@@ -11,6 +9,10 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 | Science numbers | rover to station | yes | yes | 70.8 dB | 4.6% |  |
 | Science photo | rover to station | not known yet | no | 70.8 dB | 269.3% | Duty cycle 269.34% for the required jobs of the rover and the photo together is above the allowed 10.00%. |
 | Video | rover to station | no, for comparison | no | 70.8 dB | 99284.6% | Duty cycle 99284.60% for the required jobs of the rover and the video together is above the allowed 10.00%. |
+
+Duty cycle 8.2%; at most 10% is allowed. Largest driving message that still fits at 2 messages per second: 15 bytes. The answer depends on these assumed numbers: link.ground_distance_m = 100 m, link.frequency_hz = 869525000 Hz, link.required_margin_db = 20 dB, lora.spreading_factor = 7 (no unit), lora.bandwidth_hz = 125000 Hz, lora.coding_rate_index = 1 (no unit; 1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8), lora.preamble_symbols = 8 symbols, driving.message_bytes = 10 bytes, driving.messages_per_s = 2 messages per second, status.message_bytes = 50 bytes, status.messages_per_s = 0.2 messages per second, science_numbers.total_bytes = 1000 bytes, science_numbers.within_s = 60 s, science_numbers.piece_bytes = 200 bytes, science_photo.total_bytes = 100000 bytes, science_photo.within_s = 60 s, science_photo.piece_bytes = 200 bytes, video.bits_per_s = 5000000 bit/s, video.piece_bytes = 200 bytes, station.antenna_gain_dbi = 2 dBi, station.cable_loss_db = 1 dB, station.antenna_height_m = 2 m, rover.antenna_gain_dbi = 0 dBi, rover.cable_loss_db = 1 dB, rover.antenna_height_m = 1 m.
+
+The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 
 # Link budget results
 

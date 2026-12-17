@@ -27,12 +27,13 @@ for group = string(fieldnames(inputs))'
 end
 
 distance_m = inputs.link.ground_distance_m.value;
-if driving.ok
-    answer = sprintf("Driving commands to the rover: yes. Margin %.1f dB at %g m along the ground; %.1f dB is required.", ...
-        driving.margin_db, distance_m, inputs.link.required_margin_db.value);
+if results.required_ok
+    answer = sprintf("**Yes: all required jobs work at %g m along the ground.**", distance_m);
 else
-    answer = sprintf("Driving commands to the rover: no. %s Distance: %g m along the ground.", ...
-        driving.reason, distance_m);
+    required_names = ["driving and stop" "status" "science numbers"];
+    required_ok = [driving.ok results.status.ok results.science_numbers.ok];
+    answer = sprintf("**No: at %g m along the ground, these required jobs do not work: %s.**", ...
+        distance_m, join(required_names(~required_ok), ", "));
 end
 duty_sentence = sprintf("Duty cycle %.1f%%; at most %g%% is allowed.", ...
     100 * driving.duty_cycle_ratio, 100 * inputs.link.duty_cycle_limit_ratio.value);
@@ -64,11 +65,13 @@ assumed_sentence = "The answer depends on these assumed numbers: " + join(assume
 lines = [
     "Calculated, not yet tested outdoors"
     ""
-    answer + " " + duty_sentence + " " + largest_sentence + " " + assumed_sentence
-    ""
-    "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice."
+    answer
     ""
     job_table(results)
+    ""
+    duty_sentence + " " + largest_sentence + " " + assumed_sentence
+    ""
+    "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice."
     ""
     "# Link budget results"
     ""

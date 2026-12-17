@@ -16,7 +16,7 @@ page = results_page(link_budget(inputs));
 
 answer = answer_section(page);
 
-verifySubstring(testCase, answer, "Driving commands to the rover: yes");
+verifySubstring(testCase, answer, "**Yes: all required jobs work at 100 m along the ground.**");
 for group = string(fieldnames(inputs))'
     for name = string(fieldnames(inputs.(group)))'
         if inputs.(group).(name).label == "assumed"
@@ -35,7 +35,7 @@ results = link_budget(inputs);
 
 answer = answer_section(results_page(results));
 
-verifySubstring(testCase, answer, "Driving commands to the rover: no");
+verifySubstring(testCase, answer, "**No: at 100 m along the ground, these required jobs do not work: driving and stop.**");
 verifySubstring(testCase, answer, results.driving.reason);
 end
 
@@ -108,6 +108,26 @@ for job = ["Status" "Science numbers"]
 end
 driving_row = lines(startsWith(lines, "| Driving and stop |"));
 verifyTrue(testCase, endsWith(driving_row, "| 8.2% |  |"));
+end
+
+function testTopAnswerIsOneBoldLineForAllRequiredJobs(testCase)
+% After the first line comes the answer as one bold line, then the job
+% table. It covers the three required jobs (driving, status, science
+% numbers) and names the ones that fail. At the base inputs the photo and
+% the video get a no and the answer is still a yes. A station sensitivity
+% of -50 dBm breaks the margin of the rover's jobs only (hand calculation
+% in test_link_budget, testRoverJobsGetNoForAWeakSignalFromTheRover).
+yes_lines = splitlines(results_page(link_budget(make_link_inputs())));
+inputs = make_link_inputs();
+inputs.station.sensitivity_dbm.value = -50;
+no_lines = splitlines(results_page(link_budget(inputs)));
+
+verifyEqual(testCase, yes_lines(2), "");
+verifyEqual(testCase, yes_lines(3), "**Yes: all required jobs work at 100 m along the ground.**");
+verifyEqual(testCase, yes_lines(4), "");
+verifyTrue(testCase, startsWith(yes_lines(5), "| Job |"));
+verifyEqual(testCase, no_lines(3), ...
+    "**No: at 100 m along the ground, these required jobs do not work: status, science numbers.**");
 end
 
 function answer = answer_section(page)
@@ -232,9 +252,9 @@ inputs = make_link_inputs();
 inputs.driving.message_bytes.value = 16;
 no_answer = answer_section(results_page(link_budget(inputs)));
 
-verifySubstring(testCase, yes_answer, "Driving commands to the rover: yes");
+verifySubstring(testCase, yes_answer, "**Yes: all required jobs work");
 verifySubstring(testCase, yes_answer, "Duty cycle 8.2%; at most 10% is allowed.");
-verifySubstring(testCase, no_answer, "Driving commands to the rover: no");
+verifySubstring(testCase, no_answer, "**No: at 100 m along the ground");
 verifySubstring(testCase, no_answer, "Duty cycle 10.3%; at most 10% is allowed.");
 end
 
@@ -316,13 +336,14 @@ verifySubstring(testCase, answer, "station.cable_loss_db = 3.5 dB");
 verifySubstring(testCase, answer, "link.frequency_hz = 869525000 Hz");
 end
 
-function testNoAnswerStatesTheMarginOnce(testCase)
+function testNoAnswerStatesTheMarginReasonOnce(testCase)
+% The weak rover receiver breaks the margin of driving only, so the reason
+% sentence "Margin ... is below the required ..." stands once, in the
+% driving row of the table, and nowhere else at the top.
 inputs = make_link_inputs();
 inputs.rover.sensitivity_dbm.value = -50;
 
 answer = answer_section(results_page(link_budget(inputs)));
-text_lines = splitlines(answer);
-answer_text = join(text_lines(~startsWith(text_lines, "|")), newline);
 
-verifyNumElements(testCase, strfind(answer_text, "Margin"), 1);
+verifyNumElements(testCase, strfind(answer, "is below the required"), 1);
 end
