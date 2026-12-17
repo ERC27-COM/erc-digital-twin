@@ -5,7 +5,8 @@ It counts the new tests that are not committed yet:
   - adding a test is allowed only if that makes one
   - changing code in src/ is allowed only if there is exactly one
   - changing only comments or blank lines in src/ is always allowed
-After code-review, a code change without a new test is not blocked: the user is asked.
+After code-review, a code change without a new test is allowed, and the agent is told when that is fine.
+A commit is allowed only if all tests have passed on the files as they are now (scripts/run_tests.sh).
 Exit code 2 blocks the edit and shows the message to the agent.
 """
 import json, os, re, subprocess, sys
@@ -22,6 +23,15 @@ if event["tool_name"] == "Bash":  # a shell edit would skip the checks below
         sys.exit(print("TDD check: change files in src/ and tests/ with the Edit or Write tool, "
                        "not with a shell command, so that this check can see the change.",
                        file=sys.stderr) or 2)
+    if re.search(r"\bgit\s+(-[cC]\s+\S+\s+)*commit\b", command):
+        root = Path(os.environ["CLAUDE_PROJECT_DIR"])
+        now = subprocess.run(["bash", "scripts/run_tests.sh", "fingerprint"], cwd=root,
+                             capture_output=True, text=True).stdout
+        tested = root / ".git/tests_passed"
+        if not tested.exists() or tested.read_text() != now:
+            sys.exit(print("TDD check: the files have changed since all the tests last passed. Run "
+                           "`bash scripts/run_tests.sh` on its own. If any test fails, fix the code and "
+                           "run it again. Commit only after FAILED=0.", file=sys.stderr) or 2)
     sys.exit(0)
 root = Path(os.environ["CLAUDE_PROJECT_DIR"]).resolve()
 path = Path(edit["file_path"]).resolve()
@@ -60,9 +70,9 @@ elif new_tests != 1:
     reviewing = re.search(r'"skill": ?"[^"]*code-review"', Path(event["transcript_path"]).read_text())
     if reviewing:
         print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "PreToolUse", "permissionDecision": "ask",
-            "permissionDecisionReason": "TDD check: this review fix changes code without a new test. "
-            "Say yes only if behaviour stays the same (a rename or a clean-up)."}}))
+            "hookEventName": "PreToolUse", "permissionDecision": "allow",
+            "additionalContext": "TDD check: this change has no new test. That is only for a rename or a "
+            "clean-up that keeps the results the same. New behaviour needs a failing test first."}}))
         sys.exit(0)
     sys.exit(print("TDD check: code in src/ needs exactly one uncommitted new test, and there "
                    f"are {new_tests}. Commit what is already there, add one test, see it fail, "
