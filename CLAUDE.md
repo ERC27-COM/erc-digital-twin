@@ -2,7 +2,7 @@
 
 - Run tests with `/Applications/MATLAB_R2026a.app/bin/matlab -batch "openProject(pwd); runtests('tests')"`. The `openProject` part is required: without it src/ is not on the MATLAB path.
 - Code rules: CODING_STANDARDS.md.
-- Code review: start both review sub-agents (Standards and Spec) with model "opus". Tell the Standards sub-agent to open every newly cited source itself and check the number against it, not just against docs/references.md.
+- Code review: start both review sub-agents (Standards and Spec) with model "opus" and effort "high". Tell the Standards sub-agent to open every newly cited source itself and check the number against it, not just against docs/references.md.
 - New domain terms: ask me before adding them to GLOSSARY.md.
 - Guardrails: ask me before every `git push`. The repo is public: keep organiser material (rules, Mars Yard model, coordinates) and personal data out of it. Exception: single numbers from the rules, such as a power limit, are allowed when the source is cited. Never copy text from the rules.
 
