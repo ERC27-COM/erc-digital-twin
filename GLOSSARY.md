@@ -49,3 +49,11 @@ _Avoid_: Noise
 **Number label**:
 How a number is known: assumed, datasheet, calculated or measured.
 _Avoid_: Status, confidence
+
+**Results page**:
+The file `RESULTS.md`, where the team reads the answers of the calculations. A script writes it, and nobody edits it by hand.
+_Avoid_: Report, output
+
+**Input file**:
+The file with all the numbers a calculation starts from, each with its unit, source and **number label**.
+_Avoid_: Config, settings, parameters
