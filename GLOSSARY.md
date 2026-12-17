@@ -17,3 +17,35 @@ _Avoid_: Vaimennus (in English text), propagation loss
 **Far field**:
 The region where the distance between the antennas is much larger than the wavelength. **Free-space path loss** is valid only there.
 _Avoid_: Far zone, Fraunhofer region
+
+**Sensitivity**:
+The weakest signal a receiver can still read at a given speed setting, in dBm. A more negative number is better.
+_Avoid_: Threshold, range
+
+**Margin**:
+How many dB the received signal is above the receiver's **sensitivity**.
+_Avoid_: dB left, headroom
+
+**Antenna gain**:
+How much stronger an antenna is in its best direction than an antenna that spreads its signal equally in all directions, in dBi.
+_Avoid_: Amplification
+
+**Station**:
+The team's fixed end of the radio link, with its own radio and antenna.
+_Avoid_: Base, ground station
+
+**Job**:
+One kind of data the radio link must carry in one direction, with its amount and how often it is sent.
+_Avoid_: Task, data stream
+
+**Duty cycle**:
+The share of time a radio is sending. The law limits it on some frequency bands.
+_Avoid_: Sending limit, airtime
+
+**Short drop**:
+A brief loss of signal strength when the rover moves a little. Radio engineers call this fading.
+_Avoid_: Noise
+
+**Number label**:
+How a number is known: assumed, datasheet, calculated or measured.
+_Avoid_: Status, confidence

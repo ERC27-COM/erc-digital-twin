@@ -4,7 +4,7 @@
 - Code rules: CODING_STANDARDS.md.
 - Code review: start both review sub-agents (Standards and Spec) with model "opus". Tell the Standards sub-agent to open every newly cited source itself and check the number against it, not just against docs/references.md.
 - New domain terms: ask me before adding them to GLOSSARY.md.
-- Guardrails: ask me before every `git push`. The repo is public: keep organiser material (rules, Mars Yard model, coordinates) and personal data out of it.
+- Guardrails: ask me before every `git push`. The repo is public: keep organiser material (rules, Mars Yard model, coordinates) and personal data out of it. Exception: single numbers from the rules, such as a power limit, are allowed when the source is cited. Never copy text from the rules.
 
 ## Agent skills
 

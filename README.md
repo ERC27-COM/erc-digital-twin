@@ -44,7 +44,7 @@ Toolboxes needed by later levels:
 
 ## Data policy
 
-- Organiser material (rules, appendices, briefings, the Mars Yard 3D model and point coordinates) is **not** stored in this repository.
+- Organiser material (rules, appendices, briefings, the Mars Yard 3D model and point coordinates) is **not** stored in this repository. Single numbers from the rules, such as a power limit, may be used when the source is cited.
 - Local data goes into `data/`, which is excluded in `.gitignore`.
 - Tests run without organiser data. Tests that need it are skipped when `data/` is missing.
 - No personal data is stored in this repository.
