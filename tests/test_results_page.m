@@ -130,6 +130,24 @@ verifyEqual(testCase, no_lines(3), ...
     "**No: at 100 m along the ground, these required jobs do not work: status, science numbers.**");
 end
 
+function testPageShowsTheTotalDutyCycleForEachEnd(testCase)
+% The law limits each transmitter on its own, so the page gives one total
+% for the station and one for the rover (hand calculations in
+% test_link_budget, testDutyCycleTotalOfEachEnd): 8.2432% and 4.59819%,
+% shown to one decimal. With one status message a second the rover uses
+% 12.40107%, shown as 12.4%, over the 10% limit, and the station total
+% does not change.
+base_answer = answer_section(results_page(link_budget(make_link_inputs())));
+inputs = make_link_inputs();
+inputs.status.messages_per_s.value = 1;
+busy_answer = answer_section(results_page(link_budget(inputs)));
+
+verifySubstring(testCase, base_answer, ...
+    "Duty cycle of the required jobs sent from the station: 8.2%; from the rover: 4.6%; at most 10% is allowed for each end.");
+verifySubstring(testCase, busy_answer, ...
+    "Duty cycle of the required jobs sent from the station: 8.2%; from the rover: 12.4%; at most 10% is allowed for each end.");
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);
@@ -253,9 +271,9 @@ inputs.driving.message_bytes.value = 16;
 no_answer = answer_section(results_page(link_budget(inputs)));
 
 verifySubstring(testCase, yes_answer, "**Yes: all required jobs work");
-verifySubstring(testCase, yes_answer, "Duty cycle 8.2%; at most 10% is allowed.");
+verifySubstring(testCase, yes_answer, "sent from the station: 8.2%;");
 verifySubstring(testCase, no_answer, "**No: at 100 m along the ground");
-verifySubstring(testCase, no_answer, "Duty cycle 10.3%; at most 10% is allowed.");
+verifySubstring(testCase, no_answer, "sent from the station: 10.3%;");
 end
 
 function testAnswerShowsTheLargestDrivingMessageThatFits(testCase)
