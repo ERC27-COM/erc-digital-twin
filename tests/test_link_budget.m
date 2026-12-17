@@ -319,6 +319,23 @@ for row = over_cases'
 end
 end
 
+function testNoForDutyCycleGivesReasonWithBothNumbers(testCase)
+% 16 bytes twice a second use 10.2912% (hand calculation in
+% testDrivingFitsJustUnderAndJustOverTheDutyCycleLimit) of the allowed
+% 10%. The reason shows both percentages, rounded to two decimals, so
+% AbsTol 0.005 covers the rounding. The margin is fine, so the reason
+% does not mention it.
+inputs = make_link_inputs();
+inputs.driving.message_bytes.value = 16;
+
+results = link_budget(inputs);
+
+verifyFalse(testCase, results.driving.ok);
+numbers = str2double(regexp(results.driving.reason, "[\d.]+(?=%)", "match"));
+verifyEqual(testCase, numbers, [10.2912 10], "AbsTol", 0.005);
+verifyFalse(testCase, contains(results.driving.reason, "Margin"));
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
