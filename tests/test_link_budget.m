@@ -220,3 +220,13 @@ for bad = {"100", NaN, Inf, [1 2], 1 + 1i}
     verifyError(testCase, @() link_budget(inputs), "link_budget:invalidInput");
 end
 end
+
+function testResultsKeepTheInputsTheyWereCalculatedFrom(testCase)
+% The page is written from the results alone, so the results carry the
+% inputs, with their units, labels and sources.
+inputs = make_link_inputs();
+
+results = link_budget(inputs);
+
+verifyEqual(testCase, results.inputs, inputs);
+end
