@@ -43,7 +43,10 @@ else
 end
 next_sf = inputs.lora.spreading_factor.value + 1;
 limit_percent = 100 * inputs.link.duty_cycle_limit_ratio.value;
-if driving.duty_cycle_ratio_at_next_sf > inputs.link.duty_cycle_limit_ratio.value
+if isnan(driving.duty_cycle_ratio_at_next_sf)
+    slower_sentence = sprintf("Slower LoRa settings are left out: SF%g needs low data rate optimization, which is not modelled.", ...
+        next_sf);
+elseif driving.duty_cycle_ratio_at_next_sf > inputs.link.duty_cycle_limit_ratio.value
     slower_sentence = sprintf("Slower LoRa settings are left out: at SF%g, driving alone already breaks the %g%% limit.", ...
         next_sf, limit_percent);
 else

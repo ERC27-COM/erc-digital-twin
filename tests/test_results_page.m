@@ -201,6 +201,21 @@ verifySubstring(testCase, left_out, ...
 verifyFalse(testCase, contains(left_out, "already breaks"));
 end
 
+function testSlowerSettingSentenceNamesASettingThatIsNotModelled(testCase)
+% From SF10 the next step is SF11, which link_budget refuses (symbol time
+% 16.384 ms, low data rate optimization; see test_link_budget). The page
+% names SF11 and says why, and shows no percentage.
+inputs = make_link_inputs();
+inputs.lora.spreading_factor.value = 10;
+page = results_page(link_budget(inputs));
+lines = splitlines(page);
+left_out = join(lines(find(lines == "## Left out"):end), newline);
+
+verifySubstring(testCase, left_out, ...
+    "Slower LoRa settings are left out: SF11 needs low data rate optimization, which is not modelled.");
+verifyFalse(testCase, contains(left_out, "NaN"));
+end
+
 function testAnswerShowsValueAndUnitOfEachAssumedNumber(testCase)
 inputs = make_link_inputs();
 inputs.station.cable_loss_db.value = 3.5;
