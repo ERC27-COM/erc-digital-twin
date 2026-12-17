@@ -578,6 +578,21 @@ verifyEqual(testCase, results.science_numbers.piece_count, 6);
 verifyEqual(testCase, results.science_numbers.duty_cycle_ratio, 0.0317696, "AbsTol", 1e-6);
 end
 
+function testDutyCycleTotalOfEachEnd(testCase)
+% The law counts the duty cycle per transmitter (see docs/references.md),
+% so the required jobs are added up for each end. The station sends only
+% the driving messages: 0.082432 (hand calculation in
+% testDutyCycleIsSendingTimeTimesMessageRate). The rover sends the status
+% (0.0195072, testStatusSendingTimeAndDutyCycle) and the science numbers
+% (0.0264747, testScienceNumbersDutyCycle): 0.0459819, which is the 4.6%
+% of the spec's rough values. AbsTol 1e-6 only covers the rounding of the
+% hand values.
+results = link_budget(make_link_inputs());
+
+verifyEqual(testCase, results.station_duty_cycle_ratio, 0.082432, "AbsTol", 1e-6);
+verifyEqual(testCase, results.rover_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

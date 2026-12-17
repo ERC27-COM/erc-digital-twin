@@ -41,6 +41,10 @@ function results = link_budget(inputs)
 %   numbers are sent in, total_bytes / piece_bytes (bytes) rounded up, each
 %   counted at the full piece_bytes. duty_cycle_ratio (0 to 1) is the
 %   sending time of all pieces divided by within_s (s).
+%   results.station_duty_cycle_ratio and results.rover_duty_cycle_ratio (0
+%   to 1) are the duty cycle of all required jobs sent from that end: the
+%   driving messages for the station; the status and the science numbers
+%   added together for the rover.
 %
 %   An input that is missing, has no value, unit, label or source, or is
 %   assumed without a why raises link_budget:invalidInput.
@@ -91,6 +95,9 @@ results.science_numbers.piece_count = ceil(inputs.science_numbers.total_bytes.va
 results.science_numbers.duty_cycle_ratio = results.science_numbers.piece_count ...
     * sending_time_s(inputs.science_numbers.piece_bytes.value, inputs.lora) ...
     / inputs.science_numbers.within_s.value;
+results.station_duty_cycle_ratio = results.driving.duty_cycle_ratio;
+results.rover_duty_cycle_ratio = results.status.duty_cycle_ratio ...
+    + results.science_numbers.duty_cycle_ratio;
 margin_ok = results.driving.margin_db >= link.required_margin_db.value;
 duty_cycle_ok = results.driving.duty_cycle_ratio <= link.duty_cycle_limit_ratio.value;
 results.driving.ok = margin_ok && duty_cycle_ok;
