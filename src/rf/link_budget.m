@@ -45,6 +45,11 @@ function results = link_budget(inputs)
 %   to 1) are the duty cycle of all required jobs sent from that end: the
 %   driving messages for the station; the status and the science numbers
 %   added together for the rover.
+%   results.status.ok and results.science_numbers.ok are true when
+%   results.status.margin_db is at least link.required_margin_db and
+%   results.rover_duty_cycle_ratio is at most link.duty_cycle_limit_ratio.
+%   reason is "" for a yes and for a no one sentence for each limit that
+%   is broken, the duty cycle sentence giving the total of the rover.
 %
 %   An input that is missing, has no value, unit, label or source, or is
 %   assumed without a why raises link_budget:invalidInput.
@@ -98,21 +103,45 @@ results.science_numbers.duty_cycle_ratio = results.science_numbers.piece_count .
 results.station_duty_cycle_ratio = results.driving.duty_cycle_ratio;
 results.rover_duty_cycle_ratio = results.status.duty_cycle_ratio ...
     + results.science_numbers.duty_cycle_ratio;
-margin_ok = results.driving.margin_db >= link.required_margin_db.value;
-duty_cycle_ok = results.driving.duty_cycle_ratio <= link.duty_cycle_limit_ratio.value;
-results.driving.ok = margin_ok && duty_cycle_ok;
+[results.driving.ok, results.driving.reason] = job_answer(results.driving.margin_db, ...
+    results.station_duty_cycle_ratio, "", link);
+rover_subject = " for the status and science numbers together";
+[results.status.ok, results.status.reason] = job_answer(results.status.margin_db, ...
+    results.rover_duty_cycle_ratio, rover_subject, link);
+[results.science_numbers.ok, results.science_numbers.reason] = job_answer( ...
+    results.status.margin_db, results.rover_duty_cycle_ratio, rover_subject, link);
+end
+
+function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subject, link)
+%JOB_ANSWER Yes or no for one job, with the reason for a no.
+%   [ok, reason] = JOB_ANSWER(margin_db, duty_cycle_ratio, duty_cycle_subject,
+%   link) is true when margin_db (dB) is at least link.required_margin_db
+%   and duty_cycle_ratio (0 to 1, all required jobs sent from the same end)
+%   is at most link.duty_cycle_limit_ratio. reason is "" for a yes and for
+%   a no one sentence for each limit that is broken; duty_cycle_subject
+%   (text, "" or starting with a space) is added after "Duty cycle 12.40%"
+%   to say which jobs the number covers.
+arguments
+    margin_db (1,1) double
+    duty_cycle_ratio (1,1) double
+    duty_cycle_subject (1,1) string
+    link (1,1) struct
+end
+margin_ok = margin_db >= link.required_margin_db.value;
+duty_cycle_ok = duty_cycle_ratio <= link.duty_cycle_limit_ratio.value;
+ok = margin_ok && duty_cycle_ok;
 reasons = strings(1, 0);
 if ~margin_ok
     reasons(end+1) = sprintf("Margin %.2f dB is below the required %.2f dB.", ...
-        results.driving.margin_db, link.required_margin_db.value);
+        margin_db, link.required_margin_db.value);
 end
 if ~duty_cycle_ok
-    reasons(end+1) = sprintf("Duty cycle %.2f%% is above the allowed %.2f%%.", ...
-        100 * results.driving.duty_cycle_ratio, 100 * link.duty_cycle_limit_ratio.value);
+    reasons(end+1) = sprintf("Duty cycle %.2f%%%s is above the allowed %.2f%%.", ...
+        100 * duty_cycle_ratio, duty_cycle_subject, 100 * link.duty_cycle_limit_ratio.value);
 end
-results.driving.reason = "";
+reason = "";
 if ~isempty(reasons)
-    results.driving.reason = join(reasons, " ");
+    reason = join(reasons, " ");
 end
 end
 

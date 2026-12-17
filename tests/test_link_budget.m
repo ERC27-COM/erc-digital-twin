@@ -593,6 +593,32 @@ verifyEqual(testCase, results.station_duty_cycle_ratio, 0.082432, "AbsTol", 1e-6
 verifyEqual(testCase, results.rover_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
 end
 
+function testStatusAndScienceNumbersFitAloneButNotTogether(testCase)
+% Both jobs are sent by the rover, so they share its 10% limit. Status once
+% a second uses 1 * 0.097536 = 9.7536% (hand calculation in
+% testStatusSendingTimeAndDutyCycle), under 10% alone. The science numbers
+% use 2.64747% (testScienceNumbersDutyCycle), also under 10% alone. Together
+% they use 9.7536 + 2.64747 = 12.40107%, over the limit, so both get a no
+% and the reason gives that total. At the base rate of one status message
+% every 5 s the total is 4.59819% and both get a yes with an empty reason.
+base_results = link_budget(make_link_inputs());
+inputs = make_link_inputs();
+inputs.status.messages_per_s.value = 1;
+
+results = link_budget(inputs);
+
+verifyLessThan(testCase, results.status.duty_cycle_ratio, 0.1);
+verifyLessThan(testCase, results.science_numbers.duty_cycle_ratio, 0.1);
+verifyTrue(testCase, base_results.status.ok);
+verifyTrue(testCase, base_results.science_numbers.ok);
+verifyEqual(testCase, base_results.status.reason, "");
+for job = ["status" "science_numbers"]
+    verifyFalse(testCase, results.(job).ok, job);
+    numbers = str2double(regexp(results.(job).reason, "[\d.]+(?=%)", "match"));
+    verifyEqual(testCase, numbers, [12.40107 10], "AbsTol", 0.005, job);
+end
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
