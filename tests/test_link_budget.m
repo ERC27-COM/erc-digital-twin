@@ -802,6 +802,28 @@ for job = ["science_photo" "video"]
 end
 end
 
+function testStatusGetsNoWhenItsMessageDoesNotFitTheGap(testCase)
+% A 255-byte status message takes 0.399616 s (ceil(2056/28) = 74 -> 390.25
+% symbols * 1.024 ms). At 2.4 driving messages a second the gap is
+% 1/2.4 - 0.041216 = 0.375451 s, so it does not fit and the status gets a
+% no. The status goes out every 10 s (0.1 per second), so the rover uses
+% 0.1 * 0.399616 + 0.0264747 = 6.64% (science numbers: testScienceNumbersDutyCycle),
+% under the limit, and only the gap decides. The 200-byte science piece
+% (0.317696 s) still fits and gets a yes, and so does driving
+% (2.4 * 0.041216 = 9.89%).
+inputs = make_link_inputs();
+inputs.status.message_bytes.value = 255;
+inputs.status.messages_per_s.value = 0.1;
+inputs.driving.messages_per_s.value = 2.4;
+
+results = link_budget(inputs);
+
+verifyFalse(testCase, results.status.ok);
+verifySubstring(testCase, results.status.reason, "fit between two driving messages");
+verifyTrue(testCase, results.science_numbers.ok);
+verifyTrue(testCase, results.driving.ok);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
