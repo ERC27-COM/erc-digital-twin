@@ -99,3 +99,20 @@ for group = string(fieldnames(inputs))'
     end
 end
 end
+
+function testEveryInputRowShowsUnitAndSource(testCase)
+inputs = make_link_inputs();
+inputs.station.cable_loss_db.unit = "dB (test unit)";
+inputs.station.cable_loss_db.source = "Source for the cable test";
+page = results_page(link_budget(inputs));
+lines = splitlines(page);
+
+for group = string(fieldnames(inputs))'
+    for name = string(fieldnames(inputs.(group)))'
+        in = inputs.(group).(name);
+        row = lines(startsWith(lines, "| " + group + "." + name + " |"));
+        verifySubstring(testCase, row, "| " + in.unit + " |", group + "." + name);
+        verifySubstring(testCase, row, "| " + in.source + " |", group + "." + name);
+    end
+end
+end
