@@ -116,3 +116,20 @@ for group = string(fieldnames(inputs))'
     end
 end
 end
+
+function testPageSaysWhatIsLeftOut(testCase)
+page = results_page(link_budget(make_link_inputs()));
+lines = splitlines(page);
+start = find(lines == "## Left out");
+verifyNumElements(testCase, start, 1);
+left_out = join(lines(start:end), newline);
+
+% Left out by the spec, and the parts that later tickets add.
+topics = ["the hill" "short drops" "uneven ground" "other teams' radios" ...
+    "radio software" "ground reflection" "extra loss" "duty cycle" ...
+    "legal power limit" "status, science, photo and video" ...
+    "margin plot" "different LoRa settings"];
+for topic = topics
+    verifySubstring(testCase, left_out, topic);
+end
+end

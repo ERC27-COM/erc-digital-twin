@@ -61,6 +61,14 @@ lines = [
     ""
     "## Input numbers"
     input_sections(inputs)
+    ""
+    "## Left out"
+    ""
+    "This page answers one question: do driving commands reach the rover at the distance above, in an open field. It does not answer the following."
+    ""
+    "- Not calculated: the hill, short drops (fading), uneven ground and other teams' radios."
+    "- The radio software that decides what is sent when."
+    "- Added by later tickets: ground reflection, extra loss, duty cycle and the legal power limit, the status, science, photo and video jobs, the largest driving message that fits, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m."
     ];
 page = join(lines, newline) + newline;
 end
