@@ -230,3 +230,14 @@ results = link_budget(inputs);
 
 verifyEqual(testCase, results.inputs, inputs);
 end
+
+function testReceivedPowerLine(testCase)
+% Same hand calculation as testMarginAtReferenceDistance, without the
+% sensitivity: 20 dBm + 2 dBi - 1 dB - Lbf + 0 dBi - 1 dB.
+Lbf_db = 32.4 + 20*log10(869.525) + 20*log10(0.100005);
+expected_dbm = 20 + 2 - 1 - Lbf_db + 0 - 1;
+
+results = link_budget(make_link_inputs());
+
+verifyEqual(testCase, results.driving.received_power_dbm, expected_dbm, "AbsTol", 0.06);
+end

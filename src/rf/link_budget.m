@@ -38,6 +38,7 @@ results.driving.station_cable_loss_db = station.cable_loss_db.value;
 results.driving.station_antenna_gain_dbi = station.antenna_gain_dbi.value;
 results.driving.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
 results.driving.rover_cable_loss_db = rover.cable_loss_db.value;
+results.driving.received_power_dbm = received_dbm;
 results.driving.margin_db = received_dbm - rover.sensitivity_dbm.value;
 results.driving.ok = results.driving.margin_db >= link.required_margin_db.value;
 if results.driving.ok
