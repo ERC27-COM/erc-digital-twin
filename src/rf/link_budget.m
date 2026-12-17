@@ -95,7 +95,11 @@ for group = string(fieldnames(inputs))'
             error("link_budget:invalidInput", ...
                 "Input %s.%s has the unknown number label %s.", group, name, string(in.label));
         end
-        if string(in.label) == "assumed" && (~isfield(in, "why") || strlength(string(in.why)) == 0)
+        why = "";
+        if isfield(in, "why") && ~isempty(in.why)
+            why = string(in.why);
+        end
+        if string(in.label) == "assumed" && strlength(strip(why)) == 0
             error("link_budget:invalidInput", ...
                 "Input %s.%s is assumed but has no why.", group, name);
         end

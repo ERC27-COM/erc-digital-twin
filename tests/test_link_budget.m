@@ -241,3 +241,14 @@ results = link_budget(make_link_inputs());
 
 verifyEqual(testCase, results.driving.received_power_dbm, expected_dbm, "AbsTol", 0.06);
 end
+
+function testAssumedInputWithBlankWhyIsRejected(testCase)
+% A why of spaces, or the null that jsondecode turns into [], explains
+% nothing, so it counts as missing.
+for blank = {"   ", []}
+    inputs = make_link_inputs();
+    inputs.station.cable_loss_db.why = blank{1};
+
+    verifyError(testCase, @() link_budget(inputs), "link_budget:invalidInput");
+end
+end
