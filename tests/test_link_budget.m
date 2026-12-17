@@ -336,6 +336,20 @@ verifyEqual(testCase, numbers, [10.2912 10], "AbsTol", 0.005);
 verifyFalse(testCase, contains(results.driving.reason, "Margin"));
 end
 
+function testNoForMarginAndDutyCycleGivesBothReasons(testCase)
+% A weak signal (sensitivity -50 dBm leaves a margin of about -1 dB) and
+% a busy channel (16 bytes twice a second, 10.2912%) are two reasons.
+% Both are named.
+inputs = make_link_inputs();
+inputs.driving.message_bytes.value = 16;
+inputs.rover.sensitivity_dbm.value = -50;
+
+results = link_budget(inputs);
+
+verifySubstring(testCase, results.driving.reason, "Margin");
+verifySubstring(testCase, results.driving.reason, "Duty cycle");
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
