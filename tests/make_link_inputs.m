@@ -29,6 +29,10 @@ inputs.science_numbers.total_bytes = make_input(1000, "bytes", "assumed", "test"
 inputs.science_numbers.within_s = make_input(60, "s", "assumed", "test", "test");
 inputs.science_numbers.piece_bytes = make_input(200, "bytes", "assumed", "test", "test");
 
+inputs.science_photo.total_bytes = make_input(100000, "bytes", "assumed", "test", "test");
+inputs.science_photo.within_s = make_input(60, "s", "assumed", "test", "test");
+inputs.science_photo.piece_bytes = make_input(200, "bytes", "assumed", "test", "test");
+
 inputs.station.tx_power_dbm = make_input(21, "dBm", "datasheet", "test", "");
 inputs.station.tx_power_tolerance_db = make_input(1, "dB", "datasheet", "test", "");
 inputs.station.antenna_gain_dbi = make_input(2, "dBi", "assumed", "test", "test");

@@ -664,6 +664,29 @@ for job = ["status" "science_numbers"]
 end
 end
 
+function testPhotoGetsItsOwnNoAndDoesNotChangeTheRequiredJobs(testCase)
+% The photo is checked as if it were added to the required jobs of the
+% rover. 100000 bytes in 200-byte pieces are 500 pieces of 0.317696 s
+% (hand calculation in testSendingTimeMatchesTheLoraFormula) within 60 s:
+%   500 * 0.317696 / 60 = 158.848 / 60 = 2.647467 of every second.
+% With the required jobs of the rover (0.0459819, testDutyCycleTotalOfEachEnd)
+% that is 2.693449, 269.34% of the time, far over the 10% limit, so the
+% photo gets a no with that total in the reason. The required jobs keep
+% their yes and the rover's required total stays 0.0459819, because the
+% photo is never added to them. AbsTol 1e-6 covers the rounding of the hand
+% values; 0.01 percentage points covers the rounding of the reason.
+results = link_budget(make_link_inputs());
+
+verifyEqual(testCase, results.science_photo.piece_count, 500);
+verifyEqual(testCase, results.science_photo.duty_cycle_ratio, 2.647467, "AbsTol", 1e-6);
+verifyFalse(testCase, results.science_photo.ok);
+numbers = str2double(regexp(results.science_photo.reason, "[\d.]+(?=%)", "match"));
+verifyEqual(testCase, numbers, [269.34 10], "AbsTol", 0.01);
+verifyTrue(testCase, results.status.ok);
+verifyTrue(testCase, results.science_numbers.ok);
+verifyEqual(testCase, results.rover_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

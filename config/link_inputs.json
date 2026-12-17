@@ -114,6 +114,29 @@
       "why": "Science data is sent in pieces so that one piece fits between two driving messages."
     }
   },
+  "science_photo": {
+    "total_bytes": {
+      "value": 100000,
+      "unit": "bytes",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "Size of one science photo; 100 kB is 100000 bytes. Whether science needs photos is not known yet."
+    },
+    "within_s": {
+      "value": 60,
+      "unit": "s",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "The photo should reach the station within a minute."
+    },
+    "piece_bytes": {
+      "value": 200,
+      "unit": "bytes",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "Photo data is sent in the same 200-byte pieces as the science numbers."
+    }
+  },
   "station": {
     "tx_power_dbm": {
       "value": 21,

@@ -45,6 +45,14 @@ function results = link_budget(inputs)
 %   to 1) are the duty cycle of all required jobs sent from that end: the
 %   driving messages for the station; the status and the science numbers
 %   added together for the rover.
+%   results.science_photo has the same piece_count and duty_cycle_ratio for
+%   the photo, from the science_photo inputs. It is never added to
+%   results.rover_duty_cycle_ratio. results.science_photo.ok is the answer
+%   as if the photo were added to the required jobs of the rover: its
+%   margin, its sending time against the gap, and the duty cycle of the
+%   rover's required jobs plus the photo against the limit, with reason as
+%   for the required jobs. The answers of the required jobs do not change
+%   with the photo.
 %   results.driving.gap_s (seconds) is the time between the end of one
 %   driving message and the start of the next, 1 / messages_per_s minus
 %   results.driving.sending_time_s. The rover cannot listen while it sends,
@@ -104,11 +112,10 @@ results.status.margin_db = rover_received_dbm - station.sensitivity_dbm.value;
 results.status.sending_time_s = sending_time_s(inputs.status.message_bytes.value, inputs.lora);
 results.status.duty_cycle_ratio = duty_cycle_ratio(inputs.status.message_bytes.value, ...
     inputs.lora, inputs.status.messages_per_s.value);
-results.science_numbers.piece_count = ceil(inputs.science_numbers.total_bytes.value ...
-    / inputs.science_numbers.piece_bytes.value);
-results.science_numbers.duty_cycle_ratio = results.science_numbers.piece_count ...
-    * sending_time_s(inputs.science_numbers.piece_bytes.value, inputs.lora) ...
-    / inputs.science_numbers.within_s.value;
+[results.science_numbers.piece_count, results.science_numbers.duty_cycle_ratio] = ...
+    pieces_duty_cycle(inputs.science_numbers, inputs.lora);
+[results.science_photo.piece_count, results.science_photo.duty_cycle_ratio] = ...
+    pieces_duty_cycle(inputs.science_photo, inputs.lora);
 results.station_duty_cycle_ratio = results.driving.duty_cycle_ratio;
 results.rover_duty_cycle_ratio = results.status.duty_cycle_ratio ...
     + results.science_numbers.duty_cycle_ratio;
@@ -124,6 +131,26 @@ rover_subject = " for the status and science numbers together";
 [results.science_numbers.ok, results.science_numbers.reason] = job_answer( ...
     results.status.margin_db, results.rover_duty_cycle_ratio, rover_subject, ...
     results.science_numbers.piece_sending_time_s, results.driving.gap_s, link);
+[results.science_photo.ok, results.science_photo.reason] = job_answer( ...
+    results.status.margin_db, results.rover_duty_cycle_ratio + results.science_photo.duty_cycle_ratio, ...
+    " for the required jobs of the rover and the photo together", ...
+    sending_time_s(inputs.science_photo.piece_bytes.value, inputs.lora), results.driving.gap_s, link);
+end
+
+function [piece_count, ratio] = pieces_duty_cycle(job, lora)
+%PIECES_DUTY_CYCLE Pieces and duty cycle of a job sent in equal pieces.
+%   [piece_count, ratio] = PIECES_DUTY_CYCLE(job, lora) returns the number of
+%   pieces, total_bytes / piece_bytes (bytes) rounded up, and the duty
+%   cycle (0 to 1): all pieces, each counted at the full piece_bytes,
+%   times their sending time, divided by within_s (s). job is a group of
+%   the inputs with total_bytes, within_s and piece_bytes; lora is the lora
+%   group of the inputs.
+arguments
+    job (1,1) struct
+    lora (1,1) struct
+end
+piece_count = ceil(job.total_bytes.value / job.piece_bytes.value);
+ratio = piece_count * sending_time_s(job.piece_bytes.value, lora) / job.within_s.value;
 end
 
 function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subject, ...
@@ -244,6 +271,7 @@ required = struct( ...
     "driving", ["message_bytes" "messages_per_s"], ...
     "status", ["message_bytes" "messages_per_s"], ...
     "science_numbers", ["total_bytes" "within_s" "piece_bytes"], ...
+    "science_photo", ["total_bytes" "within_s" "piece_bytes"], ...
     "station", ["tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
     "rover", ["tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"]);
 for group = string(fieldnames(required))'
