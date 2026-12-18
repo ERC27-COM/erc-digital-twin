@@ -886,6 +886,22 @@ verifyEqual(testCase, results.video.reason, ...
     "LoRa is far too slow for video, so the video needs another radio.");
 end
 
+function testSlowVideoThatFitsAloneIsNotCalledFarTooSlow(testCase)
+% 350 bit/s is 350 / 1600 = 0.21875 pieces of 200 bytes per second, each
+% 0.317696 s: 0.21875 * 0.317696 = 0.069496 of the time, 6.95%, under the
+% 10% limit on its own. With the required jobs of the rover (0.0459819)
+% it is 0.115478, 11.55%, over the limit. LoRa is not far too slow for
+% that, so the reason gives the percentage.
+inputs = make_link_inputs();
+inputs.video.bits_per_s.value = 350;
+
+results = link_budget(inputs);
+
+verifyFalse(testCase, results.video.ok);
+verifyEqual(testCase, results.video.reason, ...
+    "Duty cycle 11.55% for the required jobs of the rover and the video together is above the allowed 10.00%.");
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
