@@ -60,13 +60,18 @@ function results = link_budget(inputs)
 %   as if the photo were added to the required jobs of the rover: its
 %   margin, its sending time against the gap, and the duty cycle of the
 %   rover's required jobs plus the photo against the limit, with reason as
-%   for the required jobs. The answers of the required jobs do not change
-%   with the photo.
+%   for the required jobs, except that a broken duty cycle limit is
+%   explained in plain words: how long the photo takes next to the
+%   required jobs of the rover (seconds below 90 s, else minutes), or that
+%   the required jobs already use all of the limit. The answers of the
+%   required jobs do not change with the photo.
 %   results.video has duty_cycle_ratio (0 to 1), ok and reason in the same
 %   way, for a stream of video.bits_per_s (bit/s) sent in pieces of
 %   video.piece_bytes (bytes): bits_per_s / (8 * piece_bytes) pieces per
 %   second, each with its sending time. It too is never added to the
-%   required jobs.
+%   required jobs. Where the video alone breaks the duty cycle limit, its
+%   reason says that LoRa is far too slow for video and another radio is
+%   needed.
 %   Every job (driving, status, science_numbers, science_photo, video) also
 %   has margin_db (dB, the margin of its direction; the rover's jobs share
 %   the rover to station margin) and end_duty_cycle_ratio (0 to 1, the
@@ -232,8 +237,14 @@ if left_ratio <= 0
         100 * limit_ratio);
     return
 end
-sentence = sprintf("The photo should reach the station within %g s, but next to the required jobs of the rover it takes about %.0f minutes.", ...
-    within_s, photo_time_s / left_ratio / 60);
+time_s = photo_time_s / left_ratio;
+if time_s < 90
+    time_text = sprintf("%.0f seconds", time_s);
+else
+    time_text = sprintf("%.0f minutes", time_s / 60);
+end
+sentence = sprintf("The photo should reach the station within %g s, but next to the required jobs of the rover it takes about %s.", ...
+    within_s, time_text);
 end
 
 function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subject, ...

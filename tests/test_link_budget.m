@@ -917,6 +917,23 @@ verifyEqual(testCase, results.science_photo.reason, ...
     "The required jobs of the rover already use all of the allowed 10% of the time, so the photo cannot be sent next to them.");
 end
 
+function testShortPhotoTimeIsGivenInSecondsNotInMinutes(testCase)
+% A 400-byte photo is 2 pieces of 0.317696 s = 0.635392 s of sending. Within
+% 3 s that would be 21.18% of the time, over the limit. Next to the
+% required jobs (0.0459819) 0.0540181 is left, so it takes
+% 0.635392 / 0.0540181 = 11.76 s. "About 0 minutes" would be wrong, so the
+% reason gives seconds: 12.
+inputs = make_link_inputs();
+inputs.science_photo.total_bytes.value = 400;
+inputs.science_photo.within_s.value = 3;
+
+results = link_budget(inputs);
+
+verifyFalse(testCase, results.science_photo.ok);
+verifyEqual(testCase, results.science_photo.reason, ...
+    "The photo should reach the station within 3 s, but next to the required jobs of the rover it takes about 12 seconds.");
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
