@@ -23,7 +23,7 @@ Source: https://resource.heltec.cn/download/WiFi_LoRa_32_V3/datasheet/HTIT-WB32L
 - Table 3.5.1, transmit power: 867~870 MHz band, maximum power 21 ± 1 dBm.
 - Table 3.5.2, receiving sensitivity (the datasheet calls the values typical), 125 kHz bandwidth: SF12 -137 dBm, SF10 -129 dBm, SF7 -122 dBm.
 
-The spec of issue #12 says -124 dBm at SF7; the datasheet says -122 dBm and `config/link_inputs.json` uses the datasheet value.
+The spec of issue #12 first said -124 dBm at SF7. On 2026-12-18 it was changed to -122 dBm, the datasheet value, which `config/link_inputs.json` uses.
 
 Used in `config/link_inputs.json`.
 

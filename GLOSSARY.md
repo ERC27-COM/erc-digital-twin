@@ -38,6 +38,9 @@ _Avoid_: Base, ground station
 One kind of data the radio link must carry in one direction, with its amount and how often it is sent.
 _Avoid_: Task, data stream
 
+**Required job**:
+A **job** that must work for the answer at the top of the **results page** to be yes: driving and stop, status and science numbers. The science photo and the video are checked as if added to the required jobs of the rover, but they never change the answer for them.
+
 **Duty cycle**:
 The share of time a radio is sending. The law limits it on some frequency bands.
 _Avoid_: Sending limit, airtime
@@ -45,6 +48,12 @@ _Avoid_: Sending limit, airtime
 **Sending time**:
 How long the radio transmits to send one message, in seconds.
 _Avoid_: Airtime, time on air
+
+**Piece**:
+One part of the data of a **job**, sent as a message of its own so that it is short enough to fit in the **gap between driving messages**. The last piece counts at the full piece size, which never gives a duty cycle that is too low.
+
+**Gap between driving messages**:
+The time from the end of one driving message to the start of the next: one divided by the driving message rate, minus the **sending time** of one driving message. The rover cannot listen while it sends, so each message from the rover must fit in this gap.
 
 **Spreading factor (SF)**:
 LoRa's speed setting. One step up roughly doubles the **sending time**, but the receiver can read a weaker signal.
