@@ -176,9 +176,8 @@ rover_subject = " for the status and science numbers together";
     results.science_numbers.margin_db, results.science_numbers.end_duty_cycle_ratio, rover_subject, ...
     results.science_numbers.piece_sending_time_s, results.driving.gap_s, link);
 photo_sending_time_s = results.science_photo.duty_cycle_ratio * inputs.science_photo.within_s.value;
-photo_sentence = sprintf("The photo should reach the station within %g s, but next to the required jobs of the rover it takes about %.0f minutes.", ...
-    inputs.science_photo.within_s.value, ...
-    photo_sending_time_s / (link.duty_cycle_limit_ratio.value - results.rover_duty_cycle_ratio) / 60);
+photo_sentence = photo_duty_cycle_sentence(photo_sending_time_s, inputs.science_photo.within_s.value, ...
+    results.rover_duty_cycle_ratio, link.duty_cycle_limit_ratio.value);
 [results.science_photo.ok, results.science_photo.reason] = job_answer( ...
     results.science_photo.margin_db, results.science_photo.end_duty_cycle_ratio, ...
     " for the required jobs of the rover and the photo together", ...
@@ -210,6 +209,31 @@ arguments
 end
 piece_count = ceil(job.total_bytes.value / job.piece_bytes.value);
 ratio = piece_count * sending_time_s(job.piece_bytes.value, lora) / job.within_s.value;
+end
+
+function sentence = photo_duty_cycle_sentence(photo_time_s, within_s, rover_ratio, limit_ratio)
+%PHOTO_DUTY_CYCLE_SENTENCE Plain words for why the photo breaks the duty cycle limit.
+%   sentence = PHOTO_DUTY_CYCLE_SENTENCE(photo_time_s, within_s,
+%   rover_ratio, limit_ratio) says how long the photo takes at the duty
+%   cycle that is left after the required jobs of the rover, or that
+%   nothing is left. photo_time_s is the sending time of all pieces of
+%   the photo (seconds), within_s the time the photo should take (seconds),
+%   rover_ratio the duty cycle of the required jobs of the rover and
+%   limit_ratio the legal limit (both 0 to 1).
+arguments
+    photo_time_s (1,1) double
+    within_s (1,1) double
+    rover_ratio (1,1) double
+    limit_ratio (1,1) double
+end
+left_ratio = limit_ratio - rover_ratio;
+if left_ratio <= 0
+    sentence = sprintf("The required jobs of the rover already use all of the allowed %g%% of the time, so the photo cannot be sent next to them.", ...
+        100 * limit_ratio);
+    return
+end
+sentence = sprintf("The photo should reach the station within %g s, but next to the required jobs of the rover it takes about %.0f minutes.", ...
+    within_s, photo_time_s / left_ratio / 60);
 end
 
 function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subject, ...

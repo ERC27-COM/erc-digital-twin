@@ -902,6 +902,21 @@ verifyEqual(testCase, results.video.reason, ...
     "Duty cycle 11.55% for the required jobs of the rover and the video together is above the allowed 10.00%.");
 end
 
+function testPhotoReasonSaysWhenTheRequiredJobsUseTheWholeLimit(testCase)
+% One status message a second and the science numbers use 12.40% together
+% (testStatusAndScienceNumbersFitAloneButNotTogether), more than the 10%
+% allowed, so no time is left for the photo and no number of minutes
+% exists. The reason says that instead.
+inputs = make_link_inputs();
+inputs.status.messages_per_s.value = 1;
+
+results = link_budget(inputs);
+
+verifyFalse(testCase, results.science_photo.ok);
+verifyEqual(testCase, results.science_photo.reason, ...
+    "The required jobs of the rover already use all of the allowed 10% of the time, so the photo cannot be sent next to them.");
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
