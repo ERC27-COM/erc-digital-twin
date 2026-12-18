@@ -117,8 +117,10 @@ function lines = job_table(results)
 %JOB_TABLE Markdown lines of the job table, one row per job.
 %   lines = JOB_TABLE(results) returns the header and a row for each job:
 %   driving and stop, status, science numbers, science photo and video, in
-%   that order, with its direction, whether it is required and the yes or
-%   no from link_budget. results is the struct returned by link_budget.
+%   that order, with its direction, whether it is required, the yes or no,
+%   the margin, its own duty cycle in percent (not the total of its end)
+%   and the reason from link_budget. results is the struct returned by
+%   link_budget.
 arguments
     results (1,1) struct
 end
@@ -132,7 +134,7 @@ lines = [
 for k = 1:numel(names)
     job = results.(fields(k));
     lines(end+1, 1) = sprintf("| %s | %s | %s | %s | %.1f dB | %.1f%% | %s |", names(k), directions(k), ...
-        required(k), yes_or_no(job.ok), job.margin_db, 100 * job.end_duty_cycle_ratio, job.reason); %#ok<AGROW>
+        required(k), yes_or_no(job.ok), job.margin_db, 100 * job.duty_cycle_ratio, job.reason); %#ok<AGROW>
 end
 end
 

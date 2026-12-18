@@ -62,27 +62,48 @@ verifyTrue(testCase, issorted(positions));
 verifyTrue(testCase, startsWith(lines(positions(1) - 2), "| Job | Direction | Required | Works |"));
 end
 
-function testJobTableShowsMarginAndDutyCycleOfTheEnd(testCase)
-% Next to each yes or no: the margin in the direction of the job and the
-% duty cycle of the end that sends it, with the job counted in. A rover
+function testJobTableShowsTheMarginOfEachDirection(testCase)
+% Next to each yes or no: the margin in the direction of the job. A rover
 % transmit power of 15 dBm and a station sensitivity of -110 dBm give the
 % rover's jobs a margin of 52.8 dB (hand calculation in test_link_budget,
 % testStatusMarginUsesTheRoverTransmitterAndTheStationReceiver) while
-% driving keeps 70.8 dB. Duty cycles from the hand calculations in
-% test_link_budget, shown to one decimal: driving 8.2432%; status and
-% science numbers together 4.59819%; with the photo 269.3449% and with the
-% video 99284.598%.
+% driving keeps 70.8 dB. The duty cycle after the margin is tested in
+% testJobTableShowsTheDutyCycleOfEachJobOnItsOwn.
 inputs = make_link_inputs();
 inputs.rover.tx_power_dbm.value = 15;
 inputs.station.sensitivity_dbm.value = -110;
 lines = splitlines(results_page(link_budget(inputs)));
 
 expected_starts = [
+    "| Driving and stop | station to rover | yes | yes | 70.8 dB |"
+    "| Status | rover to station | yes | yes | 52.8 dB |"
+    "| Science numbers | rover to station | yes | yes | 52.8 dB |"
+    "| Science photo | rover to station | not known yet | no | 52.8 dB |"
+    "| Video | rover to station | no, for comparison | no | 52.8 dB |"];
+for k = 1:numel(expected_starts)
+    verifyNumElements(testCase, find(startsWith(lines, expected_starts(k))), 1, expected_starts(k));
+end
+end
+
+function testJobTableShowsTheDutyCycleOfEachJobOnItsOwn(testCase)
+% The duty cycle column gives the share of time that one job uses on its
+% own; the totals of each end stay in the text below the table
+% (testPageShowsTheTotalDutyCycleForEachEnd). Hand calculations at the base
+% inputs, sending times from testSendingTimeMatchesTheLoraFormula in
+% test_link_budget, shown to one decimal:
+%   driving         2 * 0.041216 s = 8.2432%                -> 8.2%
+%   status          0.2 * 0.097536 s = 1.95072%             -> 2.0%
+%   science numbers 5 * 0.317696 s / 60 s = 2.64747%        -> 2.6%
+%   science photo   500 * 0.317696 s / 60 s = 264.7467%     -> 264.7%
+%   video           3125 per second * 0.317696 s = 99280%   -> 99280.0%
+lines = splitlines(results_page(link_budget(make_link_inputs())));
+
+expected_starts = [
     "| Driving and stop | station to rover | yes | yes | 70.8 dB | 8.2% |"
-    "| Status | rover to station | yes | yes | 52.8 dB | 4.6% |"
-    "| Science numbers | rover to station | yes | yes | 52.8 dB | 4.6% |"
-    "| Science photo | rover to station | not known yet | no | 52.8 dB | 269.3% |"
-    "| Video | rover to station | no, for comparison | no | 52.8 dB | 99284.6% |"];
+    "| Status | rover to station | yes | yes | 70.8 dB | 2.0% |"
+    "| Science numbers | rover to station | yes | yes | 70.8 dB | 2.6% |"
+    "| Science photo | rover to station | not known yet | no | 70.8 dB | 264.7% |"
+    "| Video | rover to station | no, for comparison | no | 70.8 dB | 99280.0% |"];
 for k = 1:numel(expected_starts)
     verifyNumElements(testCase, find(startsWith(lines, expected_starts(k))), 1, expected_starts(k));
 end

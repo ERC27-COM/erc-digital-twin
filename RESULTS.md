@@ -5,10 +5,10 @@ Calculated, not yet tested outdoors
 | Job | Direction | Required | Works | Margin | Duty cycle | Reason |
 |---|---|---|---|---|---|---|
 | Driving and stop | station to rover | yes | yes | 70.8 dB | 8.2% |  |
-| Status | rover to station | yes | yes | 70.8 dB | 4.6% |  |
-| Science numbers | rover to station | yes | yes | 70.8 dB | 4.6% |  |
-| Science photo | rover to station | not known yet | no | 70.8 dB | 269.3% | Duty cycle 269.34% for the required jobs of the rover and the photo together is above the allowed 10.00%. |
-| Video | rover to station | no, for comparison | no | 70.8 dB | 99284.6% | Duty cycle 99284.60% for the required jobs of the rover and the video together is above the allowed 10.00%. |
+| Status | rover to station | yes | yes | 70.8 dB | 2.0% |  |
+| Science numbers | rover to station | yes | yes | 70.8 dB | 2.6% |  |
+| Science photo | rover to station | not known yet | no | 70.8 dB | 264.7% | Duty cycle 269.34% for the required jobs of the rover and the photo together is above the allowed 10.00%. |
+| Video | rover to station | no, for comparison | no | 70.8 dB | 99280.0% | Duty cycle 99284.60% for the required jobs of the rover and the video together is above the allowed 10.00%. |
 
 Duty cycle of the required jobs sent from the station: 8.2%; from the rover: 4.6%; at most 10% is allowed for each end. Largest driving message that still fits at 2 messages per second: 15 bytes. The answer depends most on these assumed numbers: the distance of 100 m, the required margin of 20 dB, the driving message size of 10 bytes and the driving message rate of 2 messages per second. The table of assumed numbers below lists all of them.
 
