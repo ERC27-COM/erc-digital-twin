@@ -10,7 +10,7 @@ If the user passes a ticket reference, fetch it (and its spec, if any) from the 
 
 Call the Skill tool with "mattpocock-skills:tdd" before you edit any file, every time. The function and tests named in the ticket are the pre-agreed seams.
 
-Commit any unfinished work in the files you will change. Then build one test at a time: add one test, see it fail, write only the code it needs, see it pass, commit.
+Commit any unfinished work in the files you will change. Then build one test at a time: add one test, see it fail, write only the code it needs, see it pass, commit. If a new test passes before you write any code, break the code it checks on purpose, see the test fail, and put the code back. List these tests in the report.
 
 Run the full test suite once at the end.
 
