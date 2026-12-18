@@ -175,10 +175,15 @@ rover_subject = " for the status and science numbers together";
 [results.science_numbers.ok, results.science_numbers.reason] = job_answer( ...
     results.science_numbers.margin_db, results.science_numbers.end_duty_cycle_ratio, rover_subject, ...
     results.science_numbers.piece_sending_time_s, results.driving.gap_s, link);
+photo_sending_time_s = results.science_photo.duty_cycle_ratio * inputs.science_photo.within_s.value;
+photo_sentence = sprintf("The photo should reach the station within %g s, but next to the required jobs of the rover it takes about %.0f minutes.", ...
+    inputs.science_photo.within_s.value, ...
+    photo_sending_time_s / (link.duty_cycle_limit_ratio.value - results.rover_duty_cycle_ratio) / 60);
 [results.science_photo.ok, results.science_photo.reason] = job_answer( ...
     results.science_photo.margin_db, results.science_photo.end_duty_cycle_ratio, ...
     " for the required jobs of the rover and the photo together", ...
-    sending_time_s(inputs.science_photo.piece_bytes.value, inputs.lora), results.driving.gap_s, link);
+    sending_time_s(inputs.science_photo.piece_bytes.value, inputs.lora), results.driving.gap_s, link, ...
+    DutyCycleSentence=photo_sentence);
 [results.video.ok, results.video.reason] = job_answer( ...
     results.video.margin_db, results.video.end_duty_cycle_ratio, ...
     " for the required jobs of the rover and the video together", ...
@@ -203,7 +208,7 @@ ratio = piece_count * sending_time_s(job.piece_bytes.value, lora) / job.within_s
 end
 
 function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subject, ...
-        message_time_s, gap_s, link)
+        message_time_s, gap_s, link, options)
 %JOB_ANSWER Yes or no for one job, with the reason for a no.
 %   [ok, reason] = JOB_ANSWER(margin_db, duty_cycle_ratio, duty_cycle_subject,
 %   message_time_s, gap_s, link) is true when margin_db (dB) is at least
@@ -214,7 +219,9 @@ function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subje
 %   seconds; Inf for a job that has no gap to fit). reason is "" for a yes
 %   and for a no one sentence for each limit that is broken;
 %   duty_cycle_subject (text, "" or starting with a space) is added after
-%   "Duty cycle 12.40%" to say which jobs the number covers.
+%   "Duty cycle 12.40%" to say which jobs the number covers. With the
+%   option DutyCycleSentence (text), that sentence is the reason for a
+%   broken duty cycle limit instead of the one with the percentages.
 arguments
     margin_db (1,1) double
     duty_cycle_ratio (1,1) double
@@ -222,6 +229,7 @@ arguments
     message_time_s (1,1) double
     gap_s (1,1) double
     link (1,1) struct
+    options.DutyCycleSentence (1,1) string = ""
 end
 margin_ok = margin_db >= link.required_margin_db.value;
 duty_cycle_ok = duty_cycle_ratio <= link.duty_cycle_limit_ratio.value;
@@ -236,7 +244,9 @@ if ~margin_ok
     reasons(end+1) = sprintf("Margin %.2f dB is below the required %.2f dB.", ...
         margin_db, link.required_margin_db.value);
 end
-if ~duty_cycle_ok
+if ~duty_cycle_ok && options.DutyCycleSentence ~= ""
+    reasons(end+1) = options.DutyCycleSentence;
+elseif ~duty_cycle_ok
     reasons(end+1) = sprintf("Duty cycle %.2f%%%s is above the allowed %.2f%%.", ...
         100 * duty_cycle_ratio, duty_cycle_subject, 100 * link.duty_cycle_limit_ratio.value);
 end

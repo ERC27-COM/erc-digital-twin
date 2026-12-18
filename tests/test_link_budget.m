@@ -677,17 +677,16 @@ function testPhotoGetsItsOwnNoAndDoesNotChangeTheRequiredJobs(testCase)
 %   500 * 0.317696 / 60 = 158.848 / 60 = 2.647467 of every second.
 % With the required jobs of the rover (0.0459819, testDutyCycleTotalOfEachEnd)
 % that is 2.693449, 269.34% of the time, far over the 10% limit, so the
-% photo gets a no with that total in the reason. The required jobs keep
-% their yes and the rover's required total stays 0.0459819, because the
-% photo is never added to them. AbsTol 1e-6 covers the rounding of the hand
-% values; 0.01 percentage points covers the rounding of the reason.
+% photo gets a no (the reason is in
+% testPhotoReasonSaysHowLongItTakesNextToTheRequiredJobs). The required
+% jobs keep their yes and the rover's required total stays 0.0459819,
+% because the photo is never added to them. AbsTol 1e-6 covers the
+% rounding of the hand values.
 results = link_budget(make_link_inputs());
 
 verifyEqual(testCase, results.science_photo.piece_count, 500);
 verifyEqual(testCase, results.science_photo.duty_cycle_ratio, 2.647467, "AbsTol", 1e-6);
 verifyFalse(testCase, results.science_photo.ok);
-numbers = str2double(regexp(results.science_photo.reason, "[\d.]+(?=%)", "match"));
-verifyEqual(testCase, numbers, [269.34 10], "AbsTol", 0.01);
 verifyTrue(testCase, results.status.ok);
 verifyTrue(testCase, results.science_numbers.ok);
 verifyEqual(testCase, results.rover_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6);
@@ -860,6 +859,20 @@ results = link_budget(inputs);
 verifyTrue(testCase, results.science_photo.ok);
 verifyFalse(testCase, results.driving.ok);
 verifyFalse(testCase, results.required_ok);
+end
+
+function testPhotoReasonSaysHowLongItTakesNextToTheRequiredJobs(testCase)
+% The reason of the photo is a sentence a reader can use, not a percentage.
+% 500 pieces of 0.317696 s are 158.848 s of sending. The required jobs of
+% the rover use 0.0459819 of the time (testDutyCycleTotalOfEachEnd), so of
+% the 0.10 that the law allows, 0.0540181 is left for the photo:
+%   158.848 s / 0.0540181 = 2940.6 s = 49.0 minutes.
+% The photo should reach the station within 60 s (the input within_s).
+results = link_budget(make_link_inputs());
+
+verifyFalse(testCase, results.science_photo.ok);
+verifyEqual(testCase, results.science_photo.reason, ...
+    "The photo should reach the station within 60 s, but next to the required jobs of the rover it takes about 49 minutes.");
 end
 
 function [error_id, message] = capture_error(fcn)
