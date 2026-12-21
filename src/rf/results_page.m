@@ -12,12 +12,12 @@ function page = results_page(results)
 %              are in the units named in the text (dB, dBm, dBi, m, s, Hz,
 %              bytes, bit/s, messages per second, ms for sending times in
 %              a reason, and percent for the duty cycle, which link_budget
-%              gives as a ratio from 0 to 1). Apart from that conversion
+%              gives as a ratio, 1 being all the time). Apart from that conversion
 %              for display, it only formats.
 %
 %   No equation is used.
 
-% Accept only one struct as input.
+% results must be one struct, as returned by link_budget.
 arguments
     results (1,1) struct
 end
@@ -45,7 +45,7 @@ else
     answer = sprintf("**No: at %g m along the ground, these required jobs do not work: %s.**", ...
         distance_m, join(required_names(~required_ok), ", "));
 end
-% The duty cycle of each end, from a ratio (0 to 1) to percent, next to the
+% The duty cycle of each end, from a ratio to percent, next to the
 % limit that is allowed for each end.
 duty_sentence = sprintf("Duty cycle of the required jobs sent from the station: %.1f%%; from the rover: %.1f%%; at most %g%% is allowed for each end.", ...
     100 * results.station_duty_cycle_ratio, 100 * results.rover_duty_cycle_ratio, ...
@@ -136,7 +136,8 @@ lines = [
     "- " + slower_sentence
     "- Added by later tickets: ground reflection, extra loss, the legal power limit, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m."
     ];
-% Join the lines into one text and end it with a newline.
+% Put a line break between the lines and one at the end, so the saved
+% file ends with a line break as text files should.
 page = join(lines, newline) + newline;
 end
 
@@ -154,7 +155,8 @@ function lines = job_table(results)
 %              margin (dB), its own duty cycle in percent (not the total
 %              of its end) and the reason from link_budget.
 %
-%   The duty cycle is 100 times the ratio (0 to 1) from link_budget.
+%   The duty cycle is 100 times the ratio (1 is all the time) from
+%   link_budget.
 arguments
     results (1,1) struct
 end
