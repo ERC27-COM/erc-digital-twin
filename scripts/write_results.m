@@ -13,8 +13,9 @@ inputs = read_link_inputs(fullfile(root, "config", "link_inputs.json"));
 page = results_page(link_budget(inputs));
 
 % Open RESULTS.md for writing as UTF-8 text, replacing the old page. The
-% cleanup object closes the file when it is deleted, for example when the
-% workspace is cleared, also after an error.
+% cleanup object closes the file when it is deleted. In a script that
+% happens when the workspace is cleared, not when the script ends, so the
+% file stays open until then.
 fid = fopen(fullfile(root, "RESULTS.md"), "w", "n", "UTF-8");
 cleanup = onCleanup(@() fclose(fid));
 % Save the page. char turns the string into characters for fwrite.
