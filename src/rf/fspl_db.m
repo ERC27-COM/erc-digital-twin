@@ -17,8 +17,9 @@ function L_db = fspl_db(d_m, f_hz)
 %   checked.
 %
 %   Source: the equation is L = 20*log10(4*pi*d*f/c). ITU-R P.525-5,
-%   eq. (6), gives the same loss for f in MHz and d in km as
-%   32.4 + 20*log10(f) + 20*log10(d) (see docs/references.md).
+%   eq. (6), gives the same loss, rounded (32.4 is printed, 32.45 is exact),
+%   for f in MHz and d in km as 32.4 + 20*log10(f) + 20*log10(d) (see
+%   docs/references.md).
 
 % Reject values that are complex, zero, negative, infinite or NaN, because
 % the logarithm below only makes sense for a positive real number.
