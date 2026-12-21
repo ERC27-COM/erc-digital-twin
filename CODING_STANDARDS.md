@@ -1,7 +1,7 @@
 # Coding standards
 
 - Units are visible. Calculations use SI units. Other units appear only in inputs and plots, and then the name carries a suffix (`_deg`, `_db`, `_dbm`). A tool cannot tell whether `angle` is in degrees or radians.
-- Each function's help text states the units of every input and output. Inputs are validated in an `arguments` block.
+- Code is readable for a person new to it. The help text starts with one sentence saying what the function does, then gives each input and output on its own line with its unit, then the source of any equation. Inside the function, every step of the calculation has a comment above it saying in plain words what it calculates and why, and an equation's comment says what its terms are. Inputs are validated in an `arguments` block. Reviewer: report any help text not in this shape, and any calculation step without a comment.
 - Calculation is kept separate from plotting. Functions in `src/` only return results. Plotting, printing and saving happen in scripts in `scripts/`, so all calculation can be tested.
 - Reference values are independent. A test's expected value is calculated a different way or taken from a source named in a comment, and the tolerance is justified. Never copy an expected value from the function's own output: such a test can never fail.
 - Each parameter value cites its source, so every number in the link budget can be traced. Reviewer: open every new source and check that it contains the number. Report any you cannot open.
