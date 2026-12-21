@@ -16,7 +16,7 @@ function time_s = sending_time_s(message_bytes, lora)
 %     time_s         time on air of the message (s)
 %
 %   Low data rate optimization is not modelled: a symbol time of 16.38 ms
-%   or more, where the datasheet recommends it, raises
+%   or more, where the datasheet usually recommends it, raises
 %   link_budget:unsupportedSetting. So does a spreading factor below 7,
 %   which has its own equation.
 %
@@ -35,17 +35,21 @@ if sf < 7
     error("link_budget:unsupportedSetting", ...
         "Spreading factor %g is not modelled; the equation here is for SF7 and up.", sf);
 end
+% Coding rate index CR (1 for 4/5 up to 4 for 4/8): each group of payload
+% bits is sent as CR + 4 symbols, as the equation below shows.
 cr = lora.coding_rate_index.value;
-% Packet format: the payload CRC adds 16 bits, and the explicit header
-% adds 20 symbols (N_bit_CRC and N_symbol_header in the datasheet).
+% Packet format: the payload CRC adds 16 bits (N_bit_CRC in the datasheet),
+% and the explicit header adds N_symbol_header = 20, which the equation
+% below counts together with the payload bits and the CRC bits.
 crc_bits = 16;
 header_symbols = 20;
 % Time of one symbol: a symbol lasts 2^SF chips and the radio sends BW
 % chips per second, so symbol time = 2^SF / BW.
 symbol_time_s = 2^sf / lora.bandwidth_hz.value;
-% The datasheet equation without low data rate optimization is wrong for
-% long symbols, and the datasheet recommends the optimization from 16.38 ms
-% (section 6.1.1.4). It is not modelled, so refuse those settings.
+% The datasheet usually recommends low data rate optimization from a
+% symbol time of 16.38 ms (section 6.1.1.4), and it has its own divisor in
+% the equation. The equation used here is the one without it, so refuse
+% those settings instead of giving a time for another setting.
 if symbol_time_s >= 16.38e-3
     error("link_budget:unsupportedSetting", ...
         "The symbol time %.2f ms needs low data rate optimization, which is not modelled.", ...
@@ -53,7 +57,9 @@ if symbol_time_s >= 16.38e-3
 end
 % Symbols that carry the payload, header and CRC:
 %   ceil(max(8*PL + N_bit_CRC - 4*SF + 8 + N_symbol_header, 0) / (4*SF)) * (CR + 4)
-% where PL is message_bytes, so 8*PL is the payload in bits. The ceil
+% where PL is message_bytes, so 8*PL is the payload in bits. The term
+% -4*SF + 8 is -4*(SF - 2): the bits that the first 8 symbols of the
+% packet (the 8 in Nsymbol below) already carry. The ceil
 % rounds up to whole groups of 4*SF bits, because the radio sends only
 % whole symbols, and each group is sent as CR + 4 symbols (CR is
 % coding_rate_index), which adds the error correction. The max keeps a
@@ -64,6 +70,7 @@ payload_symbols = ceil(max(8*message_bytes + crc_bits - 4*sf + 8 + header_symbol
 % 4.25 and 8 are the fixed numbers of symbols that the datasheet equation
 % adds to every packet.
 symbols = lora.preamble_symbols.value + 4.25 + 8 + payload_symbols;
-% Time on air: ToA = symbol time * Nsymbol.
+% Time on air (s): ToA = 2^SF / BW * Nsymbol, the symbol time above times
+% the number of symbols of the packet.
 time_s = symbols * symbol_time_s;
 end
