@@ -9,13 +9,15 @@ function inputs = read_link_inputs(path)
 %   Output:
 %     inputs  struct with a group for each part of the link (link, station,
 %             rover, lora and the jobs), each holding inputs with the
-%             fields value, unit, label, source and why. The unit of each
-%             value is given by the unit field of its input.
+%             fields value, unit, label and source, and why for an assumed
+%             input. The unit of each value is given by the unit field of
+%             its input.
 %
 %   The file is not checked here: link_budget rejects inputs that are
 %   incomplete.
 
-% Stop with an error if there is no file at path.
+% path must be one text and an existing file, so that a typo in the name
+% gives a clear error before anything is read.
 arguments
     path (1,1) string {mustBeFile}
 end
