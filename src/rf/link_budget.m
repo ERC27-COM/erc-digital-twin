@@ -8,7 +8,8 @@ function results = link_budget(inputs)
 %   Input:
 %     inputs   struct in the shape of config/link_inputs.json: the groups
 %              link, station and rover, each holding inputs with the
-%              fields value, unit, label, source and why. The groups also
+%              fields value, unit, label and source, and why for an assumed
+%              input. The groups also
 %              include lora, driving, status, science_numbers,
 %              science_photo and video.
 %              Values are in the unit named by the suffix of the input name
@@ -22,8 +23,11 @@ function results = link_budget(inputs)
 %              jobs is in seconds.
 %   Output:
 %     results  struct with the fields below. Each line gives the field,
-%              its unit in brackets and what it means. A ratio is a
-%              dimensionless share of time from 0 to 1. A field that ends
+%              its unit in brackets and what it means. A duty cycle ratio
+%              is a dimensionless share of time: 1 is all the time, and
+%              more than 1 means the job needs more time than there is
+%              (the limit link.duty_cycle_limit_ratio is from 0 to 1).
+%              A field that ends
 %              in _dbm, _dbi, _db or _s is in dBm, dBi, dB or seconds.
 %
 %   Fields of results:
@@ -125,11 +129,13 @@ function results = link_budget(inputs)
 %
 %   Source: the structure of the budget and the answers for each job are
 %   from the COM team link budget spec, GitHub issue 12. The duty cycle is
-%   defined as in Commission Implementing Decision (EU) 2025/105, Annex:
-%   the time a transmitter is on, divided by the observation period (see
-%   docs/references.md).
+%   the time a transmitter is on divided by the observation period, as
+%   defined in Commission Implementing Decision (EU) 2025/105, Annex (see
+%   docs/references.md). The Decision's observation period is one hour;
+%   here it is one second for a job sent at a steady rate, and within_s
+%   for the science numbers and the photo, which is a stricter window.
 
-% Accept only one struct as input.
+% inputs must be one struct, not an array of structs or another type.
 arguments
     inputs (1,1) struct
 end
@@ -325,13 +331,15 @@ function [piece_count, ratio] = pieces_duty_cycle(job, lora)
 %     lora         the lora group of the inputs
 %   Outputs:
 %     piece_count  number of pieces (1): total_bytes / piece_bytes rounded up
-%     ratio        duty cycle (0 to 1, dimensionless): all pieces, each
-%                  counted at the full piece_bytes, times their sending
-%                  time, divided by within_s
+%     ratio        duty cycle (dimensionless, 1 is all the time): all
+%                  pieces, each counted at the full piece_bytes, times
+%                  their sending time, divided by within_s
 %
 %   Source: the duty cycle is the time on divided by the observation period,
 %   as in Commission Implementing Decision (EU) 2025/105, Annex (see
-%   docs/references.md).
+%   docs/references.md). Here the observation period is within_s, the
+%   time the job should take, which is the project's choice and not the
+%   one hour of the Decision.
 arguments
     job (1,1) struct
     lora (1,1) struct
@@ -353,7 +361,8 @@ function sentence = photo_duty_cycle_sentence(photo_time_s, within_s, rover_rati
 %   Inputs:
 %     photo_time_s  sending time of all pieces of the photo (s)
 %     within_s      the time the photo should take (s)
-%     rover_ratio   duty cycle of the required jobs of the rover (0 to 1)
+%     rover_ratio   duty cycle of the required jobs of the rover
+%                   (dimensionless, 1 is all the time)
 %     limit_ratio   the legal duty cycle limit (0 to 1)
 %   Output:
 %     sentence      the sentence (text), in seconds below 90 s and else in
@@ -361,6 +370,9 @@ function sentence = photo_duty_cycle_sentence(photo_time_s, within_s, rover_rati
 %
 %   The time is photo_time_s / (limit_ratio - rover_ratio): the photo must
 %   fit in the part of the duty cycle that the required jobs leave over.
+%   This is derived here, not taken from a source: sending photo_time_s
+%   at a share left_ratio = limit_ratio - rover_ratio of the time takes
+%   photo_time_s / left_ratio.
 arguments
     photo_time_s (1,1) double
     within_s (1,1) double
@@ -401,7 +413,7 @@ function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subje
 %   Inputs:
 %     margin_db           margin of the job (dB)
 %     duty_cycle_ratio    duty cycle of all required jobs sent from the same
-%                         end (0 to 1)
+%                         end (dimensionless, 1 is all the time)
 %     duty_cycle_subject  words that say which jobs the duty cycle number
 %                         covers (text, "" or starting with a space); added
 %                         after "Duty cycle 12.40%" in the reason
@@ -465,7 +477,7 @@ end
 end
 
 function ratio = duty_cycle_ratio(message_bytes, lora, messages_per_s)
-%DUTY_CYCLE_RATIO Share of time spent sending one kind of message, 0 to 1.
+%DUTY_CYCLE_RATIO Share of time spent sending one kind of message.
 %   ratio = DUTY_CYCLE_RATIO(message_bytes, lora, messages_per_s) calculates
 %   the share of time the radio is on for one kind of message.
 %
@@ -474,12 +486,14 @@ function ratio = duty_cycle_ratio(message_bytes, lora, messages_per_s)
 %     lora            the lora group of the inputs
 %     messages_per_s  how many messages are sent in a second (1/s)
 %   Output:
-%     ratio           duty cycle (0 to 1, dimensionless)
+%     ratio           duty cycle (dimensionless, 1 is all the time)
 %
 %   Source: the duty cycle is the time on divided by the observation
 %   period, as in Commission Implementing Decision (EU) 2025/105, Annex
-%   (see docs/references.md). Here it is the sending time of one message
-%   (see sending_time_s, seconds) times messages_per_s (1/s).
+%   (see docs/references.md). Here the observation period is one second
+%   of messages sent at a steady rate (the Decision uses one hour), so it
+%   is the sending time of one message (see sending_time_s, seconds)
+%   times messages_per_s (1/s).
 arguments
     message_bytes (1,1) double
     lora (1,1) struct
@@ -491,7 +505,7 @@ ratio = sending_time_s(message_bytes, lora) * messages_per_s;
 end
 
 function ratio = duty_cycle_ratio_at_next_sf(message_bytes, lora, messages_per_s)
-%DUTY_CYCLE_RATIO_AT_NEXT_SF Duty cycle one spreading factor slower, 0 to 1.
+%DUTY_CYCLE_RATIO_AT_NEXT_SF Duty cycle one spreading factor slower.
 %   ratio = DUTY_CYCLE_RATIO_AT_NEXT_SF(message_bytes, lora, messages_per_s)
 %   calculates duty_cycle_ratio with the spreading factor raised by one and
 %   everything else as given.
@@ -501,8 +515,9 @@ function ratio = duty_cycle_ratio_at_next_sf(message_bytes, lora, messages_per_s
 %     lora            the lora group of the inputs
 %     messages_per_s  how many messages are sent in a second (1/s)
 %   Output:
-%     ratio           duty cycle (0 to 1, dimensionless); NaN where that
-%                     setting is not modelled (link_budget:unsupportedSetting)
+%     ratio           duty cycle (dimensionless, 1 is all the time); NaN
+%                     where that setting is not modelled
+%                     (link_budget:unsupportedSetting)
 %
 %   No equation is used.
 arguments
@@ -563,8 +578,9 @@ end
 end
 
 function check_inputs(inputs)
-%CHECK_INPUTS Error if an input lacks a value, unit, label or source,
-%   or if an assumed input lacks a why.
+%CHECK_INPUTS Error if an input is missing or not explained.
+%   CHECK_INPUTS(inputs) stops with an error if an input lacks a value,
+%   unit, label or source, or if an assumed input lacks a why.
 %
 %   Input:
 %     inputs  the struct given to link_budget. The values are in the units
