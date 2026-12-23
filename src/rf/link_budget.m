@@ -11,8 +11,9 @@ function results = link_budget(inputs)
 %              science_numbers, science_photo and video, each holding
 %              inputs with the fields value, unit, label and source, and
 %              why for an assumed input.
-%              Values are in the unit named by the suffix of the input name
-%              (_m metres, _s seconds, _hz hertz, _dbm dBm, _db dB, _dbi
+%              station.board and rover.board are the board names (text,
+%              unit "(text)"). Other values are in the unit named by the
+%              suffix of the input name (_m metres, _s seconds, _hz hertz, _dbm dBm, _db dB, _dbi
 %              dBi, _ratio a dimensionless share, _per_s a rate in 1/s,
 %              bits_per_s a rate in bit/s); the other inputs of the LoRa
 %              groups and the jobs are counts (spreading_factor,
@@ -576,8 +577,8 @@ required = struct( ...
     "science_numbers", ["total_bytes" "within_s" "piece_bytes"], ...
     "science_photo", ["total_bytes" "within_s" "piece_bytes"], ...
     "video", ["bits_per_s" "piece_bytes"], ...
-    "station", ["tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
-    "rover", ["tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"]);
+    "station", ["board" "tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"], ...
+    "rover", ["board" "tx_power_dbm" "tx_power_tolerance_db" "sensitivity_dbm" "antenna_gain_dbi" "cable_loss_db" "antenna_height_m"]);
 for group = string(fieldnames(required))'
     for name = required.(group)
         if ~isfield(inputs, group) || ~isfield(inputs.(group), name)

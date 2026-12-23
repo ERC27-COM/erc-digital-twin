@@ -53,6 +53,9 @@ inputs.rover.sensitivity_dbm = make_input(-122, "dBm", "datasheet", "test", "");
 inputs.rover.antenna_gain_dbi = make_input(0, "dBi", "assumed", "test", "test");
 inputs.rover.cable_loss_db = make_input(1, "dB", "assumed", "test", "test");
 inputs.rover.antenna_height_m = make_input(1, "m", "assumed", "test", "test");
+
+inputs.station.board = make_input("Test board", "(text)", "assumed", "test", "test");
+inputs.rover.board = make_input("Test board", "(text)", "assumed", "test", "test");
 end
 
 function s = make_input(value, unit, label, source, why)

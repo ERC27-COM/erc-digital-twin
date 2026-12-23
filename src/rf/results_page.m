@@ -68,7 +68,8 @@ lines = [
     ""
     duty_sentence + " " + largest_sentence + " " + assumed_sentence
     ""
-    "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice."
+    sprintf("Station: %s, rover: %s. Both are examples, not the final choice.", ...
+        inputs.station.board.value, inputs.rover.board.value)
     ""
     "# Link budget results"
     ""
@@ -269,8 +270,12 @@ for label = labels
                 if isfield(entry, "why")
                     why = string(entry.why);
                 end
-                rows(end+1, 1) = sprintf("| %s.%s | %.10g | %s | %s | %s |", ...
-                    group, name, entry.value, string(entry.unit), string(entry.source), why); %#ok<AGROW>
+                value = entry.value;
+                if isnumeric(value)
+                    value = sprintf("%.10g", value);
+                end
+                rows(end+1, 1) = sprintf("| %s.%s | %s | %s | %s | %s |", ...
+                    group, name, value,string(entry.unit), string(entry.source), why); %#ok<AGROW>
             end
         end
     end

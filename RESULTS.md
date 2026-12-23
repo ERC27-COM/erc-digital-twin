@@ -12,7 +12,7 @@ Calculated, not yet tested outdoors
 
 Duty cycle of the required jobs sent from the station: 8.2%; from the rover: 4.6%; at most 10% is allowed for each end. Largest driving message that still fits at 2 messages per second: 15 bytes. The answer depends most on these assumed numbers: the distance of 100 m, the required margin of 20 dB, the driving message size of 10 bytes and the driving message rate of 2 messages per second. The table of assumed numbers below lists all of them.
 
-The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
+Station: Heltec WiFi LoRa 32 V3, rover: Heltec WiFi LoRa 32 V3. Both are examples, not the final choice.
 
 # Link budget results
 
@@ -82,9 +82,11 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 | science_photo.piece_bytes | 200 | bytes | COM team link budget spec, GitHub issue 12 | Photo data is sent in the same 200-byte pieces as the science numbers. |
 | video.bits_per_s | 5000000 | bit/s | COM team link budget spec, GitHub issue 12 | A video stream of 5 Mbit/s, kept for comparison; video is not a required job. |
 | video.piece_bytes | 200 | bytes | COM team assumption; the link budget spec gives no message size for video | Video is sent in the same 200-byte pieces as the photo. |
+| station.board | Heltec WiFi LoRa 32 V3 | (text) | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2); COM team link budget spec, GitHub issue 12 | An example board; the team has not chosen a radio yet. |
 | station.antenna_gain_dbi | 2 | dBi | COM team assumption; no station antenna chosen yet | A small gain is assumed until the station antenna is chosen. |
 | station.cable_loss_db | 1 | dB | COM team assumption; station not built yet | Placeholder for cable and connector loss until the station is built. |
 | station.antenna_height_m | 2 | m | COM team assumption; no mast chosen yet | Station antenna on a mast above the ground. |
+| rover.board | Heltec WiFi LoRa 32 V3 | (text) | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2); COM team link budget spec, GitHub issue 12 | An example board; the team has not chosen a radio yet. |
 | rover.antenna_gain_dbi | 0 | dBi | COM team assumption; no rover antenna chosen yet | A simple antenna with no gain is assumed until the rover antenna is chosen. |
 | rover.cable_loss_db | 1 | dB | COM team assumption; rover not built yet | Placeholder for cable and connector loss until the rover is built. |
 | rover.antenna_height_m | 1 | m | COM team assumption; rover antenna mounting not chosen yet | Rover antenna about one metre above the ground. |

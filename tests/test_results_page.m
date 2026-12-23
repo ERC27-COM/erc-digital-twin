@@ -286,19 +286,26 @@ verifyEqual(testCase, lines(5), "The station's transmit power was lowered from 2
 verifyEqual(testCase, lines(7), "The rover's transmit power was lowered from 30 dBm to 27.15 dBm, so that a strong board stays within the limit of 27.15 dBm EIRP used here.");
 end
 
+function testPageNamesTheBoardOfEachEndFromTheInputs(testCase)
+% The board sentence and the table of assumed numbers take the names from
+% the inputs (issue #18).
+inputs = make_link_inputs();
+inputs.station.board.value = "Board A";
+inputs.rover.board.value = "Board B";
+page = results_page(link_budget(inputs));
+lines = splitlines(page);
+
+verifySubstring(testCase, answer_section(page), ...
+    "Station: Board A, rover: Board B. Both are examples, not the final choice.");
+verifyNumElements(testCase, find(startsWith(lines, "| station.board | Board A | (text) |")), 1);
+verifyNumElements(testCase, find(startsWith(lines, "| rover.board | Board B | (text) |")), 1);
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);
 first_heading = find(startsWith(lines, "#"), 1);
 answer = join(lines(2:first_heading - 1), newline);
-end
-
-function testAnswerSaysHeltecV3IsAnExample(testCase)
-page = results_page(link_budget(make_link_inputs()));
-
-answer = answer_section(page);
-
-verifySubstring(testCase, answer, "The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.");
 end
 
 function testPageShowsEachLossOnItsOwnLine(testCase)
