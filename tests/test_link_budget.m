@@ -960,6 +960,22 @@ verifyEqual(testCase, [lines.tx_power_dbm lines.station_antenna_gain_dbi lines.s
 verifyFalse(testCase, isfield(results.driving, "tx_power_dbm"));
 end
 
+function testBoardJustOverTheLimitUsedIsLowered(testCase)
+% The limit used is the legal 29.15 dBm EIRP minus the 2 dB reserve =
+% 27.15 dBm (issue #18). Station with 1 dB cable loss, 2 dBi gain and a
+% tolerance of 1 dB: a transmit power of 25.16 dBm radiates up to
+% 25.16 + 1 - 1 + 2 = 27.16 dBm, just over. The power is lowered so that the
+% strong end is 27.15 dBm; the weak end, used for the margin, is then
+% 27.15 - 2*1 = 25.15 dBm EIRP, so 25.15 + 1 - 2 = 24.15 dBm at the board.
+inputs = make_link_inputs();
+inputs.station.tx_power_dbm.value = 25.16;
+
+lines = link_budget(inputs).station_to_rover;
+
+verifyTrue(testCase, lines.power_lowered);
+verifyEqual(testCase, lines.tx_power_dbm, 24.15, "AbsTol", 1e-9);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

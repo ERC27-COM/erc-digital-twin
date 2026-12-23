@@ -14,6 +14,9 @@ inputs.link.frequency_hz = make_input(869.525e6, "Hz", "assumed", "test", "test"
 inputs.link.required_margin_db = make_input(20, "dB", "assumed", "test", "test");
 inputs.link.duty_cycle_limit_ratio = make_input(0.1, "ratio", "rule", "test", "");
 
+inputs.link.eirp_limit_dbm = make_input(29.15, "dBm", "rule", "test", "");
+inputs.link.eirp_reserve_db = make_input(2, "dB", "assumed", "test", "test");
+
 inputs.lora.spreading_factor = make_input(7, "1", "assumed", "test", "test");
 inputs.lora.bandwidth_hz = make_input(125000, "Hz", "assumed", "test", "test");
 inputs.lora.coding_rate_index = make_input(1, "1", "assumed", "test", "test");

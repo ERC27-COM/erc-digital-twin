@@ -53,6 +53,7 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 | link.ground_distance_m | 100 | m | COM team link budget spec, GitHub issue 12 | Distance along the ground between the station and the rover that the link must work over. |
 | link.frequency_hz | 869525000 | Hz | COM team choice; inside the 867-870 MHz range of Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1, and inside the 869.4-869.65 MHz of band 54 of Commission Implementing Decision (EU) 2025/105, Annex (see docs/references.md) | A frequency in the European 868 MHz range that the example board supports and that the law allows (band 54); the choice itself is ours. |
 | link.required_margin_db | 20 | dB | COM team link budget spec, GitHub issue 12 | Leaves room for losses that this calculation does not include, such as short drops. |
+| link.eirp_reserve_db | 2 | dB | COM team assumption, GitHub issue 18 | Covers errors in the antenna gain and the cable loss. |
 | lora.spreading_factor | 7 | (no unit) | COM team link budget spec, GitHub issue 12 | A low spreading factor keeps the sending time short; every step up roughly doubles it. |
 | lora.bandwidth_hz | 125000 | Hz | COM team link budget spec, GitHub issue 12; Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2), Table 3.5.2 gives the sensitivity at 125 kHz | The channel width at which the example board's sensitivity is given. |
 | lora.coding_rate_index | 1 | (no unit; 1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8) | COM team link budget spec, GitHub issue 12; CR numbering from Semtech SX1261/2 datasheet Rev 1.2, section 6.1.4 | Coding rate 4/5 adds the least error correction and so the shortest sending time. |
@@ -81,6 +82,7 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 | Input | Value | Unit | Source | Why |
 |---|---|---|---|---|
 | link.duty_cycle_limit_ratio | 0.1 | ratio | Commission Implementing Decision (EU) 2025/105, Annex, band 54 (869.4-869.65 MHz): a duty cycle of at most 10 % applies as the alternative to spectrum access techniques; counted per transmitter over one hour. COM team link budget spec, GitHub issue 12. The competition's own limit is not checked here | The legal limit of the band, taken from the law and not measured; the stricter of the law and the competition rules would apply. |
+| link.eirp_limit_dbm | 29.15 | dBm | Commission Implementing Decision (EU) 2025/105, Annex, band 54: 500 mW e.r.p. (27.0 dBm); plus 2.15 dB from e.r.p. to EIRP, ITU-R BS.1195-1, eq. (6). ERC 2026 rules, section 5.2.1, sends ISM bands to European regulations and gives no number of its own (see docs/references.md) | The legal limit of the band, as EIRP. When new competition rules give a stricter number, enter that one. |
 
 ### datasheet
 

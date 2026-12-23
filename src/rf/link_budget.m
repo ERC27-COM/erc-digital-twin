@@ -84,6 +84,11 @@ function results = link_budget(inputs)
 %                               of the rover
 %     tx_power_dbm              (dBm) transmit power of the station, at the
 %                               bad end of the datasheet tolerance
+%     power_lowered             (logical) true when the station would radiate
+%                               more than link.eirp_limit_dbm minus
+%                               link.eirp_reserve_db at the good end of the
+%                               tolerance; tx_power_dbm is then lowered to
+%                               keep within it
 %     station_antenna_gain_dbi  (dBi) gain of the station antenna
 %     station_cable_loss_db     (dB) cable loss at the station
 %     fspl_db                   (dB) free-space path loss over the real path
@@ -151,9 +156,9 @@ path_m = hypot(link.ground_distance_m.value, height_difference_m);
 % direction below uses it too.
 path_loss_db = fspl_db(path_m, link.frequency_hz.value);
 
-% The spec of the link budget (GitHub issue 12) says to use the bad end of
-% a datasheet tolerance, so that the answer also holds for a weak board.
-tx_power_dbm = station.tx_power_dbm.value - station.tx_power_tolerance_db.value;
+% The reserve is the team's own margin under the legal limit (issue #18).
+limit_used_dbm = link.eirp_limit_dbm.value - link.eirp_reserve_db.value;
+[tx_power_dbm, results.station_to_rover.power_lowered] = legal_tx_power(station, limit_used_dbm);
 % Link budget as in the COM team link budget spec, GitHub issue 12: gains
 % are added, and cable losses and path loss are subtracted.
 received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_loss_db.value ...
@@ -250,6 +255,35 @@ end
     sending_time_s(inputs.video.piece_bytes.value, inputs.lora), results.driving.gap_s, link, ...
     DutyCycleSentence=video_sentence);
 results.required_ok = results.driving.ok && results.status.ok && results.science_numbers.ok;
+end
+
+function [tx_power_dbm, lowered] = legal_tx_power(board, limit_used_dbm)
+%LEGAL_TX_POWER Transmit power of one end, kept within the power limit.
+%   [tx_power_dbm, lowered] = LEGAL_TX_POWER(board, limit_used_dbm) returns
+%   the power to calculate the margin with.
+%
+%   Inputs:
+%     board           group of the inputs for one end, with tx_power_dbm,
+%                     tx_power_tolerance_db, cable_loss_db and
+%                     antenna_gain_dbi
+%     limit_used_dbm  the most the end may radiate (dBm EIRP)
+%   Outputs:
+%     tx_power_dbm    transmit power at the bad end of the tolerance (dBm)
+%     lowered         true when the power was lowered to stay within the
+%                     limit (logical)
+arguments
+    board (1,1) struct
+    limit_used_dbm (1,1) double
+end
+tolerance_db = board.tx_power_tolerance_db.value;
+gain_db = board.antenna_gain_dbi.value - board.cable_loss_db.value;
+tx_power_dbm = board.tx_power_dbm.value - tolerance_db;
+% The limit must hold for a strong board too, so the check uses the other
+% end of the tolerance, two tolerances above the weak one.
+lowered = tx_power_dbm + 2 * tolerance_db + gain_db > limit_used_dbm;
+if lowered
+    tx_power_dbm = limit_used_dbm - 2 * tolerance_db - gain_db;
+end
 end
 
 function [piece_count, ratio] = pieces_duty_cycle(job, lora)
@@ -478,8 +512,9 @@ arguments
     inputs (1,1) struct
 end
 required = struct( ...
-    "link", ["ground_distance_m" "frequency_hz" "required_margin_db" "duty_cycle_limit_ratio"], ...
-    "lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
+    "link", ["ground_distance_m" "frequency_hz" "required_margin_db" "duty_cycle_limit_ratio" ...
+        "eirp_limit_dbm" "eirp_reserve_db"], ...
+    "lora",["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
     "driving", ["message_bytes" "messages_per_s"], ...
     "status", ["message_bytes" "messages_per_s"], ...
     "science_numbers", ["total_bytes" "within_s" "piece_bytes"], ...

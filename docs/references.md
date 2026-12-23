@@ -57,6 +57,20 @@ The 10% is therefore the limit for a radio that does not use the spectrum access
 
 Used in `config/link_inputs.json` (`link.duty_cycle_limit_ratio`) and `tests/test_link_budget.m` (`testDrivingFitsJustUnderAndJustOverTheDutyCycleLimit`).
 
+## ITU-R BS.1195-1 — "Transmitting antenna characteristics at VHF and UHF"
+
+Source: https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1195-1-201301-I!!PDF-E.pdf (fetched and extracted with `pdftotext`, 2026-12-23).
+
+Eq. (6), gain relative to a half-wave dipole: `Gd = Gi - 2.15` dB, where `Gi` is the gain relative to an isotropic antenna. So EIRP = e.r.p. + 2.15 dB.
+
+Used in `config/link_inputs.json` (`link.eirp_limit_dbm`). 500 mW is 26.99 dBm; issue #18 rounds it to 27.0 dBm, so the limit is entered as 29.15 dBm, 0.01 dB above the exact value.
+
+## ERC 2026 rules, Rev.3, section 5.2.1 "Accepted Frequencies"
+
+The organisers' rules document (not stored in this repository; read with `pdftotext`, 2026-12-23). Under "ISM Bands" it allows ISM bands within European regulations and gives no power number for them.
+
+Used in `config/link_inputs.json` (`link.eirp_limit_dbm`).
+
 ## Not opened
 
 Nothing is source missing at the moment.
