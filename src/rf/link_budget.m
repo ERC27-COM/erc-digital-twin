@@ -92,6 +92,11 @@ function results = link_budget(inputs)
 %     sending_time_s            (s) sending time of one status message
 %     duty_cycle_ratio          (ratio) share of time spent sending the
 %                               status messages
+%
+%   Fields of results.rover_to_station, the signal from the rover to the
+%   station, shared by all jobs the rover sends:
+%     margin_db                 (dB) received power above the sensitivity
+%                               of the station
 %     tx_power_dbm              (dBm) transmit power of the rover, at the
 %                               bad end of the datasheet tolerance
 %     rover_antenna_gain_dbi    (dBi) gain of the rover antenna
@@ -169,14 +174,15 @@ rover_tx_power_dbm = rover.tx_power_dbm.value - rover.tx_power_tolerance_db.valu
 rover_received_dbm = rover_tx_power_dbm ...
     + rover.antenna_gain_dbi.value - rover.cable_loss_db.value - path_loss_db ...
     + station.antenna_gain_dbi.value - station.cable_loss_db.value;
-results.status.tx_power_dbm = rover_tx_power_dbm;
-results.status.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
-results.status.rover_cable_loss_db = rover.cable_loss_db.value;
-results.status.fspl_db = path_loss_db;
-results.status.station_antenna_gain_dbi = station.antenna_gain_dbi.value;
-results.status.station_cable_loss_db = station.cable_loss_db.value;
-results.status.received_power_dbm = rover_received_dbm;
-results.status.margin_db = rover_received_dbm - station.sensitivity_dbm.value;
+results.rover_to_station.tx_power_dbm = rover_tx_power_dbm;
+results.rover_to_station.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
+results.rover_to_station.rover_cable_loss_db = rover.cable_loss_db.value;
+results.rover_to_station.fspl_db = path_loss_db;
+results.rover_to_station.station_antenna_gain_dbi = station.antenna_gain_dbi.value;
+results.rover_to_station.station_cable_loss_db = station.cable_loss_db.value;
+results.rover_to_station.received_power_dbm = rover_received_dbm;
+results.rover_to_station.margin_db = rover_received_dbm - station.sensitivity_dbm.value;
+results.status.margin_db = results.rover_to_station.margin_db;
 results.status.sending_time_s = sending_time_s(inputs.status.message_bytes.value, inputs.lora);
 results.status.duty_cycle_ratio = duty_cycle_ratio(inputs.status.message_bytes.value, ...
     inputs.lora, inputs.status.messages_per_s.value);

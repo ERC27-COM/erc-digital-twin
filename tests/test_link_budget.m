@@ -516,11 +516,12 @@ expected_margin_db = 14 + 0 - 1 - Lbf_db + 2 - 1 - (-110);
 results = link_budget(inputs);
 
 verifyEqual(testCase, results.status.margin_db, expected_margin_db, "AbsTol", 0.06);
-verifyEqual(testCase, results.status.tx_power_dbm, 14, "AbsTol", 1e-9);
-verifyEqual(testCase, results.status.fspl_db, Lbf_db, "AbsTol", 0.06);
-verifyEqual(testCase, results.status.received_power_dbm, expected_margin_db + (-110), "AbsTol", 0.06);
-verifyEqual(testCase, [results.status.rover_antenna_gain_dbi results.status.rover_cable_loss_db ...
-    results.status.station_antenna_gain_dbi results.status.station_cable_loss_db], [0 1 2 1]);
+lines = results.rover_to_station;
+verifyEqual(testCase, lines.tx_power_dbm, 14, "AbsTol", 1e-9);
+verifyEqual(testCase, lines.fspl_db, Lbf_db, "AbsTol", 0.06);
+verifyEqual(testCase, lines.received_power_dbm, expected_margin_db + (-110), "AbsTol", 0.06);
+verifyEqual(testCase, [lines.rover_antenna_gain_dbi lines.rover_cable_loss_db ...
+    lines.station_antenna_gain_dbi lines.station_cable_loss_db], [0 1 2 1]);
 verifyEqual(testCase, results.driving.margin_db, hand_received_dbm(32.4) - (-122), "AbsTol", 0.06);
 end
 
@@ -932,6 +933,19 @@ results = link_budget(inputs);
 verifyFalse(testCase, results.science_photo.ok);
 verifyEqual(testCase, results.science_photo.reason, ...
     "The photo should reach the station within 3 s, but next to the required jobs of the rover it takes about 12 seconds.");
+end
+
+function testRoverToStationLinesAreNamedForTheDirection(testCase)
+% The lines of a direction belong to the whole direction, not to one job
+% (issue #18, first steps). Rover to station with the base inputs: 21 - 1 =
+% 20 dBm, rover gain 0 dBi and cable 1 dB, station gain 2 dBi and cable 1 dB.
+results = link_budget(make_link_inputs());
+
+lines = results.rover_to_station;
+
+verifyEqual(testCase, [lines.tx_power_dbm lines.rover_antenna_gain_dbi lines.rover_cable_loss_db ...
+    lines.station_antenna_gain_dbi lines.station_cable_loss_db], [20 0 1 2 1]);
+verifyFalse(testCase, isfield(results.status, "tx_power_dbm"));
 end
 
 function [error_id, message] = capture_error(fcn)
