@@ -121,7 +121,7 @@ The answer keeps these reserves, so it depends on their sizes. We chose the firs
 | Safety reserve under the legal power limit | 2 dB | Errors in the antenna gain and the cable loss. | An end may send a higher EIRP, so such an error can take it over the legal power limit. |
 | Transmit power tolerance | station 1 dB, rover 1 dB | A board that sends more or less than its set power: the margin is calculated with a weak board, and the check against the team power limit uses a strong board. | The margin looks better than a weak board gives, and a strong board can go over the team power limit. |
 
-The legal power limit (500 mW) and the 10% duty cycle limit are not safety reserves and cannot be relaxed.
+The legal power limit (29.15 dBm EIRP) and the 10% duty cycle limit are not safety reserves and cannot be relaxed.
 
 ## Left out
 

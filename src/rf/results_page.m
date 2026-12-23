@@ -121,8 +121,8 @@ lines = [
     sprintf("| Transmit power tolerance | station %g dB, rover %g dB | A board that sends more or less than its set power: the margin is calculated with a weak board, and the check against the team power limit uses a strong board. | The margin looks better than a weak board gives, and a strong board can go over the team power limit. |", ...
         inputs.station.tx_power_tolerance_db.value, inputs.rover.tx_power_tolerance_db.value)
     ""
-    sprintf("The legal power limit (500 mW) and the %g%% duty cycle limit are not safety reserves and cannot be relaxed.", ...
-        100 * inputs.link.duty_cycle_limit_ratio.value)
+    sprintf("The legal power limit (%g dBm EIRP) and the %g%% duty cycle limit are not safety reserves and cannot be relaxed.", ...
+        inputs.link.legal_power_limit_dbm.value, 100 * inputs.link.duty_cycle_limit_ratio.value)
     ""
     "## Left out"
     ""

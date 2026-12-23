@@ -340,7 +340,18 @@ for start = starts'
 end
 filled = section(section ~= "");
 verifyEqual(testCase, filled(end), ...
-    "The legal power limit (500 mW) and the 10% duty cycle limit are not safety reserves and cannot be relaxed.");
+    "The legal power limit (29.15 dBm EIRP) and the 10% duty cycle limit are not safety reserves and cannot be relaxed.");
+end
+
+function testSafetyReservesTakeTheLegalPowerLimitFromTheInputs(testCase)
+% New competition rules may give a stricter legal power limit. The sentence
+% under the safety reserves then shows that number, not the law's 500 mW.
+inputs = make_link_inputs();
+inputs.link.legal_power_limit_dbm.value = 25.5;
+
+page = results_page(link_budget(inputs));
+
+verifySubstring(testCase, page, "The legal power limit (25.5 dBm EIRP) and");
 end
 
 function testLeftOutNoLongerListsTheLegalPowerLimitOrTheSettingsCheck(testCase)
