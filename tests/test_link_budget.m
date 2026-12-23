@@ -1035,6 +1035,24 @@ results = link_budget(inputs);
 verifyEqual(testCase, results.driving.margin_db, expected_margin_db, "AbsTol", 0.06);
 end
 
+function testMoreStationGainAtTheLimitHelpsOnlyRoverToStation(testCase)
+% A station already at the limit (26 dBm, 28 dBm EIRP) cannot radiate more
+% with a better antenna, so station to rover keeps its margin. The same
+% antenna also receives: 3 dB more gain is 3 dB more margin from the rover.
+base = make_link_inputs();
+base.station.tx_power_dbm.value = 26;
+better = base;
+better.station.antenna_gain_dbi.value = 5;
+
+base_results = link_budget(base);
+better_results = link_budget(better);
+
+verifyEqual(testCase, better_results.driving.margin_db - base_results.driving.margin_db, ...
+    0, "AbsTol", 1e-9);
+verifyEqual(testCase, better_results.status.margin_db - base_results.status.margin_db, ...
+    3, "AbsTol", 1e-9);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
