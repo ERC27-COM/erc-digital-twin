@@ -88,7 +88,7 @@ lines = [
     table_row("Received power", results.station_to_rover.received_power_dbm, "dBm")
     table_row("Receiver sensitivity, rover", inputs.rover.sensitivity_dbm.value, "dBm")
     table_row("Margin", results.station_to_rover.margin_db, "dB")
-    limit_rows(results.station_to_rover, inputs.link.eirp_reserve_db.value)
+    power_limit_rows(results.station_to_rover, inputs.link.eirp_reserve_db.value)
     ""
     "## Jobs from the rover, rover to station"
     ""
@@ -103,7 +103,7 @@ lines = [
     table_row("Received power", results.rover_to_station.received_power_dbm, "dBm")
     table_row("Receiver sensitivity, station", inputs.station.sensitivity_dbm.value, "dBm")
     table_row("Margin", results.rover_to_station.margin_db, "dB")
-    limit_rows(results.rover_to_station, inputs.link.eirp_reserve_db.value)
+    power_limit_rows(results.rover_to_station, inputs.link.eirp_reserve_db.value)
     ""
     "## Input numbers"
     input_sections(inputs)
@@ -233,9 +233,9 @@ for k = 1:2
 end
 end
 
-function lines = limit_rows(direction, reserve_db)
-%LIMIT_ROWS Markdown table rows on how close one end is to the team power limit.
-%   lines = LIMIT_ROWS(direction, reserve_db) returns the rows for the
+function lines = power_limit_rows(direction, reserve_db)
+%POWER_LIMIT_ROWS Markdown table rows on how close one end is to the team power limit.
+%   lines = POWER_LIMIT_ROWS(direction, reserve_db) returns the rows for the
 %   radiated power (EIRP), the legal power limit, the team power limit and
 %   the room left.
 %
