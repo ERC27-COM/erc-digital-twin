@@ -1018,6 +1018,23 @@ verifyTrue(testCase, link_budget(inputs).station_to_rover.power_lowered);
 verifyFalse(testCase, link_budget(without_reserve).station_to_rover.power_lowered);
 end
 
+function testLoweredMarginUsesTheLimitMinusTwiceTheTolerance(testCase)
+% A lowered end is set so that a strong board radiates the 27.15 dBm used;
+% a weak one is two tolerances below that (issue #18). With a tolerance of
+% 3 dB: 27.15 - 6 = 21.15 dBm EIRP. Then path loss (ITU-R P.525-5, constant
+% 32.4, as in hand_received_dbm), rover 0 dBi and 1 dB cable, sensitivity
+% -122 dBm. AbsTol 0.06 dB as in testMarginAtReferenceDistance.
+inputs = make_link_inputs();
+inputs.station.tx_power_dbm.value = 30;
+inputs.station.tx_power_tolerance_db.value = 3;
+Lbf_db = 32.4 + 20*log10(869.525) + 20*log10(0.100005);
+expected_margin_db = 21.15 - Lbf_db + 0 - 1 - (-122);
+
+results = link_budget(inputs);
+
+verifyEqual(testCase, results.driving.margin_db, expected_margin_db, "AbsTol", 0.06);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
