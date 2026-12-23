@@ -50,8 +50,8 @@ wide.station.tx_power_tolerance_db.value = 3;
 base_results = link_budget(base);
 wide_results = link_budget(wide);
 
-verifyEqual(testCase, base_results.station_to_rover.tx_power_dbm, 20, "AbsTol", 1e-9);
-verifyEqual(testCase, wide_results.station_to_rover.tx_power_dbm, 18, "AbsTol", 1e-9);
+verifyEqual(testCase, base_results.station_to_rover.weak_board_tx_power_dbm, 20, "AbsTol", 1e-9);
+verifyEqual(testCase, wide_results.station_to_rover.weak_board_tx_power_dbm, 18, "AbsTol", 1e-9);
 verifyEqual(testCase, base_results.driving.margin_db - wide_results.driving.margin_db, ...
     2, "AbsTol", 1e-9);
 end
@@ -522,7 +522,7 @@ results = link_budget(inputs);
 
 verifyEqual(testCase, results.status.margin_db, expected_margin_db, "AbsTol", 0.06);
 lines = results.rover_to_station;
-verifyEqual(testCase, lines.tx_power_dbm, 14, "AbsTol", 1e-9);
+verifyEqual(testCase, lines.weak_board_tx_power_dbm, 14,"AbsTol", 1e-9);
 verifyEqual(testCase, lines.fspl_db, Lbf_db, "AbsTol", 0.06);
 verifyEqual(testCase, lines.received_power_dbm, expected_margin_db + (-110), "AbsTol", 0.06);
 verifyEqual(testCase, [lines.rover_antenna_gain_dbi lines.rover_cable_loss_db ...
@@ -948,9 +948,9 @@ results = link_budget(make_link_inputs());
 
 lines = results.rover_to_station;
 
-verifyEqual(testCase, [lines.tx_power_dbm lines.rover_antenna_gain_dbi lines.rover_cable_loss_db ...
+verifyEqual(testCase, [lines.weak_board_tx_power_dbm lines.rover_antenna_gain_dbi lines.rover_cable_loss_db ...
     lines.station_antenna_gain_dbi lines.station_cable_loss_db], [20 0 1 2 1]);
-verifyFalse(testCase, isfield(results.status, "tx_power_dbm"));
+verifyFalse(testCase, isfield(results.status, "weak_board_tx_power_dbm"));
 end
 
 function testStationToRoverLinesAreNamedForTheDirection(testCase)
@@ -960,9 +960,9 @@ results = link_budget(make_link_inputs());
 
 lines = results.station_to_rover;
 
-verifyEqual(testCase, [lines.tx_power_dbm lines.station_antenna_gain_dbi lines.station_cable_loss_db ...
+verifyEqual(testCase, [lines.weak_board_tx_power_dbm lines.station_antenna_gain_dbi lines.station_cable_loss_db ...
     lines.rover_antenna_gain_dbi lines.rover_cable_loss_db], [20 2 1 0 1]);
-verifyFalse(testCase, isfield(results.driving, "tx_power_dbm"));
+verifyFalse(testCase, isfield(results.driving, "weak_board_tx_power_dbm"));
 end
 
 function testBoardJustOverTheTeamPowerLimitIsLowered(testCase)
@@ -981,7 +981,7 @@ inputs.station.tx_power_dbm.value = 25.16;
 lines = link_budget(inputs).station_to_rover;
 
 verifyTrue(testCase, lines.power_lowered);
-verifyEqual(testCase, lines.tx_power_dbm, 24.15, "AbsTol", 1e-9);
+verifyEqual(testCase, lines.weak_board_tx_power_dbm, 24.15,"AbsTol", 1e-9);
 end
 
 function testEachEndIsCheckedOnItsOwn(testCase)
@@ -995,9 +995,9 @@ inputs.rover.tx_power_dbm.value = 30;
 results = link_budget(inputs);
 
 verifyTrue(testCase, results.rover_to_station.power_lowered);
-verifyEqual(testCase, results.rover_to_station.tx_power_dbm, 26.15, "AbsTol", 1e-9);
+verifyEqual(testCase, results.rover_to_station.weak_board_tx_power_dbm, 26.15,"AbsTol", 1e-9);
 verifyFalse(testCase, results.station_to_rover.power_lowered);
-verifyEqual(testCase, results.station_to_rover.tx_power_dbm, 20, "AbsTol", 1e-9);
+verifyEqual(testCase, results.station_to_rover.weak_board_tx_power_dbm, 20, "AbsTol", 1e-9);
 end
 
 function testBoardJustUnderTheTeamPowerLimitIsNotLowered(testCase)
@@ -1010,7 +1010,7 @@ inputs.station.tx_power_dbm.value = 25.14;
 lines = link_budget(inputs).station_to_rover;
 
 verifyFalse(testCase, lines.power_lowered);
-verifyEqual(testCase, lines.tx_power_dbm, 24.14, "AbsTol", 1e-9);
+verifyEqual(testCase, lines.weak_board_tx_power_dbm, 24.14,"AbsTol", 1e-9);
 end
 
 function testSetPowerOfAnEndThatIsNotLoweredIsTheInput(testCase)

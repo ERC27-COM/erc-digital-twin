@@ -79,7 +79,7 @@ lines = [
     ""
     "| Line | Value | Unit |"
     "|---|---|---|"
-    table_row("Transmit power, station (weak board)", results.station_to_rover.tx_power_dbm, "dBm")
+    table_row("Transmit power, station (weak board)", results.station_to_rover.weak_board_tx_power_dbm, "dBm")
     table_row("Antenna gain, station", results.station_to_rover.station_antenna_gain_dbi, "dBi")
     table_row("Cable loss, station", results.station_to_rover.station_cable_loss_db, "dB")
     table_row("Free-space path loss", results.station_to_rover.fspl_db, "dB")
@@ -94,7 +94,7 @@ lines = [
     ""
     "| Line | Value | Unit |"
     "|---|---|---|"
-    table_row("Transmit power, rover (weak board)", results.rover_to_station.tx_power_dbm, "dBm")
+    table_row("Transmit power, rover (weak board)", results.rover_to_station.weak_board_tx_power_dbm, "dBm")
     table_row("Antenna gain, rover", results.rover_to_station.rover_antenna_gain_dbi, "dBi")
     table_row("Cable loss, rover", results.rover_to_station.rover_cable_loss_db, "dB")
     table_row("Free-space path loss", results.rover_to_station.fspl_db, "dB")
