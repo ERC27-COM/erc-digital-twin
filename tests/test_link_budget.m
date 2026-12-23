@@ -1005,6 +1005,19 @@ verifyFalse(testCase, lines.power_lowered);
 verifyEqual(testCase, lines.tx_power_dbm, 24.14, "AbsTol", 1e-9);
 end
 
+function testReserveLowersABoardThatIsStillLegal(testCase)
+% 26 + 1 - 1 + 2 = 28 dBm EIRP is under the legal 29.15 dBm but over the
+% 27.15 dBm used, so the power is lowered: the reserve is in use (issue
+% #18). Without the reserve the same board is left alone.
+inputs = make_link_inputs();
+inputs.station.tx_power_dbm.value = 26;
+without_reserve = inputs;
+without_reserve.link.eirp_reserve_db.value = 0;
+
+verifyTrue(testCase, link_budget(inputs).station_to_rover.power_lowered);
+verifyFalse(testCase, link_budget(without_reserve).station_to_rover.power_lowered);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
