@@ -972,6 +972,8 @@ function testBoardJustOverTheLimitUsedIsLowered(testCase)
 % 25.16 + 1 - 1 + 2 = 27.16 dBm, just over. The power is lowered so that the
 % strong end is 27.15 dBm; the weak end, used for the margin, is then
 % 27.15 - 2*1 = 25.15 dBm EIRP, so 25.15 + 1 - 2 = 24.15 dBm at the board.
+% In this and the other power limit tests, AbsTol 1e-9 only covers floating
+% point rounding: the hand values are exact sums.
 inputs = make_link_inputs();
 inputs.station.tx_power_dbm.value = 25.16;
 
@@ -1082,6 +1084,7 @@ function testEachEndSendsWithItsOwnCodingRate(testCase)
 %       symbols * 1.024 ms = 143.616 ms
 %   rover, 200 bytes: ceil(1616/28) = 58 -> 20.25 + 58*8 = 484.25 symbols
 %       -> 495.872 ms
+% AbsTol 1e-6 s only covers the rounding of the hand values.
 inputs = make_link_inputs();
 inputs.rover_lora.coding_rate_index.value = 4;
 
