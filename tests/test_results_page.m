@@ -270,6 +270,28 @@ for k = 1:2
 end
 end
 
+function testPowerLimitRowsComeBelowTheMargin(testCase)
+% The sum down to the margin uses a weak board, but the power limit rows use a
+% strong board. So in both direction tables they stand below Margin, apart
+% from the sum, and end the table.
+lines = splitlines(results_page(link_budget(make_link_inputs())));
+
+starts = [
+    "| Margin |"
+    "| Radiated power (EIRP), strong board |"
+    "| Legal power limit (EIRP) |"
+    "| Team power limit (EIRP, 2 dB safety reserve) |"
+    "| Room left (team power limit minus EIRP) |"];
+headings = ["## Driving commands, station to rover" "## Jobs from the rover, rover to station"];
+for heading_text = headings
+    heading = find(lines == heading_text);
+    next_heading = find(startsWith(lines(heading + 1:end), "#"), 1) + heading;
+    section = lines(heading:next_heading - 1);
+    rows = section(startsWith(section, "|"));
+    verifyTrue(testCase, all(startsWith(rows(end - 4:end), starts)), heading_text);
+end
+end
+
 function testPageSaysWhichPowerWasLowered(testCase)
 % Below the answer, one sentence for each lowered end. The set power is
 % lowered until the strong board has the team power limit of 27.15 dBm EIRP (1 dB

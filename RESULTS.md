@@ -25,16 +25,16 @@ Station: Heltec WiFi LoRa 32 V3, rover: Heltec WiFi LoRa 32 V3. Both are example
 | Transmit power, station (weak board) | 20.0 | dBm |
 | Antenna gain, station | 2.0 | dBi |
 | Cable loss, station | 1.0 | dB |
-| Radiated power (EIRP), strong board | 23.00 | dBm |
-| Legal power limit (EIRP) | 29.15 | dBm |
-| Team power limit (EIRP, 2 dB safety reserve) | 27.15 | dBm |
-| Room left (team power limit minus EIRP) | 4.15 | dB |
 | Free-space path loss | 71.2 | dB |
 | Antenna gain, rover | 0.0 | dBi |
 | Cable loss, rover | 1.0 | dB |
 | Received power | -51.2 | dBm |
 | Receiver sensitivity, rover | -122.0 | dBm |
 | Margin | 70.8 | dB |
+| Radiated power (EIRP), strong board | 23.00 | dBm |
+| Legal power limit (EIRP) | 29.15 | dBm |
+| Team power limit (EIRP, 2 dB safety reserve) | 27.15 | dBm |
+| Room left (team power limit minus EIRP) | 4.15 | dB |
 
 ## Jobs from the rover, rover to station
 
@@ -43,16 +43,16 @@ Station: Heltec WiFi LoRa 32 V3, rover: Heltec WiFi LoRa 32 V3. Both are example
 | Transmit power, rover (weak board) | 20.0 | dBm |
 | Antenna gain, rover | 0.0 | dBi |
 | Cable loss, rover | 1.0 | dB |
-| Radiated power (EIRP), strong board | 21.00 | dBm |
-| Legal power limit (EIRP) | 29.15 | dBm |
-| Team power limit (EIRP, 2 dB safety reserve) | 27.15 | dBm |
-| Room left (team power limit minus EIRP) | 6.15 | dB |
 | Free-space path loss | 71.2 | dB |
 | Antenna gain, station | 2.0 | dBi |
 | Cable loss, station | 1.0 | dB |
 | Received power | -51.2 | dBm |
 | Receiver sensitivity, station | -122.0 | dBm |
 | Margin | 70.8 | dB |
+| Radiated power (EIRP), strong board | 21.00 | dBm |
+| Legal power limit (EIRP) | 29.15 | dBm |
+| Team power limit (EIRP, 2 dB safety reserve) | 27.15 | dBm |
+| Room left (team power limit minus EIRP) | 6.15 | dB |
 
 ## Input numbers
 

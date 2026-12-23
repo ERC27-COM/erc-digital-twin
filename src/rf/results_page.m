@@ -82,13 +82,13 @@ lines = [
     table_row("Transmit power, station (weak board)", results.station_to_rover.tx_power_dbm, "dBm")
     table_row("Antenna gain, station", results.station_to_rover.station_antenna_gain_dbi, "dBi")
     table_row("Cable loss, station", results.station_to_rover.station_cable_loss_db, "dB")
-    limit_rows(results.station_to_rover, inputs.link.eirp_reserve_db.value)
     table_row("Free-space path loss", results.station_to_rover.fspl_db, "dB")
     table_row("Antenna gain, rover", results.station_to_rover.rover_antenna_gain_dbi, "dBi")
     table_row("Cable loss, rover", results.station_to_rover.rover_cable_loss_db, "dB")
     table_row("Received power", results.station_to_rover.received_power_dbm, "dBm")
     table_row("Receiver sensitivity, rover", inputs.rover.sensitivity_dbm.value, "dBm")
     table_row("Margin", results.station_to_rover.margin_db, "dB")
+    limit_rows(results.station_to_rover, inputs.link.eirp_reserve_db.value)
     ""
     "## Jobs from the rover, rover to station"
     ""
@@ -97,13 +97,13 @@ lines = [
     table_row("Transmit power, rover (weak board)", results.rover_to_station.tx_power_dbm, "dBm")
     table_row("Antenna gain, rover", results.rover_to_station.rover_antenna_gain_dbi, "dBi")
     table_row("Cable loss, rover", results.rover_to_station.rover_cable_loss_db, "dB")
-    limit_rows(results.rover_to_station, inputs.link.eirp_reserve_db.value)
     table_row("Free-space path loss", results.rover_to_station.fspl_db, "dB")
     table_row("Antenna gain, station", results.rover_to_station.station_antenna_gain_dbi, "dBi")
     table_row("Cable loss, station", results.rover_to_station.station_cable_loss_db, "dB")
     table_row("Received power", results.rover_to_station.received_power_dbm, "dBm")
     table_row("Receiver sensitivity, station", inputs.station.sensitivity_dbm.value, "dBm")
     table_row("Margin", results.rover_to_station.margin_db, "dB")
+    limit_rows(results.rover_to_station, inputs.link.eirp_reserve_db.value)
     ""
     "## Input numbers"
     input_sections(inputs)
