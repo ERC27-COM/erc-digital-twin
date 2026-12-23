@@ -1013,6 +1013,17 @@ verifyFalse(testCase, lines.power_lowered);
 verifyEqual(testCase, lines.tx_power_dbm, 24.14, "AbsTol", 1e-9);
 end
 
+function testSetPowerOfAnEndThatIsNotLoweredIsTheInput(testCase)
+% The station's strong board has 21 + 1 - 1 + 2 = 23 dBm EIRP and the
+% rover's 21 + 1 - 1 + 0 = 21 dBm, both under the team power limit of
+% 27.15 dBm, so both keep the set power of the input file, 21 dBm. AbsTol
+% 1e-9 only covers floating point rounding.
+results = link_budget(make_link_inputs());
+
+verifyEqual(testCase, results.station_to_rover.set_power_dbm, 21, "AbsTol", 1e-9);
+verifyEqual(testCase, results.rover_to_station.set_power_dbm, 21, "AbsTol", 1e-9);
+end
+
 function testReserveLowersABoardThatIsStillLegal(testCase)
 % 26 + 1 - 1 + 2 = 28 dBm EIRP is under the legal power limit of 29.15 dBm
 % but over the team power limit of 27.15 dBm, so the set power is lowered:
