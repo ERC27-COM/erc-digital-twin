@@ -1073,6 +1073,25 @@ for name = ["spreading_factor" "bandwidth_hz" "preamble_symbols"]
 end
 end
 
+function testEachEndSendsWithItsOwnCodingRate(testCase)
+% The packet header tells the receiver which coding rate is used, so the
+% ends may differ (issue #18). Station 4/5, rover 4/8. Semtech formula as
+% in testSendingTimeMatchesTheLoraFormula, SF7, 125 kHz:
+%   station, 10 bytes: 41.216 ms
+%   rover, 50 bytes: ceil(416/28) = 15 -> 8 + 4.25 + 8 + 15*8 = 140.25
+%       symbols * 1.024 ms = 143.616 ms
+%   rover, 200 bytes: ceil(1616/28) = 58 -> 20.25 + 58*8 = 484.25 symbols
+%       -> 495.872 ms
+inputs = make_link_inputs();
+inputs.rover_lora.coding_rate_index.value = 4;
+
+results = link_budget(inputs);
+
+verifyEqual(testCase, results.driving.sending_time_s, 0.041216, "AbsTol", 1e-6);
+verifyEqual(testCase, results.status.sending_time_s, 0.143616, "AbsTol", 1e-6);
+verifyEqual(testCase, results.science_numbers.piece_sending_time_s, 0.495872, "AbsTol", 1e-6);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

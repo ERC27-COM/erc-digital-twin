@@ -163,7 +163,10 @@ for name = ["spreading_factor" "bandwidth_hz" "preamble_symbols"]
             "The station and the rover have a different %s, so they cannot hear each other.", name);
     end
 end
+% The coding rate may differ, because the packet header tells the receiver
+% which one is used, so each end sends with its own settings.
 lora = inputs.station_lora;
+rover_lora = inputs.rover_lora;
 
 link = inputs.link;
 station = inputs.station;
@@ -217,18 +220,18 @@ results.rover_to_station.station_cable_loss_db = station.cable_loss_db.value;
 results.rover_to_station.received_power_dbm = rover_received_dbm;
 results.rover_to_station.margin_db = rover_received_dbm - station.sensitivity_dbm.value;
 results.status.margin_db = results.rover_to_station.margin_db;
-results.status.sending_time_s = sending_time_s(inputs.status.message_bytes.value, lora);
+results.status.sending_time_s = sending_time_s(inputs.status.message_bytes.value, rover_lora);
 results.status.duty_cycle_ratio = duty_cycle_ratio(inputs.status.message_bytes.value, ...
-    lora, inputs.status.messages_per_s.value);
+    rover_lora, inputs.status.messages_per_s.value);
 [results.science_numbers.piece_count, results.science_numbers.duty_cycle_ratio] = ...
-    pieces_duty_cycle(inputs.science_numbers, lora);
+    pieces_duty_cycle(inputs.science_numbers, rover_lora);
 [results.science_photo.piece_count, results.science_photo.duty_cycle_ratio] = ...
-    pieces_duty_cycle(inputs.science_photo, lora);
+    pieces_duty_cycle(inputs.science_photo, rover_lora);
 % A stream is treated as pieces sent at a steady rate, so that the video
 % uses the same duty cycle calculation as the driving messages.
 video_pieces_per_s = inputs.video.bits_per_s.value / (8 * inputs.video.piece_bytes.value);
 results.video.duty_cycle_ratio = duty_cycle_ratio(inputs.video.piece_bytes.value, ...
-    lora, video_pieces_per_s);
+    rover_lora, video_pieces_per_s);
 results.station_duty_cycle_ratio = results.driving.duty_cycle_ratio;
 results.rover_duty_cycle_ratio = results.status.duty_cycle_ratio ...
     + results.science_numbers.duty_cycle_ratio;
@@ -236,7 +239,7 @@ results.rover_duty_cycle_ratio = results.status.duty_cycle_ratio ...
 % in this gap between two driving messages.
 results.driving.gap_s = 1 / inputs.driving.messages_per_s.value - results.driving.sending_time_s;
 results.science_numbers.piece_sending_time_s = sending_time_s( ...
-    inputs.science_numbers.piece_bytes.value, lora);
+    inputs.science_numbers.piece_bytes.value, rover_lora);
 % Driving has no gap to fit: the message time is 0 s against an infinite
 % gap.
 [results.driving.ok, results.driving.reason] = job_answer(results.driving.margin_db, ...
@@ -266,7 +269,7 @@ photo_sentence = photo_duty_cycle_sentence(photo_sending_time_s, inputs.science_
 [results.science_photo.ok, results.science_photo.reason] = job_answer( ...
     results.science_photo.margin_db, results.science_photo.end_duty_cycle_ratio, ...
     " for the required jobs of the rover and the photo together", ...
-    sending_time_s(inputs.science_photo.piece_bytes.value, lora), results.driving.gap_s, link, ...
+    sending_time_s(inputs.science_photo.piece_bytes.value, rover_lora), results.driving.gap_s, link, ...
     DutyCycleSentence=photo_sentence);
 video_sentence = "";
 if results.video.duty_cycle_ratio > link.duty_cycle_limit_ratio.value
@@ -275,7 +278,7 @@ end
 [results.video.ok, results.video.reason] = job_answer( ...
     results.video.margin_db, results.video.end_duty_cycle_ratio, ...
     " for the required jobs of the rover and the video together", ...
-    sending_time_s(inputs.video.piece_bytes.value, lora), results.driving.gap_s, link, ...
+    sending_time_s(inputs.video.piece_bytes.value, rover_lora), results.driving.gap_s, link, ...
     DutyCycleSentence=video_sentence);
 results.required_ok = results.driving.ok && results.status.ok && results.science_numbers.ok;
 end
@@ -345,7 +348,7 @@ function [piece_count, ratio] = pieces_duty_cycle(job, lora)
 %   Inputs:
 %     job          group of the inputs with total_bytes (bytes), within_s
 %                  (s) and piece_bytes (bytes)
-%     lora         the lora group of the inputs
+%     lora         the LoRa group of the sending end
 %   Outputs:
 %     piece_count  number of pieces (1)
 %     ratio        duty cycle of the whole job (dimensionless)
