@@ -113,7 +113,7 @@ Station: Heltec WiFi LoRa 32 V3, rover: Heltec WiFi LoRa 32 V3. Both are example
 
 ## Safety reserves
 
-The answer keeps these reserves, so it depends on their sizes.
+The answer keeps these reserves, so it depends on their sizes. We chose the first two sizes ourselves, and the tolerance comes from the datasheet.
 
 | Reserve | Size | Guards against | If it is lowered |
 |---|---|---|---|

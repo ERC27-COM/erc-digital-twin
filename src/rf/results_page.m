@@ -110,7 +110,7 @@ lines = [
     ""
     "## Safety reserves"
     ""
-    "The answer keeps these reserves, so it depends on their sizes."
+    "The answer keeps these reserves, so it depends on their sizes. We chose the first two sizes ourselves, and the tolerance comes from the datasheet."
     ""
     "| Reserve | Size | Guards against | If it is lowered |"
     "|---|---|---|---|"
