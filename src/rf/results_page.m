@@ -78,6 +78,7 @@ lines = [
     table_row("Transmit power, station (bad end of tolerance)", results.station_to_rover.tx_power_dbm, "dBm")
     table_row("Antenna gain, station", results.station_to_rover.station_antenna_gain_dbi, "dBi")
     table_row("Cable loss, station", results.station_to_rover.station_cable_loss_db, "dB")
+    limit_rows(results.station_to_rover, inputs.link.eirp_reserve_db.value)
     table_row("Free-space path loss", results.station_to_rover.fspl_db, "dB")
     table_row("Antenna gain, rover", results.station_to_rover.rover_antenna_gain_dbi, "dBi")
     table_row("Cable loss, rover", results.station_to_rover.rover_cable_loss_db, "dB")
@@ -92,6 +93,7 @@ lines = [
     table_row("Transmit power, rover (bad end of tolerance)", results.rover_to_station.tx_power_dbm, "dBm")
     table_row("Antenna gain, rover", results.rover_to_station.rover_antenna_gain_dbi, "dBi")
     table_row("Cable loss, rover", results.rover_to_station.rover_cable_loss_db, "dB")
+    limit_rows(results.rover_to_station, inputs.link.eirp_reserve_db.value)
     table_row("Free-space path loss", results.rover_to_station.fspl_db, "dB")
     table_row("Antenna gain, station", results.rover_to_station.station_antenna_gain_dbi, "dBi")
     table_row("Cable loss, station", results.rover_to_station.station_cable_loss_db, "dB")
@@ -179,6 +181,30 @@ arguments
     unit (1,1) string
 end
 row = sprintf("| %s | %.1f | %s |", label, value, unit);
+end
+
+function lines = limit_rows(direction, reserve_db)
+%LIMIT_ROWS Markdown table rows on how close one end is to the power limit.
+%   lines = LIMIT_ROWS(direction, reserve_db) returns the rows for the
+%   radiated power, the legal limit, the limit used and the room left.
+%
+%   Inputs:
+%     direction   results.station_to_rover or results.rover_to_station
+%     reserve_db  the reserve under the legal limit (dB)
+%   Output:
+%     lines       column of four Markdown table rows (strings)
+arguments
+    direction (1,1) struct
+    reserve_db (1,1) double
+end
+% Two decimals, because one would round away the limits of 29.15 and
+% 27.15 dBm.
+lines = [
+    sprintf("| Radiated power (EIRP, strong end of tolerance) | %.2f | dBm |", direction.eirp_dbm)
+    sprintf("| Legal limit (EIRP) | %.2f | dBm |", direction.eirp_limit_dbm)
+    sprintf("| Limit used (EIRP, %g dB reserve) | %.2f | dBm |", reserve_db, direction.eirp_limit_used_dbm)
+    sprintf("| Room left (limit used minus radiated power) | %.2f | dB |", direction.eirp_room_db)
+    ];
 end
 
 function lines = input_sections(inputs)

@@ -89,7 +89,13 @@ function results = link_budget(inputs)
 %                               link.eirp_reserve_db at the good end of the
 %                               tolerance; tx_power_dbm is then lowered to
 %                               keep within it
-%     station_antenna_gain_dbi  (dBi) gain of the station antenna
+%     eirp_dbm                  (dBm) EIRP the station radiates at the good
+%                               end of the tolerance
+%     eirp_limit_dbm            (dBm) legal limit, link.eirp_limit_dbm
+%     eirp_limit_used_dbm       (dBm) the legal limit minus
+%                               link.eirp_reserve_db
+%     eirp_room_db              (dB) eirp_limit_used_dbm minus eirp_dbm
+%     station_antenna_gain_dbi (dBi) gain of the station antenna
 %     station_cable_loss_db     (dB) cable loss at the station
 %     fspl_db                   (dB) free-space path loss over the real path
 %                               between the antennas, with their heights
@@ -111,6 +117,8 @@ function results = link_budget(inputs)
 %                               bad end of the datasheet tolerance
 %     power_lowered             (logical) as for station_to_rover, for the
 %                               rover
+%     eirp_dbm, eirp_limit_dbm, eirp_limit_used_dbm, eirp_room_db
+%                               as for station_to_rover, for the rover
 %     rover_antenna_gain_dbi    (dBi) gain of the rover antenna
 %     rover_cable_loss_db       (dB) cable loss at the rover
 %     fspl_db                   (dB) free-space path loss, as for driving
@@ -160,7 +168,8 @@ path_loss_db = fspl_db(path_m, link.frequency_hz.value);
 
 % The reserve is the team's own margin under the legal limit (issue #18).
 limit_used_dbm = link.eirp_limit_dbm.value - link.eirp_reserve_db.value;
-[tx_power_dbm, results.station_to_rover.power_lowered] = legal_tx_power(station, limit_used_dbm);
+[tx_power_dbm, results.station_to_rover.power_lowered, eirp_dbm] = legal_tx_power(station, limit_used_dbm);
+results.station_to_rover = add_limit_lines(results.station_to_rover, eirp_dbm, link);
 % Link budget as in the COM team link budget spec, GitHub issue 12: gains
 % are added, and cable losses and path loss are subtracted.
 received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_loss_db.value ...
@@ -183,7 +192,8 @@ results.station_to_rover.rover_cable_loss_db = rover.cable_loss_db.value;
 results.station_to_rover.received_power_dbm = received_dbm;
 results.station_to_rover.margin_db = received_dbm - rover.sensitivity_dbm.value;
 results.driving.margin_db = results.station_to_rover.margin_db;
-[rover_tx_power_dbm, results.rover_to_station.power_lowered] = legal_tx_power(rover, limit_used_dbm);
+[rover_tx_power_dbm, results.rover_to_station.power_lowered, rover_eirp_dbm] = legal_tx_power(rover, limit_used_dbm);
+results.rover_to_station = add_limit_lines(results.rover_to_station, rover_eirp_dbm, link);
 rover_received_dbm = rover_tx_power_dbm ...
     + rover.antenna_gain_dbi.value - rover.cable_loss_db.value - path_loss_db ...
     + station.antenna_gain_dbi.value - station.cable_loss_db.value;
@@ -259,10 +269,34 @@ end
 results.required_ok = results.driving.ok && results.status.ok && results.science_numbers.ok;
 end
 
-function [tx_power_dbm, lowered] = legal_tx_power(board, limit_used_dbm)
+function lines = add_limit_lines(lines, eirp_dbm, link)
+%ADD_LIMIT_LINES Add how close one end is to the power limit.
+%   lines = ADD_LIMIT_LINES(lines, eirp_dbm, link) adds the radiated power,
+%   the limits and the room left to the lines of a direction.
+%
+%   Inputs:
+%     lines     struct with the lines of one direction
+%     eirp_dbm  the most the sending end radiates (dBm EIRP)
+%     link      the link group of the inputs, with eirp_limit_dbm (dBm) and
+%               eirp_reserve_db (dB)
+%   Output:
+%     lines     the same struct with eirp_dbm, eirp_limit_dbm,
+%               eirp_limit_used_dbm (dBm EIRP) and eirp_room_db (dB) added
+arguments
+    lines (1,1) struct
+    eirp_dbm (1,1) double
+    link (1,1) struct
+end
+lines.eirp_dbm = eirp_dbm;
+lines.eirp_limit_dbm = link.eirp_limit_dbm.value;
+lines.eirp_limit_used_dbm = link.eirp_limit_dbm.value - link.eirp_reserve_db.value;
+lines.eirp_room_db = lines.eirp_limit_used_dbm - eirp_dbm;
+end
+
+function [tx_power_dbm, lowered, eirp_dbm] = legal_tx_power(board, limit_used_dbm)
 %LEGAL_TX_POWER Transmit power of one end, kept within the power limit.
-%   [tx_power_dbm, lowered] = LEGAL_TX_POWER(board, limit_used_dbm) returns
-%   the power to calculate the margin with.
+%   [tx_power_dbm, lowered, eirp_dbm] = LEGAL_TX_POWER(board,
+%   limit_used_dbm) returns the power to calculate the margin with.
 %
 %   Inputs:
 %     board           group of the inputs for one end, with tx_power_dbm,
@@ -273,6 +307,8 @@ function [tx_power_dbm, lowered] = legal_tx_power(board, limit_used_dbm)
 %     tx_power_dbm    transmit power at the bad end of the tolerance (dBm)
 %     lowered         true when the power was lowered to stay within the
 %                     limit (logical)
+%     eirp_dbm        what the end radiates at the good end of the
+%                     tolerance, after any lowering (dBm EIRP)
 arguments
     board (1,1) struct
     limit_used_dbm (1,1) double
@@ -282,9 +318,11 @@ gain_db = board.antenna_gain_dbi.value - board.cable_loss_db.value;
 tx_power_dbm = board.tx_power_dbm.value - tolerance_db;
 % The limit must hold for a strong board too, so the check uses the other
 % end of the tolerance, two tolerances above the weak one.
-lowered = tx_power_dbm + 2 * tolerance_db + gain_db > limit_used_dbm;
+eirp_dbm = tx_power_dbm + 2 * tolerance_db + gain_db;
+lowered = eirp_dbm > limit_used_dbm;
 if lowered
     tx_power_dbm = limit_used_dbm - 2 * tolerance_db - gain_db;
+    eirp_dbm = limit_used_dbm;
 end
 end
 

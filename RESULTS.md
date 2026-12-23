@@ -23,6 +23,10 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 | Transmit power, station (bad end of tolerance) | 20.0 | dBm |
 | Antenna gain, station | 2.0 | dBi |
 | Cable loss, station | 1.0 | dB |
+| Radiated power (EIRP, strong end of tolerance) | 23.00 | dBm |
+| Legal limit (EIRP) | 29.15 | dBm |
+| Limit used (EIRP, 2 dB reserve) | 27.15 | dBm |
+| Room left (limit used minus radiated power) | 4.15 | dB |
 | Free-space path loss | 71.2 | dB |
 | Antenna gain, rover | 0.0 | dBi |
 | Cable loss, rover | 1.0 | dB |
@@ -37,6 +41,10 @@ The Heltec WiFi LoRa 32 V3 is an example board, not the final choice.
 | Transmit power, rover (bad end of tolerance) | 20.0 | dBm |
 | Antenna gain, rover | 0.0 | dBi |
 | Cable loss, rover | 1.0 | dB |
+| Radiated power (EIRP, strong end of tolerance) | 21.00 | dBm |
+| Legal limit (EIRP) | 29.15 | dBm |
+| Limit used (EIRP, 2 dB reserve) | 27.15 | dBm |
+| Room left (limit used minus radiated power) | 6.15 | dB |
 | Free-space path loss | 71.2 | dB |
 | Antenna gain, station | 2.0 | dBi |
 | Cable loss, station | 1.0 | dB |

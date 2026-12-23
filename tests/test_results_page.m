@@ -242,6 +242,33 @@ for built = ["status, science, photo and video" "total for each end" ...
 end
 end
 
+function testEachDirectionShowsHowCloseItsEndIsToThePowerLimit(testCase)
+% Station 26 dBm would radiate 26 + 1 - 1 + 2 = 28 dBm EIRP, so it is
+% lowered to the 29.15 - 2 = 27.15 dBm used and has no room left. Rover
+% 21 dBm radiates up to 21 + 1 - 1 + 0 = 21 dBm: 6.15 dB of room. Two
+% decimals, so that 29.15 and 27.15 are not rounded away.
+inputs = make_link_inputs();
+inputs.station.tx_power_dbm.value = 26;
+lines = splitlines(results_page(link_budget(inputs)));
+
+headings = ["## Driving commands, station to rover" "## Jobs from the rover, rover to station"];
+radiated = ["27.15" "21.00"];
+room = ["0.00" "6.15"];
+for k = 1:2
+    heading = find(lines == headings(k));
+    next_heading = find(startsWith(lines(heading + 1:end), "#"), 1) + heading;
+    section = lines(heading:next_heading - 1);
+    rows = [
+        "| Radiated power (EIRP, strong end of tolerance) | " + radiated(k) + " | dBm |"
+        "| Legal limit (EIRP) | 29.15 | dBm |"
+        "| Limit used (EIRP, 2 dB reserve) | 27.15 | dBm |"
+        "| Room left (limit used minus radiated power) | " + room(k) + " | dB |"];
+    for row = rows'
+        verifyTrue(testCase, any(section == row), row);
+    end
+end
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);
