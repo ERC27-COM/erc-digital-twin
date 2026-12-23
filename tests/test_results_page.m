@@ -253,14 +253,14 @@ inputs.station.tx_power_dbm.value = 26;
 lines = splitlines(results_page(link_budget(inputs)));
 
 headings = ["## Driving commands, station to rover" "## Jobs from the rover, rover to station"];
-radiated = ["27.15" "21.00"];
+eirp = ["27.15" "21.00"];
 room = ["0.00" "6.15"];
 for k = 1:2
     heading = find(lines == headings(k));
     next_heading = find(startsWith(lines(heading + 1:end), "#"), 1) + heading;
     section = lines(heading:next_heading - 1);
     rows = [
-        "| Radiated power (EIRP), strong board | " + radiated(k) + " | dBm |"
+        "| Radiated power (EIRP), strong board | " + eirp(k) + " | dBm |"
         "| Legal power limit (EIRP) | 29.15 | dBm |"
         "| Team power limit (EIRP, 2 dB safety reserve) | 27.15 | dBm |"
         "| Room left (team power limit minus EIRP) | " + room(k) + " | dB |"];
