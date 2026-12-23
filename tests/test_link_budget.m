@@ -976,6 +976,22 @@ verifyTrue(testCase, lines.power_lowered);
 verifyEqual(testCase, lines.tx_power_dbm, 24.15, "AbsTol", 1e-9);
 end
 
+function testEachEndIsCheckedOnItsOwn(testCase)
+% Only the rover is over the limit used: 30 + 1 - 1 + 0 = 30 dBm EIRP. Its
+% weak end is set to 27.15 - 2*1 = 25.15 dBm EIRP, so 25.15 + 1 - 0 =
+% 26.15 dBm at the board. The station (21 dBm, 23 dBm EIRP) keeps its
+% 20 dBm.
+inputs = make_link_inputs();
+inputs.rover.tx_power_dbm.value = 30;
+
+results = link_budget(inputs);
+
+verifyTrue(testCase, results.rover_to_station.power_lowered);
+verifyEqual(testCase, results.rover_to_station.tx_power_dbm, 26.15, "AbsTol", 1e-9);
+verifyFalse(testCase, results.station_to_rover.power_lowered);
+verifyEqual(testCase, results.station_to_rover.tx_power_dbm, 20, "AbsTol", 1e-9);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

@@ -109,6 +109,8 @@ function results = link_budget(inputs)
 %                               of the station
 %     tx_power_dbm              (dBm) transmit power of the rover, at the
 %                               bad end of the datasheet tolerance
+%     power_lowered             (logical) as for station_to_rover, for the
+%                               rover
 %     rover_antenna_gain_dbi    (dBi) gain of the rover antenna
 %     rover_cable_loss_db       (dB) cable loss at the rover
 %     fspl_db                   (dB) free-space path loss, as for driving
@@ -181,7 +183,7 @@ results.station_to_rover.rover_cable_loss_db = rover.cable_loss_db.value;
 results.station_to_rover.received_power_dbm = received_dbm;
 results.station_to_rover.margin_db = received_dbm - rover.sensitivity_dbm.value;
 results.driving.margin_db = results.station_to_rover.margin_db;
-rover_tx_power_dbm = rover.tx_power_dbm.value - rover.tx_power_tolerance_db.value;
+[rover_tx_power_dbm, results.rover_to_station.power_lowered] = legal_tx_power(rover, limit_used_dbm);
 rover_received_dbm = rover_tx_power_dbm ...
     + rover.antenna_gain_dbi.value - rover.cable_loss_db.value - path_loss_db ...
     + station.antenna_gain_dbi.value - station.cable_loss_db.value;
