@@ -1014,9 +1014,10 @@ verifyEqual(testCase, lines.tx_power_dbm, 24.14, "AbsTol", 1e-9);
 end
 
 function testReserveLowersABoardThatIsStillLegal(testCase)
-% 26 + 1 - 1 + 2 = 28 dBm EIRP is under the legal 29.15 dBm but over the
-% 27.15 dBm used, so the power is lowered: the reserve is in use (issue
-% #18). Without the reserve the same board is left alone.
+% 26 + 1 - 1 + 2 = 28 dBm EIRP is under the legal power limit of 29.15 dBm
+% but over the team power limit of 27.15 dBm, so the set power is lowered:
+% the safety reserve works (issue #18). Without it the same board is left
+% alone.
 inputs = make_link_inputs();
 inputs.station.tx_power_dbm.value = 26;
 without_reserve = inputs;
