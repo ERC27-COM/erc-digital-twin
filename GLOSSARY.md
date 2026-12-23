@@ -19,7 +19,7 @@ The region where the distance between the antennas is much larger than the wavel
 _Avoid_: Far zone, Fraunhofer region
 
 **Sensitivity**:
-The weakest signal a receiver can still read at a given speed setting, in dBm. A more negative number is better.
+The weakest signal a receiver can still read at a given spreading factor and bandwidth, in dBm. A more negative number is better.
 _Avoid_: Threshold, range
 
 **Margin**:
@@ -31,7 +31,7 @@ How much stronger an antenna is in its best direction than an antenna that sprea
 _Avoid_: Amplification
 
 **Station**:
-The team's fixed end of the radio link, with its own radio and antenna.
+The team's fixed end of the radio link, with its own board and antenna.
 _Avoid_: Base, ground station
 
 **Job**:
@@ -42,11 +42,11 @@ _Avoid_: Task, data stream
 A **job** that must work for the answer at the top of the **results page** to be yes: driving and stop, status and science numbers. The science photo and the video are checked as if added to the required jobs of the rover, but they never change the answer for them.
 
 **Duty cycle**:
-The share of time a radio is sending. The law limits it on some frequency bands.
+The share of time a board is sending. The law limits it on some frequency bands.
 _Avoid_: Sending limit, airtime
 
 **Sending time**:
-How long the radio transmits to send one message, in seconds.
+How long the board transmits to send one message, in seconds.
 _Avoid_: Airtime, time on air
 
 **Piece**:
