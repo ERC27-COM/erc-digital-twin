@@ -108,6 +108,22 @@ lines = [
     "## Input numbers"
     input_sections(inputs)
     ""
+    "## Safety reserves"
+    ""
+    "The answer keeps these reserves, so it depends on their sizes."
+    ""
+    "| Reserve | Size | Guards against | If it is lowered |"
+    "|---|---|---|---|"
+    sprintf("| Required margin | %g dB | Losses that are not calculated, such as short drops. | A job gets a yes with a weaker signal, so the link can fail where this page says yes. |", ...
+        inputs.link.required_margin_db.value)
+    sprintf("| Power limit reserve | %g dB | Errors in the antenna gain and the cable loss. | An end may radiate more, so such an error can take it over the legal limit. |", ...
+        inputs.link.eirp_reserve_db.value)
+    sprintf("| Transmit power tolerance | station %g dB, rover %g dB | A board that sends more or less than its datasheet number: the margin uses the weak end and the legal check the strong end. | The margin looks better than a weak board gives, and a strong board can go over the limit. |", ...
+        inputs.station.tx_power_tolerance_db.value, inputs.rover.tx_power_tolerance_db.value)
+    ""
+    sprintf("The legal limits (500 mW and the %g%% duty cycle) are not reserves and cannot be relaxed.", ...
+        100 * inputs.link.duty_cycle_limit_ratio.value)
+    ""
     "## Left out"
     ""
     "This page answers one question: do the required jobs (driving and stop, status and science numbers) work at the distance above, in an open field. It does not answer the following."

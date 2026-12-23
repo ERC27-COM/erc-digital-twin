@@ -308,6 +308,34 @@ verifyEqual(testCase, lines(3), ...
     "**The limits come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**");
 end
 
+function testSafetyReservesAreListedWithSizePurposeAndEffect(testCase)
+% The three reserves of issue #18, with sizes from the inputs, and then the
+% sentence on the legal limits, which are not reserves.
+inputs = make_link_inputs();
+inputs.link.required_margin_db.value = 25;
+inputs.link.eirp_reserve_db.value = 3;
+inputs.station.tx_power_tolerance_db.value = 1.5;
+lines = splitlines(results_page(link_budget(inputs)));
+
+heading = find(lines == "## Safety reserves");
+verifyNumElements(testCase, heading, 1);
+next_heading = find(startsWith(lines(heading + 1:end), "#"), 1) + heading;
+section = lines(heading:next_heading - 1);
+starts = [
+    "| Required margin | 25 dB |"
+    "| Power limit reserve | 3 dB |"
+    "| Transmit power tolerance | station 1.5 dB, rover 1 dB |"];
+for start = starts'
+    row = section(startsWith(section, start));
+    verifyNumElements(testCase, row, 1, start);
+    % Size, what it guards against and what happens if it is lowered.
+    verifyNumElements(testCase, strip(split(extractAfter(row, start), "|")), 3, start);
+end
+filled = section(section ~= "");
+verifyEqual(testCase, filled(end), ...
+    "The legal limits (500 mW and the 10% duty cycle) are not reserves and cannot be relaxed.");
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);

@@ -111,6 +111,18 @@ Station: Heltec WiFi LoRa 32 V3, rover: Heltec WiFi LoRa 32 V3. Both are example
 | rover.tx_power_tolerance_db | 1 | dB | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.1, band 867~870 MHz: 21 +/- 1 dBm |  |
 | rover.sensitivity_dbm | -122 | dBm | Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2; page footers say Rev 1.1, its version table lists V1.2 of 2025-08-03), Table 3.5.2, SF7, 125 kHz bandwidth: -122 dBm (the datasheet calls these typical values) |  |
 
+## Safety reserves
+
+The answer keeps these reserves, so it depends on their sizes.
+
+| Reserve | Size | Guards against | If it is lowered |
+|---|---|---|---|
+| Required margin | 20 dB | Losses that are not calculated, such as short drops. | A job gets a yes with a weaker signal, so the link can fail where this page says yes. |
+| Power limit reserve | 2 dB | Errors in the antenna gain and the cable loss. | An end may radiate more, so such an error can take it over the legal limit. |
+| Transmit power tolerance | station 1 dB, rover 1 dB | A board that sends more or less than its datasheet number: the margin uses the weak end and the legal check the strong end. | The margin looks better than a weak board gives, and a strong board can go over the limit. |
+
+The legal limits (500 mW and the 10% duty cycle) are not reserves and cannot be relaxed.
+
 ## Left out
 
 This page answers one question: do the required jobs (driving and stop, status and science numbers) work at the distance above, in an open field. It does not answer the following.
