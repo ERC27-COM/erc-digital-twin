@@ -1140,6 +1140,22 @@ verifyEqual(testCase, [results.station_to_rover.margin_db results.rover_to_stati
     [expected_margin_db expected_margin_db], "AbsTol", 0.06);
 end
 
+function testDifferentBoardsGiveEachDirectionItsOwnResult(testCase)
+% Rover board: 14 dBm (station 21) and sensitivity -130 dBm (station -122).
+% Station to rover is received by the better rover: 8 dB more margin. Rover
+% to station is sent with 7 dB less power: 7 dB less margin.
+base = make_link_inputs();
+other = base;
+other.rover.tx_power_dbm.value = 14;
+other.rover.sensitivity_dbm.value = -130;
+
+base_results = link_budget(base);
+results = link_budget(other);
+
+verifyEqual(testCase, results.driving.margin_db - base_results.driving.margin_db, 8, "AbsTol", 1e-9);
+verifyEqual(testCase, results.status.margin_db - base_results.status.margin_db, -7, "AbsTol", 1e-9);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
