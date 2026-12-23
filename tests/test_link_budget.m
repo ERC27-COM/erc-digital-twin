@@ -1114,6 +1114,19 @@ other.station.cable_loss_db.unit = "(text)";
 verifyError(testCase, @() link_budget(other), "link_budget:invalidInput");
 end
 
+function testBoardExactlyAtTheLimitUsedIsNotLowered(testCase)
+% Only a board above the limit is lowered (issue #18). Rover with 0 dBi,
+% 0.2 dB cable and 1 dB tolerance at 26.35 dBm: 26.35 + 1 - 0.2 = 27.15 dBm
+% EIRP, exactly the limit used, though not exactly in floating point.
+inputs = make_link_inputs();
+inputs.rover.tx_power_dbm.value = 26.35;
+inputs.rover.cable_loss_db.value = 0.2;
+
+results = link_budget(inputs);
+
+verifyFalse(testCase, results.rover_to_station.power_lowered);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

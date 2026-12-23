@@ -334,7 +334,9 @@ tx_power_dbm = board.tx_power_dbm.value - tolerance_db;
 % The limit must hold for a strong board too, so the check uses the other
 % end of the tolerance, two tolerances above the weak one.
 eirp_dbm = tx_power_dbm + 2 * tolerance_db + gain_db;
-lowered = eirp_dbm > limit_used_dbm;
+% 1e-9 dB absorbs floating point rounding, so that a board exactly at the
+% limit is not reported as lowered.
+lowered = eirp_dbm > limit_used_dbm + 1e-9;
 if lowered
     tx_power_dbm = limit_used_dbm - 2 * tolerance_db - gain_db;
     eirp_dbm = limit_used_dbm;
