@@ -13,9 +13,10 @@ function results = link_budget(inputs)
 %              why for an assumed input.
 %              station.board and rover.board are the board names (text,
 %              unit "(text)"). Other values are in the unit named by the
-%              suffix of the input name (_m metres, _s seconds, _hz hertz, _dbm dBm, _db dB, _dbi
-%              dBi, _ratio a dimensionless share, _per_s a rate in 1/s,
-%              bits_per_s a rate in bit/s); the other inputs of the LoRa
+%              suffix of the input name (_m metres, _s seconds, _hz hertz,
+%              _dbm dBm, _db dB, _dbi dBi, _ratio a dimensionless share,
+%              _per_s a rate in 1/s, bits_per_s a rate in bit/s); the other
+%              inputs of the LoRa
 %              groups and the jobs are counts (spreading_factor,
 %              coding_rate_index, preamble_symbols) or sizes in bytes
 %              (message_bytes, total_bytes, piece_bytes). within_s of the
@@ -88,16 +89,18 @@ function results = link_budget(inputs)
 %                               bad end of the datasheet tolerance
 %     power_lowered             (logical) true when the station would radiate
 %                               more than link.eirp_limit_dbm minus
-%                               link.eirp_reserve_db at the good end of the
+%                               link.eirp_reserve_db at the strong end of the
 %                               tolerance; tx_power_dbm is then lowered to
 %                               keep within it
-%     eirp_dbm                  (dBm) EIRP the station radiates at the good
-%                               end of the tolerance
+%     set_power_dbm             (dBm) nominal transmit power to set on the
+%                               station: tx_power_dbm plus the tolerance
+%     eirp_dbm                  (dBm) EIRP the station radiates at the
+%                               strong end of the tolerance
 %     eirp_limit_dbm            (dBm) legal limit, link.eirp_limit_dbm
 %     eirp_limit_used_dbm       (dBm) the legal limit minus
 %                               link.eirp_reserve_db
 %     eirp_room_db              (dB) eirp_limit_used_dbm minus eirp_dbm
-%     station_antenna_gain_dbi (dBi) gain of the station antenna
+%     station_antenna_gain_dbi  (dBi) gain of the station antenna
 %     station_cable_loss_db     (dB) cable loss at the station
 %     fspl_db                   (dB) free-space path loss over the real path
 %                               between the antennas, with their heights
@@ -119,8 +122,8 @@ function results = link_budget(inputs)
 %                               bad end of the datasheet tolerance
 %     power_lowered             (logical) as for station_to_rover, for the
 %                               rover
-%     eirp_dbm, eirp_limit_dbm, eirp_limit_used_dbm, eirp_room_db
-%                               as for station_to_rover, for the rover
+%     set_power_dbm, eirp_dbm, eirp_limit_dbm, eirp_limit_used_dbm,
+%     eirp_room_db              as for station_to_rover, for the rover
 %     rover_antenna_gain_dbi    (dBi) gain of the rover antenna
 %     rover_cable_loss_db       (dB) cable loss at the rover
 %     fspl_db                   (dB) free-space path loss, as for driving
@@ -184,7 +187,10 @@ path_loss_db = fspl_db(path_m, link.frequency_hz.value);
 % The reserve is the team's own margin under the legal limit (issue #18).
 limit_used_dbm = link.eirp_limit_dbm.value - link.eirp_reserve_db.value;
 [tx_power_dbm, results.station_to_rover.power_lowered, eirp_dbm] = legal_tx_power(station, limit_used_dbm);
-results.station_to_rover = add_limit_lines(results.station_to_rover, eirp_dbm, link);
+results.station_to_rover = add_limit_lines(results.station_to_rover, eirp_dbm, limit_used_dbm, link);
+% The inputs give nominal powers, so the power to set on the board is shown
+% as nominal too.
+results.station_to_rover.set_power_dbm = tx_power_dbm + station.tx_power_tolerance_db.value;
 % Link budget as in the COM team link budget spec, GitHub issue 12: gains
 % are added, and cable losses and path loss are subtracted.
 received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_loss_db.value ...
@@ -208,7 +214,8 @@ results.station_to_rover.received_power_dbm = received_dbm;
 results.station_to_rover.margin_db = received_dbm - rover.sensitivity_dbm.value;
 results.driving.margin_db = results.station_to_rover.margin_db;
 [rover_tx_power_dbm, results.rover_to_station.power_lowered, rover_eirp_dbm] = legal_tx_power(rover, limit_used_dbm);
-results.rover_to_station = add_limit_lines(results.rover_to_station, rover_eirp_dbm, link);
+results.rover_to_station = add_limit_lines(results.rover_to_station, rover_eirp_dbm, limit_used_dbm, link);
+results.rover_to_station.set_power_dbm = rover_tx_power_dbm + rover.tx_power_tolerance_db.value;
 rover_received_dbm = rover_tx_power_dbm ...
     + rover.antenna_gain_dbi.value - rover.cable_loss_db.value - path_loss_db ...
     + station.antenna_gain_dbi.value - station.cable_loss_db.value;
@@ -284,28 +291,30 @@ end
 results.required_ok = results.driving.ok && results.status.ok && results.science_numbers.ok;
 end
 
-function lines = add_limit_lines(lines, eirp_dbm, link)
+function lines = add_limit_lines(lines, eirp_dbm, limit_used_dbm, link)
 %ADD_LIMIT_LINES Add how close one end is to the power limit.
-%   lines = ADD_LIMIT_LINES(lines, eirp_dbm, link) adds the radiated power,
-%   the limits and the room left to the lines of a direction.
+%   lines = ADD_LIMIT_LINES(lines, eirp_dbm, limit_used_dbm, link) adds the
+%   radiated power, the limits and the room left to the lines of a
+%   direction.
 %
 %   Inputs:
-%     lines     struct with the lines of one direction
-%     eirp_dbm  the most the sending end radiates (dBm EIRP)
-%     link      the link group of the inputs, with eirp_limit_dbm (dBm) and
-%               eirp_reserve_db (dB)
+%     lines           struct with the lines of one direction
+%     eirp_dbm        the most the sending end radiates (dBm EIRP)
+%     limit_used_dbm  the most it may radiate (dBm EIRP)
+%     link            the link group of the inputs, with eirp_limit_dbm (dBm)
 %   Output:
 %     lines     the same struct with eirp_dbm, eirp_limit_dbm,
 %               eirp_limit_used_dbm (dBm EIRP) and eirp_room_db (dB) added
 arguments
     lines (1,1) struct
     eirp_dbm (1,1) double
+    limit_used_dbm (1,1) double
     link (1,1) struct
 end
 lines.eirp_dbm = eirp_dbm;
 lines.eirp_limit_dbm = link.eirp_limit_dbm.value;
-lines.eirp_limit_used_dbm = link.eirp_limit_dbm.value - link.eirp_reserve_db.value;
-lines.eirp_room_db = lines.eirp_limit_used_dbm - eirp_dbm;
+lines.eirp_limit_used_dbm = limit_used_dbm;
+lines.eirp_room_db = limit_used_dbm - eirp_dbm;
 end
 
 function [tx_power_dbm, lowered, eirp_dbm] = legal_tx_power(board, limit_used_dbm)
@@ -322,7 +331,7 @@ function [tx_power_dbm, lowered, eirp_dbm] = legal_tx_power(board, limit_used_db
 %     tx_power_dbm    transmit power at the bad end of the tolerance (dBm)
 %     lowered         true when the power was lowered to stay within the
 %                     limit (logical)
-%     eirp_dbm        what the end radiates at the good end of the
+%     eirp_dbm        what the end radiates at the strong end of the
 %                     tolerance, after any lowering (dBm EIRP)
 arguments
     board (1,1) struct
@@ -330,6 +339,8 @@ arguments
 end
 tolerance_db = board.tx_power_tolerance_db.value;
 gain_db = board.antenna_gain_dbi.value - board.cable_loss_db.value;
+% The spec of the link budget (GitHub issue 12) says to use the bad end of
+% a datasheet tolerance, so that the answer also holds for a weak board.
 tx_power_dbm = board.tx_power_dbm.value - tolerance_db;
 % The limit must hold for a strong board too, so the check uses the other
 % end of the tolerance, two tolerances above the weak one.
@@ -351,7 +362,7 @@ function [piece_count, ratio] = pieces_duty_cycle(job, lora)
 %   Inputs:
 %     job          group of the inputs with total_bytes (bytes), within_s
 %                  (s) and piece_bytes (bytes)
-%     lora         the LoRa group of the sending end
+%     lora         the LoRa settings of the sending end
 %   Outputs:
 %     piece_count  number of pieces (1)
 %     ratio        duty cycle of the whole job (dimensionless)
@@ -477,7 +488,7 @@ function ratio = duty_cycle_ratio(message_bytes, lora, messages_per_s)
 %
 %   Inputs:
 %     message_bytes   size of one message (bytes)
-%     lora            the lora group of the inputs
+%     lora            the LoRa settings of the sending end
 %     messages_per_s  how many messages are sent in a second (1/s)
 %   Output:
 %     ratio           duty cycle (dimensionless)
@@ -501,7 +512,7 @@ function ratio = duty_cycle_ratio_at_next_sf(message_bytes, lora, messages_per_s
 %
 %   Inputs:
 %     message_bytes   size of one message (bytes)
-%     lora            the lora group of the inputs
+%     lora            the LoRa settings of the sending end
 %     messages_per_s  how many messages are sent in a second (1/s)
 %   Output:
 %     ratio           duty cycle (dimensionless); NaN where that setting is
@@ -529,7 +540,7 @@ function bytes = largest_message_bytes(lora, messages_per_s, limit_ratio)
 %   second with a duty cycle of at most limit_ratio.
 %
 %   Inputs:
-%     lora            the lora group of the inputs
+%     lora            the LoRa settings of the sending end
 %     messages_per_s  how many messages are sent in a second (1/s)
 %     limit_ratio     the duty cycle limit (dimensionless)
 %   Output:

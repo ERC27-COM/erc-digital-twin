@@ -203,7 +203,7 @@
       "unit": "(text)",
       "label": "assumed",
       "source": "Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2); COM team link budget spec, GitHub issue 12",
-      "why": "An example board; the team has not chosen a radio yet."
+      "why": "An example board; the team has not chosen one yet."
     },
     "tx_power_dbm": {
       "value": 21,
@@ -254,7 +254,7 @@
       "unit": "(text)",
       "label": "assumed",
       "source": "Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2); COM team link budget spec, GitHub issue 12",
-      "why": "An example board; the team has not chosen a radio yet."
+      "why": "An example board; the team has not chosen one yet."
     },
     "tx_power_dbm": {
       "value": 21,

@@ -55,7 +55,7 @@ The Annex defines duty cycle as the sum of the "on" times of a single transmitte
 
 The 10% is therefore the limit for a radio that does not use the spectrum access techniques. The decision does not say what happens if it does.
 
-Used in `config/link_inputs.json` (`link.duty_cycle_limit_ratio`) and `tests/test_link_budget.m` (`testDrivingFitsJustUnderAndJustOverTheDutyCycleLimit`).
+Used in `config/link_inputs.json` (`link.duty_cycle_limit_ratio`, `link.eirp_limit_dbm`) and `tests/test_link_budget.m` (`testDrivingFitsJustUnderAndJustOverTheDutyCycleLimit`).
 
 ## ITU-R BS.1195-1 — "Transmitting antenna characteristics at VHF and UHF"
 

@@ -223,14 +223,11 @@ for k = 1:2
     direction = results.(directions(k));
     board = results.inputs.(ends(k));
     if direction.power_lowered
-        % The inputs give the nominal power, so the lowered one is shown as
-        % nominal too: the bad end used in the calculation plus the
-        % tolerance.
         lines = [lines
-            sprintf("The %s's transmit power was lowered from %g dBm to %g dBm, so that a strong board stays within the limit of %g dBm EIRP used here.", ...
-                ends(k), board.tx_power_dbm.value, ...
-                direction.tx_power_dbm + board.tx_power_tolerance_db.value, ...
-                direction.eirp_limit_used_dbm)
+            sprintf("The %s's transmit power was lowered from %g dBm to %g dBm, so that a strong board stays within %g dBm EIRP: the legal %g dBm minus our %g dB reserve.", ...
+                ends(k), board.tx_power_dbm.value, direction.set_power_dbm, ...
+                direction.eirp_limit_used_dbm, direction.eirp_limit_dbm, ...
+                results.inputs.link.eirp_reserve_db.value)
             ""]; %#ok<AGROW>
     end
 end
@@ -293,7 +290,7 @@ for label = labels
                     value = sprintf("%.10g", value);
                 end
                 rows(end+1, 1) = sprintf("| %s.%s | %s | %s | %s | %s |", ...
-                    group, name, value,string(entry.unit), string(entry.source), why); %#ok<AGROW>
+                    group, name, value, string(entry.unit), string(entry.source), why); %#ok<AGROW>
             end
         end
     end

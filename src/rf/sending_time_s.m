@@ -6,7 +6,7 @@ function time_s = sending_time_s(message_bytes, lora)
 %
 %   Inputs:
 %     message_bytes  size of the message, payload only (bytes)
-%     lora           the lora group of the inputs, with these inputs, each
+%     lora           the LoRa settings of one end, with these inputs, each
 %                    holding its number in the field value:
 %       spreading_factor    spreading factor SF (1)
 %       bandwidth_hz        bandwidth BW (Hz)

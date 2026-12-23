@@ -282,8 +282,9 @@ inputs.rover.tx_power_dbm.value = 30;
 lines = splitlines(results_page(link_budget(inputs)));
 
 verifyFalse(testCase, contains(base_page, "was lowered"));
-verifyEqual(testCase, lines(7), "The station's transmit power was lowered from 26 dBm to 25.15 dBm, so that a strong board stays within the limit of 27.15 dBm EIRP used here.");
-verifyEqual(testCase, lines(9), "The rover's transmit power was lowered from 30 dBm to 27.15 dBm, so that a strong board stays within the limit of 27.15 dBm EIRP used here.");
+why = ", so that a strong board stays within 27.15 dBm EIRP: the legal 29.15 dBm minus our 2 dB reserve.";
+verifyEqual(testCase, lines(7), "The station's transmit power was lowered from 26 dBm to 25.15 dBm" + why);
+verifyEqual(testCase, lines(9), "The rover's transmit power was lowered from 30 dBm to 27.15 dBm" + why);
 end
 
 function testPageNamesTheBoardOfEachEndFromTheInputs(testCase)
@@ -328,8 +329,12 @@ starts = [
 for start = starts'
     row = section(startsWith(section, start));
     verifyNumElements(testCase, row, 1, start);
-    % Size, what it guards against and what happens if it is lowered.
-    verifyNumElements(testCase, strip(split(extractAfter(row, start), "|")), 3, start);
+    % After the size come two filled cells: what the reserve guards against
+    % and what happens if it is lowered.
+    % The third part is what follows the closing "|": nothing.
+    parts = strip(split(extractAfter(row, start), "|"));
+    verifyNumElements(testCase, parts, 3, start);
+    verifyTrue(testCase, all(parts(1:2) ~= ""), start);
 end
 filled = section(section ~= "");
 verifyEqual(testCase, filled(end), ...
