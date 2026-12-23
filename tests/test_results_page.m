@@ -191,7 +191,7 @@ end
 
 function testPageShowsEachLossOfTheRoverToStationDirectionOnItsOwnLine(testCase)
 % The jobs the rover sends have their own table, in the order the signal
-% travels. Rover transmit power 15 +/- 1 dBm (bad end 14 dBm), rover antenna
+% travels. Rover transmit power 15 +/- 1 dBm (weak board 14 dBm), rover antenna
 % gain 4 dBi and cable 2 dB, station antenna gain 7 dBi and cable 3 dB,
 % station sensitivity -110 dBm. By hand, as in test_link_budget
 % (path 100.005 m, ITU-R P.525-5, Lbf = 71.19 dB):
@@ -212,7 +212,7 @@ verifyNumElements(testCase, heading, 1);
 next_heading = find(startsWith(lines(heading + 1:end), "#"), 1) + heading;
 section = lines(heading:next_heading - 1);
 expected_rows = [
-    "| Transmit power, rover (bad end of tolerance) | 14.0 | dBm |"
+    "| Transmit power, rover (weak board) | 14.0 | dBm |"
     "| Antenna gain, rover | 4.0 | dBi |"
     "| Cable loss, rover | 2.0 | dB |"
     "| Free-space path loss | 71.2 | dB |"
@@ -242,10 +242,11 @@ for built = ["status, science, photo and video" "total for each end" ...
 end
 end
 
-function testEachDirectionShowsHowCloseItsEndIsToThePowerLimit(testCase)
-% Station 26 dBm would radiate 26 + 1 - 1 + 2 = 28 dBm EIRP, so it is
-% lowered to the 29.15 - 2 = 27.15 dBm used and has no room left. Rover
-% 21 dBm radiates up to 21 + 1 - 1 + 0 = 21 dBm: 6.15 dB of room. Two
+function testEachDirectionShowsHowCloseItsEndIsToTheTeamPowerLimit(testCase)
+% A strong station board set to 26 dBm would have 26 + 1 - 1 + 2 = 28 dBm
+% EIRP, so it is lowered to the team power limit of 29.15 - 2 = 27.15 dBm
+% EIRP and has no room left. A strong rover board set to 21 dBm has
+% 21 + 1 - 1 + 0 = 21 dBm EIRP: 6.15 dB of room left. Two
 % decimals, so that 29.15 and 27.15 are not rounded away.
 inputs = make_link_inputs();
 inputs.station.tx_power_dbm.value = 26;
@@ -259,10 +260,10 @@ for k = 1:2
     next_heading = find(startsWith(lines(heading + 1:end), "#"), 1) + heading;
     section = lines(heading:next_heading - 1);
     rows = [
-        "| Radiated power (EIRP, strong end of tolerance) | " + radiated(k) + " | dBm |"
-        "| Legal limit (EIRP) | 29.15 | dBm |"
-        "| Limit used (EIRP, 2 dB reserve) | 27.15 | dBm |"
-        "| Room left (limit used minus radiated power) | " + room(k) + " | dB |"];
+        "| Radiated power (EIRP), strong board | " + radiated(k) + " | dBm |"
+        "| Legal power limit (EIRP) | 29.15 | dBm |"
+        "| Team power limit (EIRP, 2 dB safety reserve) | 27.15 | dBm |"
+        "| Room left (team power limit minus EIRP) | " + room(k) + " | dB |"];
     for row = rows'
         verifyTrue(testCase, any(section == row), row);
     end
@@ -270,8 +271,8 @@ end
 end
 
 function testPageSaysWhichPowerWasLowered(testCase)
-% Below the answer, one sentence for each lowered end. The nominal power is
-% lowered until its strong end radiates the 27.15 dBm used (1 dB
+% Below the answer, one sentence for each lowered end. The set power is
+% lowered until the strong board has the team power limit of 27.15 dBm EIRP (1 dB
 % tolerance, 1 dB cable): station (2 dBi) from 26 to 27.15 - 1 + 1 - 2 =
 % 25.15 dBm, rover (0 dBi) from 30 to 27.15 - 1 + 1 - 0 = 27.15 dBm. With
 % the base inputs nothing is lowered and there is no sentence.
@@ -282,9 +283,9 @@ inputs.rover.tx_power_dbm.value = 30;
 lines = splitlines(results_page(link_budget(inputs)));
 
 verifyFalse(testCase, contains(base_page, "was lowered"));
-why = ", so that a strong board stays within 27.15 dBm EIRP: the legal 29.15 dBm minus our 2 dB reserve.";
-verifyEqual(testCase, lines(7), "The station's transmit power was lowered from 26 dBm to 25.15 dBm" + why);
-verifyEqual(testCase, lines(9), "The rover's transmit power was lowered from 30 dBm to 27.15 dBm" + why);
+why = ", so that a strong board stays within the team power limit of 27.15 dBm EIRP: the legal power limit of 29.15 dBm EIRP minus our 2 dB safety reserve.";
+verifyEqual(testCase, lines(7), "The station's set power was lowered from 26 dBm to 25.15 dBm" + why);
+verifyEqual(testCase, lines(9), "The rover's set power was lowered from 30 dBm to 27.15 dBm" + why);
 end
 
 function testPageNamesTheBoardOfEachEndFromTheInputs(testCase)
@@ -311,7 +312,8 @@ end
 
 function testSafetyReservesAreListedWithSizePurposeAndEffect(testCase)
 % The three reserves of issue #18, with sizes from the inputs, and then the
-% sentence on the legal limits, which are not reserves.
+% sentence on the legal power limit and the duty cycle limit, which are not
+% safety reserves.
 inputs = make_link_inputs();
 inputs.link.required_margin_db.value = 25;
 inputs.link.eirp_reserve_db.value = 3;
@@ -324,7 +326,7 @@ next_heading = find(startsWith(lines(heading + 1:end), "#"), 1) + heading;
 section = lines(heading:next_heading - 1);
 starts = [
     "| Required margin | 25 dB |"
-    "| Power limit reserve | 3 dB |"
+    "| Safety reserve under the legal power limit | 3 dB |"
     "| Transmit power tolerance | station 1.5 dB, rover 1 dB |"];
 for start = starts'
     row = section(startsWith(section, start));
@@ -338,10 +340,10 @@ for start = starts'
 end
 filled = section(section ~= "");
 verifyEqual(testCase, filled(end), ...
-    "The legal limits (500 mW and the 10% duty cycle) are not reserves and cannot be relaxed.");
+    "The legal power limit (500 mW) and the 10% duty cycle limit are not safety reserves and cannot be relaxed.");
 end
 
-function testLeftOutNoLongerListsThePowerLimitOrTheSettingsCheck(testCase)
+function testLeftOutNoLongerListsTheLegalPowerLimitOrTheSettingsCheck(testCase)
 % Both are built now (issue #18).
 lines = splitlines(results_page(link_budget(make_link_inputs())));
 left_out = join(lines(find(lines == "## Left out"):end), newline);
@@ -367,7 +369,7 @@ results = link_budget(inputs);
 
 page = results_page(results);
 
-verifySubstring(testCase, page, "| Transmit power, station (bad end of tolerance) | 20.0 | dBm |");
+verifySubstring(testCase, page, "| Transmit power, station (weak board) | 20.0 | dBm |");
 verifySubstring(testCase, page, "| Antenna gain, station | 7.0 | dBi |");
 verifySubstring(testCase, page, "| Cable loss, station | 3.0 | dB |");
 verifySubstring(testCase, page, sprintf("| Free-space path loss | %.1f | dB |", results.station_to_rover.fspl_db));

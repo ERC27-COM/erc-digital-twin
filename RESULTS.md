@@ -22,13 +22,13 @@ Station: Heltec WiFi LoRa 32 V3, rover: Heltec WiFi LoRa 32 V3. Both are example
 
 | Line | Value | Unit |
 |---|---|---|
-| Transmit power, station (bad end of tolerance) | 20.0 | dBm |
+| Transmit power, station (weak board) | 20.0 | dBm |
 | Antenna gain, station | 2.0 | dBi |
 | Cable loss, station | 1.0 | dB |
-| Radiated power (EIRP, strong end of tolerance) | 23.00 | dBm |
-| Legal limit (EIRP) | 29.15 | dBm |
-| Limit used (EIRP, 2 dB reserve) | 27.15 | dBm |
-| Room left (limit used minus radiated power) | 4.15 | dB |
+| Radiated power (EIRP), strong board | 23.00 | dBm |
+| Legal power limit (EIRP) | 29.15 | dBm |
+| Team power limit (EIRP, 2 dB safety reserve) | 27.15 | dBm |
+| Room left (team power limit minus EIRP) | 4.15 | dB |
 | Free-space path loss | 71.2 | dB |
 | Antenna gain, rover | 0.0 | dBi |
 | Cable loss, rover | 1.0 | dB |
@@ -40,13 +40,13 @@ Station: Heltec WiFi LoRa 32 V3, rover: Heltec WiFi LoRa 32 V3. Both are example
 
 | Line | Value | Unit |
 |---|---|---|
-| Transmit power, rover (bad end of tolerance) | 20.0 | dBm |
+| Transmit power, rover (weak board) | 20.0 | dBm |
 | Antenna gain, rover | 0.0 | dBi |
 | Cable loss, rover | 1.0 | dB |
-| Radiated power (EIRP, strong end of tolerance) | 21.00 | dBm |
-| Legal limit (EIRP) | 29.15 | dBm |
-| Limit used (EIRP, 2 dB reserve) | 27.15 | dBm |
-| Room left (limit used minus radiated power) | 6.15 | dB |
+| Radiated power (EIRP), strong board | 21.00 | dBm |
+| Legal power limit (EIRP) | 29.15 | dBm |
+| Team power limit (EIRP, 2 dB safety reserve) | 27.15 | dBm |
+| Room left (team power limit minus EIRP) | 6.15 | dB |
 | Free-space path loss | 71.2 | dB |
 | Antenna gain, station | 2.0 | dBi |
 | Cable loss, station | 1.0 | dB |
@@ -97,8 +97,8 @@ Station: Heltec WiFi LoRa 32 V3, rover: Heltec WiFi LoRa 32 V3. Both are example
 
 | Input | Value | Unit | Source | Why |
 |---|---|---|---|---|
-| link.duty_cycle_limit_ratio | 0.1 | ratio | Commission Implementing Decision (EU) 2025/105, Annex, band 54 (869.4-869.65 MHz): a duty cycle of at most 10 % applies as the alternative to spectrum access techniques; counted per transmitter over one hour. COM team link budget spec, GitHub issue 12. The competition's own limit is not checked here | The legal limit of the band, taken from the law and not measured; the stricter of the law and the competition rules would apply. |
-| link.eirp_limit_dbm | 29.15 | dBm | Commission Implementing Decision (EU) 2025/105, Annex, band 54: 500 mW e.r.p. (27.0 dBm); plus 2.15 dB from e.r.p. to EIRP, ITU-R BS.1195-1, eq. (6). ERC 2026 rules, section 5.2.1, sends ISM bands to European regulations and gives no number of its own (see docs/references.md) | The legal limit of the band, as EIRP. When new competition rules give a stricter number, enter that one. |
+| link.duty_cycle_limit_ratio | 0.1 | ratio | Commission Implementing Decision (EU) 2025/105, Annex, band 54 (869.4-869.65 MHz): a duty cycle of at most 10 % applies as the alternative to spectrum access techniques; counted per transmitter over one hour. COM team link budget spec, GitHub issue 12. The competition's own limit is not checked here | The legal duty cycle limit of the band, taken from the law and not measured; the stricter of the law and the competition rules would apply. |
+| link.legal_power_limit_dbm | 29.15 | dBm | Commission Implementing Decision (EU) 2025/105, Annex, band 54: 500 mW e.r.p. (27.0 dBm); plus 2.15 dB from e.r.p. to EIRP, ITU-R BS.1195-1, eq. (6). ERC 2026 rules, section 5.2.1, sends ISM bands to European regulations and gives no number of its own (see docs/references.md) | The legal power limit of the band. When new competition rules give a stricter number, enter that one. |
 
 ### datasheet
 
@@ -118,10 +118,10 @@ The answer keeps these reserves, so it depends on their sizes.
 | Reserve | Size | Guards against | If it is lowered |
 |---|---|---|---|
 | Required margin | 20 dB | Losses that are not calculated, such as short drops. | A job gets a yes with a weaker signal, so the link can fail where this page says yes. |
-| Power limit reserve | 2 dB | Errors in the antenna gain and the cable loss. | An end may radiate more, so such an error can take it over the legal limit. |
-| Transmit power tolerance | station 1 dB, rover 1 dB | A board that sends more or less than its datasheet number: the margin uses the weak end and the legal check the strong end. | The margin looks better than a weak board gives, and a strong board can go over the limit. |
+| Safety reserve under the legal power limit | 2 dB | Errors in the antenna gain and the cable loss. | An end may send a higher EIRP, so such an error can take it over the legal power limit. |
+| Transmit power tolerance | station 1 dB, rover 1 dB | A board that sends more or less than its set power: the margin is calculated with a weak board, and the check against the team power limit uses a strong board. | The margin looks better than a weak board gives, and a strong board can go over the team power limit. |
 
-The legal limits (500 mW and the 10% duty cycle) are not reserves and cannot be relaxed.
+The legal power limit (500 mW) and the 10% duty cycle limit are not safety reserves and cannot be relaxed.
 
 ## Left out
 

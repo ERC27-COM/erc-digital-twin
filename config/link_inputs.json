@@ -26,14 +26,14 @@
       "unit": "ratio",
       "label": "rule",
       "source": "Commission Implementing Decision (EU) 2025/105, Annex, band 54 (869.4-869.65 MHz): a duty cycle of at most 10 % applies as the alternative to spectrum access techniques; counted per transmitter over one hour. COM team link budget spec, GitHub issue 12. The competition's own limit is not checked here",
-      "why": "The legal limit of the band, taken from the law and not measured; the stricter of the law and the competition rules would apply."
+      "why": "The legal duty cycle limit of the band, taken from the law and not measured; the stricter of the law and the competition rules would apply."
     },
-    "eirp_limit_dbm": {
+    "legal_power_limit_dbm": {
       "value": 29.15,
       "unit": "dBm",
       "label": "rule",
       "source": "Commission Implementing Decision (EU) 2025/105, Annex, band 54: 500 mW e.r.p. (27.0 dBm); plus 2.15 dB from e.r.p. to EIRP, ITU-R BS.1195-1, eq. (6). ERC 2026 rules, section 5.2.1, sends ISM bands to European regulations and gives no number of its own (see docs/references.md)",
-      "why": "The legal limit of the band, as EIRP. When new competition rules give a stricter number, enter that one."
+      "why": "The legal power limit of the band. When new competition rules give a stricter number, enter that one."
     },
     "eirp_reserve_db": {
       "value": 2,

@@ -13,7 +13,7 @@ function time_s = sending_time_s(message_bytes, lora)
 %       coding_rate_index   1 for coding rate 4/5, up to 4 for 4/8 (1)
 %       preamble_symbols    length of the preamble (symbols)
 %   Output:
-%     time_s         time on air of the message (s)
+%     time_s         sending time of the message (s)
 %
 %   Raises link_budget:unsupportedSetting for a setting that is not
 %   modelled: a spreading factor below 7, or a symbol time of 16.38 ms or

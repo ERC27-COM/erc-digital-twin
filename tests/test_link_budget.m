@@ -8,7 +8,7 @@ function testMarginAtReferenceDistance(testCase)
 %   Path between antennas: sqrt(100^2 + (2-1)^2) = 100.005 m.
 %   ITU-R P.525-5 eq. (6) (see docs/references.md):
 %     Lbf = 32.4 + 20*log10(f_MHz) + 20*log10(d_km)
-%   Transmit power 21 - 1 dBm (bad end of the datasheet tolerance).
+%   Transmit power 21 - 1 dBm (weak board).
 %   Received power = 20 dBm + 2 dBi - 1 dB - Lbf + 0 dBi - 1 dB.
 %   Margin = received power - (-122 dBm).
 % AbsTol 0.06 dB covers the rounded 32.4 constant (exact: about 32.45)
@@ -39,8 +39,8 @@ verifyEqual(testCase, tall_results.station_to_rover.fspl_db - flat_results.stati
     3.01, "AbsTol", 0.01);
 end
 
-function testTransmitPowerUsesBadEndOfTolerance(testCase)
-% Datasheet says 21 +/- 1 dBm, so the bad end is 21 - 1 = 20 dBm. With a
+function testTransmitPowerUsesTheWeakBoard(testCase)
+% Datasheet says 21 +/- 1 dBm, so a weak board sends 21 - 1 = 20 dBm. With a
 % tolerance of 3 dB it is 21 - 3 = 18 dBm. Every dB less transmit power is
 % one dB less margin, so the margin falls by 2 dB between the two cases.
 base = make_link_inputs();
@@ -503,7 +503,7 @@ function testStatusMarginUsesTheRoverTransmitterAndTheStationReceiver(testCase)
 % station receives. Antenna gain and cable loss count the same in both
 % directions, but the transmit power and the sensitivity belong to the
 % end that sends and the end that receives. Rover transmit power
-% 15 +/- 1 dBm (bad end 14 dBm) and station sensitivity -110 dBm, with
+% 15 +/- 1 dBm (weak board 14 dBm) and station sensitivity -110 dBm, with
 % the ITU-R P.525-5 loss of hand_received_dbm (path 100.005 m, constant
 % 32.4):
 %   Lbf = 32.4 + 20*log10(869.525) + 20*log10(0.100005) = 71.19 dB
@@ -965,14 +965,15 @@ verifyEqual(testCase, [lines.tx_power_dbm lines.station_antenna_gain_dbi lines.s
 verifyFalse(testCase, isfield(results.driving, "tx_power_dbm"));
 end
 
-function testBoardJustOverTheLimitUsedIsLowered(testCase)
-% The limit used is the legal 29.15 dBm EIRP minus the 2 dB reserve =
-% 27.15 dBm (issue #18). Station with 1 dB cable loss, 2 dBi gain and a
-% tolerance of 1 dB: a transmit power of 25.16 dBm radiates up to
-% 25.16 + 1 - 1 + 2 = 27.16 dBm, just over. The power is lowered so that the
-% strong end is 27.15 dBm; the weak end, used for the margin, is then
-% 27.15 - 2*1 = 25.15 dBm EIRP, so 25.15 + 1 - 2 = 24.15 dBm at the board.
-% In this and the other power limit tests, AbsTol 1e-9 only covers floating
+function testBoardJustOverTheTeamPowerLimitIsLowered(testCase)
+% The team power limit is the legal 29.15 dBm EIRP minus the 2 dB safety
+% reserve = 27.15 dBm (issue #18). Station with 1 dB cable loss, 2 dBi gain
+% and a tolerance of 1 dB: at a set power of 25.16 dBm the strong board has
+% 25.16 + 1 - 1 + 2 = 27.16 dBm EIRP, just over. The power is lowered so
+% that the strong board has 27.15 dBm EIRP; the weak board, used for the
+% margin, then has 27.15 - 2*1 = 25.15 dBm EIRP, so it sends
+% 25.15 + 1 - 2 = 24.15 dBm.
+% In this and the other team power limit tests, AbsTol 1e-9 only covers floating
 % point rounding: the hand values are exact sums.
 inputs = make_link_inputs();
 inputs.station.tx_power_dbm.value = 25.16;
@@ -984,8 +985,8 @@ verifyEqual(testCase, lines.tx_power_dbm, 24.15, "AbsTol", 1e-9);
 end
 
 function testEachEndIsCheckedOnItsOwn(testCase)
-% Only the rover is over the limit used: 30 + 1 - 1 + 0 = 30 dBm EIRP. Its
-% weak end is set to 27.15 - 2*1 = 25.15 dBm EIRP, so 25.15 + 1 - 0 =
+% Only the rover is over the team power limit: 30 + 1 - 1 + 0 = 30 dBm EIRP.
+% Its weak board is set to 27.15 - 2*1 = 25.15 dBm EIRP, so 25.15 + 1 - 0 =
 % 26.15 dBm at the board. The station (21 dBm, 23 dBm EIRP) keeps its
 % 20 dBm.
 inputs = make_link_inputs();
@@ -999,10 +1000,10 @@ verifyFalse(testCase, results.station_to_rover.power_lowered);
 verifyEqual(testCase, results.station_to_rover.tx_power_dbm, 20, "AbsTol", 1e-9);
 end
 
-function testBoardJustUnderTheLimitUsedIsNotLowered(testCase)
-% As testBoardJustOverTheLimitUsedIsLowered with 25.14 dBm: up to
-% 25.14 + 1 - 1 + 2 = 27.14 dBm EIRP, under the 27.15 used, so the power is
-% only taken to the weak end of the tolerance, 24.14 dBm.
+function testBoardJustUnderTheTeamPowerLimitIsNotLowered(testCase)
+% As testBoardJustOverTheTeamPowerLimitIsLowered with 25.14 dBm: the strong
+% board has 25.14 + 1 - 1 + 2 = 27.14 dBm EIRP, under the 27.15 of the team
+% power limit, so only the weak board is taken: 24.14 dBm.
 inputs = make_link_inputs();
 inputs.station.tx_power_dbm.value = 25.14;
 
@@ -1025,8 +1026,9 @@ verifyTrue(testCase, link_budget(inputs).station_to_rover.power_lowered);
 verifyFalse(testCase, link_budget(without_reserve).station_to_rover.power_lowered);
 end
 
-function testLoweredMarginUsesTheLimitMinusTwiceTheTolerance(testCase)
-% A lowered end is set so that a strong board radiates the 27.15 dBm used;
+function testLoweredMarginUsesTheTeamPowerLimitMinusTwiceTheTolerance(testCase)
+% A lowered end is set so that a strong board has the team power limit of
+% 27.15 dBm EIRP;
 % a weak one is two tolerances below that (issue #18). With a tolerance of
 % 3 dB: 27.15 - 6 = 21.15 dBm EIRP. Then path loss (ITU-R P.525-5, constant
 % 32.4, as in hand_received_dbm), rover 0 dBi and 1 dB cable, sensitivity
@@ -1042,9 +1044,9 @@ results = link_budget(inputs);
 verifyEqual(testCase, results.driving.margin_db, expected_margin_db, "AbsTol", 0.06);
 end
 
-function testMoreStationGainAtTheLimitHelpsOnlyRoverToStation(testCase)
-% A station already at the limit (26 dBm, 28 dBm EIRP) cannot radiate more
-% with a better antenna, so station to rover keeps its margin. The same
+function testMoreStationGainAtTheTeamPowerLimitHelpsOnlyRoverToStation(testCase)
+% A station already at the team power limit (26 dBm, 28 dBm EIRP) cannot
+% have a higher EIRP with a better antenna, so station to rover keeps its margin. The same
 % antenna also receives: 3 dB more gain is 3 dB more margin from the rover.
 base = make_link_inputs();
 base.station.tx_power_dbm.value = 26;
@@ -1117,10 +1119,10 @@ other.station.cable_loss_db.unit = "(text)";
 verifyError(testCase, @() link_budget(other), "link_budget:invalidInput");
 end
 
-function testBoardExactlyAtTheLimitUsedIsNotLowered(testCase)
-% Only a board above the limit is lowered (issue #18). Rover with 0 dBi,
+function testBoardExactlyAtTheTeamPowerLimitIsNotLowered(testCase)
+% Only an end above the team power limit is lowered (issue #18). Rover with 0 dBi,
 % 0.2 dB cable and 1 dB tolerance at 26.35 dBm: 26.35 + 1 - 0.2 = 27.15 dBm
-% EIRP, exactly the limit used, though not exactly in floating point.
+% EIRP, exactly the team power limit, though not exactly in floating point.
 inputs = make_link_inputs();
 inputs.rover.tx_power_dbm.value = 26.35;
 inputs.rover.cable_loss_db.value = 0.2;
@@ -1131,7 +1133,7 @@ verifyFalse(testCase, results.rover_to_station.power_lowered);
 end
 
 function testTodaysBoardsKeepBothMargins(testCase)
-% The power limit changes nothing for today's inputs (issue #18): both ends
+% The team power limit changes nothing for today's inputs (issue #18): both ends
 % send 21 - 1 = 20 dBm. Rover to station has the same gains and losses as
 % station to rover, so both margins are the hand value of
 % testMarginAtReferenceDistance.

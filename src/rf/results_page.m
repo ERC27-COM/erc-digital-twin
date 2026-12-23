@@ -79,7 +79,7 @@ lines = [
     ""
     "| Line | Value | Unit |"
     "|---|---|---|"
-    table_row("Transmit power, station (bad end of tolerance)", results.station_to_rover.tx_power_dbm, "dBm")
+    table_row("Transmit power, station (weak board)", results.station_to_rover.tx_power_dbm, "dBm")
     table_row("Antenna gain, station", results.station_to_rover.station_antenna_gain_dbi, "dBi")
     table_row("Cable loss, station", results.station_to_rover.station_cable_loss_db, "dB")
     limit_rows(results.station_to_rover, inputs.link.eirp_reserve_db.value)
@@ -94,7 +94,7 @@ lines = [
     ""
     "| Line | Value | Unit |"
     "|---|---|---|"
-    table_row("Transmit power, rover (bad end of tolerance)", results.rover_to_station.tx_power_dbm, "dBm")
+    table_row("Transmit power, rover (weak board)", results.rover_to_station.tx_power_dbm, "dBm")
     table_row("Antenna gain, rover", results.rover_to_station.rover_antenna_gain_dbi, "dBi")
     table_row("Cable loss, rover", results.rover_to_station.rover_cable_loss_db, "dB")
     limit_rows(results.rover_to_station, inputs.link.eirp_reserve_db.value)
@@ -116,12 +116,12 @@ lines = [
     "|---|---|---|---|"
     sprintf("| Required margin | %g dB | Losses that are not calculated, such as short drops. | A job gets a yes with a weaker signal, so the link can fail where this page says yes. |", ...
         inputs.link.required_margin_db.value)
-    sprintf("| Power limit reserve | %g dB | Errors in the antenna gain and the cable loss. | An end may radiate more, so such an error can take it over the legal limit. |", ...
+    sprintf("| Safety reserve under the legal power limit | %g dB | Errors in the antenna gain and the cable loss. | An end may send a higher EIRP, so such an error can take it over the legal power limit. |", ...
         inputs.link.eirp_reserve_db.value)
-    sprintf("| Transmit power tolerance | station %g dB, rover %g dB | A board that sends more or less than its datasheet number: the margin uses the weak end and the legal check the strong end. | The margin looks better than a weak board gives, and a strong board can go over the limit. |", ...
+    sprintf("| Transmit power tolerance | station %g dB, rover %g dB | A board that sends more or less than its set power: the margin is calculated with a weak board, and the check against the team power limit uses a strong board. | The margin looks better than a weak board gives, and a strong board can go over the team power limit. |", ...
         inputs.station.tx_power_tolerance_db.value, inputs.rover.tx_power_tolerance_db.value)
     ""
-    sprintf("The legal limits (500 mW and the %g%% duty cycle) are not reserves and cannot be relaxed.", ...
+    sprintf("The legal power limit (500 mW) and the %g%% duty cycle limit are not safety reserves and cannot be relaxed.", ...
         100 * inputs.link.duty_cycle_limit_ratio.value)
     ""
     "## Left out"
@@ -206,7 +206,7 @@ end
 function lines = lowered_sentences(results)
 %LOWERED_SENTENCES Markdown lines that say whose power was lowered.
 %   lines = LOWERED_SENTENCES(results) returns one sentence and a blank line
-%   for each end whose transmit power was lowered.
+%   for each end whose set power was lowered.
 %
 %   Input:
 %     results  the struct returned by link_budget
@@ -224,9 +224,9 @@ for k = 1:2
     board = results.inputs.(ends(k));
     if direction.power_lowered
         lines = [lines
-            sprintf("The %s's transmit power was lowered from %g dBm to %g dBm, so that a strong board stays within %g dBm EIRP: the legal %g dBm minus our %g dB reserve.", ...
+            sprintf("The %s's set power was lowered from %g dBm to %g dBm, so that a strong board stays within the team power limit of %g dBm EIRP: the legal power limit of %g dBm EIRP minus our %g dB safety reserve.", ...
                 ends(k), board.tx_power_dbm.value, direction.set_power_dbm, ...
-                direction.eirp_limit_used_dbm, direction.eirp_limit_dbm, ...
+                direction.team_power_limit_dbm, direction.legal_power_limit_dbm, ...
                 results.inputs.link.eirp_reserve_db.value)
             ""]; %#ok<AGROW>
     end
@@ -234,26 +234,27 @@ end
 end
 
 function lines = limit_rows(direction, reserve_db)
-%LIMIT_ROWS Markdown table rows on how close one end is to the power limit.
+%LIMIT_ROWS Markdown table rows on how close one end is to the team power limit.
 %   lines = LIMIT_ROWS(direction, reserve_db) returns the rows for the
-%   radiated power, the legal limit, the limit used and the room left.
+%   radiated power (EIRP), the legal power limit, the team power limit and
+%   the room left.
 %
 %   Inputs:
 %     direction   results.station_to_rover or results.rover_to_station
-%     reserve_db  the reserve under the legal limit (dB)
+%     reserve_db  the safety reserve under the legal power limit (dB)
 %   Output:
 %     lines       column of four Markdown table rows (strings)
 arguments
     direction (1,1) struct
     reserve_db (1,1) double
 end
-% Two decimals, because one would round away the limits of 29.15 and
-% 27.15 dBm.
+% Two decimals, because one would round away the 29.15 and 27.15 dBm of the
+% power limits.
 lines = [
-    sprintf("| Radiated power (EIRP, strong end of tolerance) | %.2f | dBm |", direction.eirp_dbm)
-    sprintf("| Legal limit (EIRP) | %.2f | dBm |", direction.eirp_limit_dbm)
-    sprintf("| Limit used (EIRP, %g dB reserve) | %.2f | dBm |", reserve_db, direction.eirp_limit_used_dbm)
-    sprintf("| Room left (limit used minus radiated power) | %.2f | dB |", direction.eirp_room_db)
+    sprintf("| Radiated power (EIRP), strong board | %.2f | dBm |", direction.eirp_dbm)
+    sprintf("| Legal power limit (EIRP) | %.2f | dBm |", direction.legal_power_limit_dbm)
+    sprintf("| Team power limit (EIRP, %g dB safety reserve) | %.2f | dBm |", reserve_db, direction.team_power_limit_dbm)
+    sprintf("| Room left (team power limit minus EIRP) | %.2f | dB |", direction.room_left_db)
     ];
 end
 
