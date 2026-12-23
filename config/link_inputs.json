@@ -43,7 +43,37 @@
       "why": "Covers errors in the antenna gain and the cable loss."
     }
   },
-  "lora": {
+  "station_lora": {
+    "spreading_factor": {
+      "value": 7,
+      "unit": "(no unit)",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "A low spreading factor keeps the sending time short; every step up roughly doubles it."
+    },
+    "bandwidth_hz": {
+      "value": 125000,
+      "unit": "Hz",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12; Heltec WiFi LoRa 32 V3 datasheet (HTIT-WB32LA V3.2), Table 3.5.2 gives the sensitivity at 125 kHz",
+      "why": "The channel width at which the example board's sensitivity is given."
+    },
+    "coding_rate_index": {
+      "value": 1,
+      "unit": "(no unit; 1 = 4/5, 2 = 4/6, 3 = 4/7, 4 = 4/8)",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12; CR numbering from Semtech SX1261/2 datasheet Rev 1.2, section 6.1.4",
+      "why": "Coding rate 4/5 adds the least error correction and so the shortest sending time."
+    },
+    "preamble_symbols": {
+      "value": 8,
+      "unit": "symbols",
+      "label": "assumed",
+      "source": "COM team link budget spec, GitHub issue 12",
+      "why": "A short preamble keeps the sending time down; the formula adds 4.25 symbols to it."
+    }
+  },
+  "rover_lora": {
     "spreading_factor": {
       "value": 7,
       "unit": "(no unit)",

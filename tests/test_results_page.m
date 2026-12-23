@@ -468,7 +468,8 @@ function testSlowerSettingSentenceNamesASettingThatIsNotModelled(testCase)
 % 16.384 ms, low data rate optimization; see test_link_budget). The page
 % names SF11 and says why, and shows no percentage.
 inputs = make_link_inputs();
-inputs.lora.spreading_factor.value = 10;
+inputs.station_lora.spreading_factor.value = 10;
+inputs.rover_lora.spreading_factor.value = 10;
 page = results_page(link_budget(inputs));
 lines = splitlines(page);
 left_out = join(lines(find(lines == "## Left out"):end), newline);

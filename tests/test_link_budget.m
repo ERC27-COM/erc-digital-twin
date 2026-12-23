@@ -297,7 +297,8 @@ cases = {"coding_rate_index", 4, 0.053504
 
 for k = 1:size(cases, 1)
     inputs = make_link_inputs();
-    inputs.lora.(cases{k, 1}).value = cases{k, 2};
+    inputs.station_lora.(cases{k, 1}).value = cases{k, 2};
+    inputs.rover_lora.(cases{k, 1}).value = cases{k, 2};
 
     results = link_budget(inputs);
 
@@ -449,7 +450,8 @@ function testSettingNeedingLowDataRateOptimizationIsRejected(testCase)
 % recommends low data rate optimization. link_budget does not model it,
 % so it must refuse instead of giving a wrong sending time.
 inputs = make_link_inputs();
-inputs.lora.spreading_factor.value = 11;
+inputs.station_lora.spreading_factor.value = 11;
+inputs.rover_lora.spreading_factor.value = 11;
 
 verifyError(testCase, @() link_budget(inputs), "link_budget:unsupportedSetting");
 end
@@ -459,7 +461,8 @@ function testSpreadingFactorBelowSevenIsRejected(testCase)
 % and SF6 (6.25 instead of 4.25, and no "+ 8" in the ceil). link_budget
 % only has the equation for SF7 and up, so it must refuse SF6.
 inputs = make_link_inputs();
-inputs.lora.spreading_factor.value = 6;
+inputs.station_lora.spreading_factor.value = 6;
+inputs.rover_lora.spreading_factor.value = 6;
 
 verifyError(testCase, @() link_budget(inputs), "link_budget:unsupportedSetting");
 end
@@ -471,7 +474,8 @@ function testDutyCycleAtTheNextSpreadingFactor(testCase)
 % see testSettingNeedingLowDataRateOptimizationIsRejected), so NaN.
 base = make_link_inputs();
 sf10 = make_link_inputs();
-sf10.lora.spreading_factor.value = 10;
+sf10.station_lora.spreading_factor.value = 10;
+sf10.rover_lora.spreading_factor.value = 10;
 
 verifyEqual(testCase, link_budget(base).driving.duty_cycle_ratio_at_next_sf, 0.144384, "AbsTol", 1e-6);
 verifyTrue(testCase, isnan(link_budget(sf10).driving.duty_cycle_ratio_at_next_sf));
@@ -485,7 +489,8 @@ function testSlowerSpreadingFactorBreaksTheDutyCycleLimit(testCase)
 %           = 20.25 + 3*5 = 35.25 symbols -> 72.192 ms
 %   2 per s: 0.144384 of every second, over the 0.1 allowed.
 inputs = make_link_inputs();
-inputs.lora.spreading_factor.value = 8;
+inputs.station_lora.spreading_factor.value = 8;
+inputs.rover_lora.spreading_factor.value = 8;
 
 results = link_budget(inputs);
 
@@ -1051,6 +1056,21 @@ verifyEqual(testCase, better_results.driving.margin_db - base_results.driving.ma
     0, "AbsTol", 1e-9);
 verifyEqual(testCase, better_results.status.margin_db - base_results.status.margin_db, ...
     3, "AbsTol", 1e-9);
+end
+
+function testDifferentSpreadingFactorBandwidthOrPreambleIsRejected(testCase)
+% A receiver only hears a sender with the same spreading factor, bandwidth
+% and preamble, so ends that differ describe a link that cannot exist. The
+% error names the setting (issue #18).
+for name = ["spreading_factor" "bandwidth_hz" "preamble_symbols"]
+    inputs = make_link_inputs();
+    inputs.rover_lora.(name).value = inputs.rover_lora.(name).value + 1;
+
+    [error_id, message] = capture_error(@() link_budget(inputs));
+
+    verifyEqual(testCase, error_id, "link_budget:differentSettings", name);
+    verifySubstring(testCase, message, name);
+end
 end
 
 function [error_id, message] = capture_error(fcn)

@@ -42,7 +42,7 @@ else
     largest_sentence = sprintf("Largest driving message that still fits at %g %s: %d bytes.", ...
         rate_per_s, rate_unit, driving.max_message_bytes);
 end
-next_sf = inputs.lora.spreading_factor.value + 1;
+next_sf = inputs.station_lora.spreading_factor.value + 1;
 limit_percent = 100 * inputs.link.duty_cycle_limit_ratio.value;
 if isnan(driving.duty_cycle_ratio_at_next_sf)
     slower_sentence = sprintf("Slower LoRa settings are left out: SF%g needs low data rate optimization, which is not modelled.", ...

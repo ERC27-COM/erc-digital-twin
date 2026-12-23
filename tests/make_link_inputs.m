@@ -17,10 +17,11 @@ inputs.link.duty_cycle_limit_ratio = make_input(0.1, "ratio", "rule", "test", ""
 inputs.link.eirp_limit_dbm = make_input(29.15, "dBm", "rule", "test", "");
 inputs.link.eirp_reserve_db = make_input(2, "dB", "assumed", "test", "test");
 
-inputs.lora.spreading_factor = make_input(7, "1", "assumed", "test", "test");
-inputs.lora.bandwidth_hz = make_input(125000, "Hz", "assumed", "test", "test");
-inputs.lora.coding_rate_index = make_input(1, "1", "assumed", "test", "test");
-inputs.lora.preamble_symbols = make_input(8, "symbols", "assumed", "test", "test");
+inputs.station_lora.spreading_factor = make_input(7, "1", "assumed", "test", "test");
+inputs.station_lora.bandwidth_hz = make_input(125000, "Hz", "assumed", "test", "test");
+inputs.station_lora.coding_rate_index = make_input(1, "1", "assumed", "test", "test");
+inputs.station_lora.preamble_symbols = make_input(8, "symbols", "assumed", "test", "test");
+inputs.rover_lora = inputs.station_lora;
 
 inputs.driving.message_bytes = make_input(10, "bytes", "assumed", "test", "test");
 inputs.driving.messages_per_s = make_input(2, "1/s", "assumed", "test", "test");

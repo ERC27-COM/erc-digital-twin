@@ -7,19 +7,18 @@ function results = link_budget(inputs)
 %
 %   Input:
 %     inputs   struct in the shape of config/link_inputs.json: the groups
-%              link, station, rover, lora, driving, status,
+%              link, station, rover, station_lora, rover_lora, driving, status,
 %              science_numbers, science_photo and video, each holding
 %              inputs with the fields value, unit, label and source, and
 %              why for an assumed input.
 %              Values are in the unit named by the suffix of the input name
 %              (_m metres, _s seconds, _hz hertz, _dbm dBm, _db dB, _dbi
 %              dBi, _ratio a dimensionless share, _per_s a rate in 1/s,
-%              bits_per_s a rate in bit/s); the other inputs of lora and
-%              the jobs are counts (spreading_factor, coding_rate_index,
-%              preamble_symbols) or sizes in bytes (message_bytes,
-%              total_bytes, piece_bytes). The bandwidth_hz of the lora
-%              group is in hertz, and within_s of the science jobs is in
-%              seconds.
+%              bits_per_s a rate in bit/s); the other inputs of the LoRa
+%              groups and the jobs are counts (spreading_factor,
+%              coding_rate_index, preamble_symbols) or sizes in bytes
+%              (message_bytes, total_bytes, piece_bytes). within_s of the
+%              science jobs is in seconds.
 %   Output:
 %     results  struct with the fields below, each with its unit in
 %              brackets. A ratio is a dimensionless share of time: 1 is all
@@ -27,7 +26,9 @@ function results = link_budget(inputs)
 %              time than there is.
 %
 %   Raises link_budget:invalidInput for an input that is missing or not
-%   explained (see check_inputs).
+%   explained (see check_inputs), and link_budget:differentSettings when
+%   spreading_factor, bandwidth_hz or preamble_symbols differ between
+%   station_lora and rover_lora.
 %
 %   Fields of results:
 %     inputs                    (struct) copy of inputs
@@ -154,6 +155,16 @@ end
 
 check_inputs(inputs);
 
+% A receiver only hears a sender with the same spreading factor, bandwidth
+% and preamble.
+for name = ["spreading_factor" "bandwidth_hz" "preamble_symbols"]
+    if inputs.station_lora.(name).value ~= inputs.rover_lora.(name).value
+        error("link_budget:differentSettings", ...
+            "The station and the rover have a different %s, so they cannot hear each other.", name);
+    end
+end
+lora = inputs.station_lora;
+
 link = inputs.link;
 station = inputs.station;
 rover = inputs.rover;
@@ -176,12 +187,12 @@ received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_los
     - path_loss_db + rover.antenna_gain_dbi.value - rover.cable_loss_db.value;
 
 results.inputs = inputs;
-results.driving.sending_time_s = sending_time_s(inputs.driving.message_bytes.value, inputs.lora);
+results.driving.sending_time_s = sending_time_s(inputs.driving.message_bytes.value, lora);
 results.driving.duty_cycle_ratio = duty_cycle_ratio(inputs.driving.message_bytes.value, ...
-    inputs.lora, inputs.driving.messages_per_s.value);
+    lora, inputs.driving.messages_per_s.value);
 results.driving.duty_cycle_ratio_at_next_sf = duty_cycle_ratio_at_next_sf( ...
-    inputs.driving.message_bytes.value, inputs.lora, inputs.driving.messages_per_s.value);
-results.driving.max_message_bytes = largest_message_bytes(inputs.lora, ...
+    inputs.driving.message_bytes.value, lora, inputs.driving.messages_per_s.value);
+results.driving.max_message_bytes = largest_message_bytes(lora, ...
     inputs.driving.messages_per_s.value, link.duty_cycle_limit_ratio.value);
 results.station_to_rover.fspl_db = path_loss_db;
 results.station_to_rover.tx_power_dbm = tx_power_dbm;
@@ -206,18 +217,18 @@ results.rover_to_station.station_cable_loss_db = station.cable_loss_db.value;
 results.rover_to_station.received_power_dbm = rover_received_dbm;
 results.rover_to_station.margin_db = rover_received_dbm - station.sensitivity_dbm.value;
 results.status.margin_db = results.rover_to_station.margin_db;
-results.status.sending_time_s = sending_time_s(inputs.status.message_bytes.value, inputs.lora);
+results.status.sending_time_s = sending_time_s(inputs.status.message_bytes.value, lora);
 results.status.duty_cycle_ratio = duty_cycle_ratio(inputs.status.message_bytes.value, ...
-    inputs.lora, inputs.status.messages_per_s.value);
+    lora, inputs.status.messages_per_s.value);
 [results.science_numbers.piece_count, results.science_numbers.duty_cycle_ratio] = ...
-    pieces_duty_cycle(inputs.science_numbers, inputs.lora);
+    pieces_duty_cycle(inputs.science_numbers, lora);
 [results.science_photo.piece_count, results.science_photo.duty_cycle_ratio] = ...
-    pieces_duty_cycle(inputs.science_photo, inputs.lora);
+    pieces_duty_cycle(inputs.science_photo, lora);
 % A stream is treated as pieces sent at a steady rate, so that the video
 % uses the same duty cycle calculation as the driving messages.
 video_pieces_per_s = inputs.video.bits_per_s.value / (8 * inputs.video.piece_bytes.value);
 results.video.duty_cycle_ratio = duty_cycle_ratio(inputs.video.piece_bytes.value, ...
-    inputs.lora, video_pieces_per_s);
+    lora, video_pieces_per_s);
 results.station_duty_cycle_ratio = results.driving.duty_cycle_ratio;
 results.rover_duty_cycle_ratio = results.status.duty_cycle_ratio ...
     + results.science_numbers.duty_cycle_ratio;
@@ -225,7 +236,7 @@ results.rover_duty_cycle_ratio = results.status.duty_cycle_ratio ...
 % in this gap between two driving messages.
 results.driving.gap_s = 1 / inputs.driving.messages_per_s.value - results.driving.sending_time_s;
 results.science_numbers.piece_sending_time_s = sending_time_s( ...
-    inputs.science_numbers.piece_bytes.value, inputs.lora);
+    inputs.science_numbers.piece_bytes.value, lora);
 % Driving has no gap to fit: the message time is 0 s against an infinite
 % gap.
 [results.driving.ok, results.driving.reason] = job_answer(results.driving.margin_db, ...
@@ -255,7 +266,7 @@ photo_sentence = photo_duty_cycle_sentence(photo_sending_time_s, inputs.science_
 [results.science_photo.ok, results.science_photo.reason] = job_answer( ...
     results.science_photo.margin_db, results.science_photo.end_duty_cycle_ratio, ...
     " for the required jobs of the rover and the photo together", ...
-    sending_time_s(inputs.science_photo.piece_bytes.value, inputs.lora), results.driving.gap_s, link, ...
+    sending_time_s(inputs.science_photo.piece_bytes.value, lora), results.driving.gap_s, link, ...
     DutyCycleSentence=photo_sentence);
 video_sentence = "";
 if results.video.duty_cycle_ratio > link.duty_cycle_limit_ratio.value
@@ -264,7 +275,7 @@ end
 [results.video.ok, results.video.reason] = job_answer( ...
     results.video.margin_db, results.video.end_duty_cycle_ratio, ...
     " for the required jobs of the rover and the video together", ...
-    sending_time_s(inputs.video.piece_bytes.value, inputs.lora), results.driving.gap_s, link, ...
+    sending_time_s(inputs.video.piece_bytes.value, lora), results.driving.gap_s, link, ...
     DutyCycleSentence=video_sentence);
 results.required_ok = results.driving.ok && results.status.ok && results.science_numbers.ok;
 end
@@ -554,7 +565,8 @@ end
 required = struct( ...
     "link", ["ground_distance_m" "frequency_hz" "required_margin_db" "duty_cycle_limit_ratio" ...
         "eirp_limit_dbm" "eirp_reserve_db"], ...
-    "lora",["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
+    "station_lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
+    "rover_lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
     "driving", ["message_bytes" "messages_per_s"], ...
     "status", ["message_bytes" "messages_per_s"], ...
     "science_numbers", ["total_bytes" "within_s" "piece_bytes"], ...

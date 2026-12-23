@@ -9,13 +9,13 @@ function testUnsupportedSettingsRaiseTheDocumentedError(testCase)
 % SF11 and 125 kHz the symbol time is 2^11 / 125000 Hz = 16.384 ms, over
 % the limit (section 6.1.1.4); at SF10 it is 8.192 ms, so SF10 is fine.
 for sf = [6 11]
-    lora = make_link_inputs().lora;
+    lora = make_link_inputs().station_lora;
     lora.spreading_factor.value = sf;
 
     verifyError(testCase, @() sending_time_s(10, lora), "link_budget:unsupportedSetting", ...
         sprintf("SF%d", sf));
 end
-lora = make_link_inputs().lora;
+lora = make_link_inputs().station_lora;
 lora.spreading_factor.value = 10;
 verifyGreaterThan(testCase, sending_time_s(10, lora), 0);
 end
@@ -34,7 +34,7 @@ function testSendingTimeOfStatusAndScienceMessageSizes(testCase)
 % microsecond, far inside the 1% the spec allows.
 message_bytes = [10 50 200];
 expected_s = [0.041216 0.097536 0.317696];
-lora = make_link_inputs().lora;
+lora = make_link_inputs().station_lora;
 
 for k = 1:numel(message_bytes)
     verifyEqual(testCase, sending_time_s(message_bytes(k), lora), expected_s(k), ...
