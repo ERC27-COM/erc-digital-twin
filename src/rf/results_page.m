@@ -63,6 +63,7 @@ lines = [
     ""
     answer
     ""
+    lowered_sentences(results)
     job_table(results)
     ""
     duty_sentence + " " + largest_sentence + " " + assumed_sentence
@@ -181,6 +182,39 @@ arguments
     unit (1,1) string
 end
 row = sprintf("| %s | %.1f | %s |", label, value, unit);
+end
+
+function lines = lowered_sentences(results)
+%LOWERED_SENTENCES Markdown lines that say whose power was lowered.
+%   lines = LOWERED_SENTENCES(results) returns one sentence and a blank line
+%   for each end whose transmit power was lowered.
+%
+%   Input:
+%     results  the struct returned by link_budget
+%   Output:
+%     lines    column of Markdown lines (strings), empty when nothing was
+%              lowered
+arguments
+    results (1,1) struct
+end
+lines = strings(0, 1);
+ends = ["station" "rover"];
+directions = ["station_to_rover" "rover_to_station"];
+for k = 1:2
+    direction = results.(directions(k));
+    board = results.inputs.(ends(k));
+    if direction.power_lowered
+        % The inputs give the nominal power, so the lowered one is shown as
+        % nominal too: the bad end used in the calculation plus the
+        % tolerance.
+        lines = [lines
+            sprintf("The %s's transmit power was lowered from %g dBm to %g dBm, so that a strong board stays within the limit of %g dBm EIRP used here.", ...
+                ends(k), board.tx_power_dbm.value, ...
+                direction.tx_power_dbm + board.tx_power_tolerance_db.value, ...
+                direction.eirp_limit_used_dbm)
+            ""]; %#ok<AGROW>
+    end
+end
 end
 
 function lines = limit_rows(direction, reserve_db)

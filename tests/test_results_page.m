@@ -269,6 +269,23 @@ for k = 1:2
 end
 end
 
+function testPageSaysWhichPowerWasLowered(testCase)
+% Below the answer, one sentence for each lowered end. The nominal power is
+% lowered until its strong end radiates the 27.15 dBm used (1 dB
+% tolerance, 1 dB cable): station (2 dBi) from 26 to 27.15 - 1 + 1 - 2 =
+% 25.15 dBm, rover (0 dBi) from 30 to 27.15 - 1 + 1 - 0 = 27.15 dBm. With
+% the base inputs nothing is lowered and there is no sentence.
+base_page = results_page(link_budget(make_link_inputs()));
+inputs = make_link_inputs();
+inputs.station.tx_power_dbm.value = 26;
+inputs.rover.tx_power_dbm.value = 30;
+lines = splitlines(results_page(link_budget(inputs)));
+
+verifyFalse(testCase, contains(base_page, "was lowered"));
+verifyEqual(testCase, lines(5), "The station's transmit power was lowered from 26 dBm to 25.15 dBm, so that a strong board stays within the limit of 27.15 dBm EIRP used here.");
+verifyEqual(testCase, lines(7), "The rover's transmit power was lowered from 30 dBm to 27.15 dBm, so that a strong board stays within the limit of 27.15 dBm EIRP used here.");
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);
