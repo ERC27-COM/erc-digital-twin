@@ -61,6 +61,8 @@ assumed_sentence = sprintf("The answer depends most on these assumed numbers: th
 lines = [
     "Calculated, not yet tested outdoors"
     ""
+    "**The limits come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**"
+    ""
     answer
     ""
     lowered_sentences(results)

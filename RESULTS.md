@@ -1,5 +1,7 @@
 Calculated, not yet tested outdoors
 
+**The limits come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**
+
 **Yes: all required jobs work at 100 m along the ground.**
 
 | Job | Direction | Required | Works | Margin | Duty cycle | Reason |

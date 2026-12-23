@@ -141,11 +141,11 @@ inputs = make_link_inputs();
 inputs.station.sensitivity_dbm.value = -50;
 no_lines = splitlines(results_page(link_budget(inputs)));
 
-verifyEqual(testCase, yes_lines(2), "");
-verifyEqual(testCase, yes_lines(3), "**Yes: all required jobs work at 100 m along the ground.**");
 verifyEqual(testCase, yes_lines(4), "");
-verifyTrue(testCase, startsWith(yes_lines(5), "| Job |"));
-verifyEqual(testCase, no_lines(3), ...
+verifyEqual(testCase, yes_lines(5), "**Yes: all required jobs work at 100 m along the ground.**");
+verifyEqual(testCase, yes_lines(6), "");
+verifyTrue(testCase, startsWith(yes_lines(7), "| Job |"));
+verifyEqual(testCase, no_lines(5), ...
     "**No: at 100 m along the ground, these required jobs do not work: status, science numbers.**");
 end
 
@@ -282,8 +282,8 @@ inputs.rover.tx_power_dbm.value = 30;
 lines = splitlines(results_page(link_budget(inputs)));
 
 verifyFalse(testCase, contains(base_page, "was lowered"));
-verifyEqual(testCase, lines(5), "The station's transmit power was lowered from 26 dBm to 25.15 dBm, so that a strong board stays within the limit of 27.15 dBm EIRP used here.");
-verifyEqual(testCase, lines(7), "The rover's transmit power was lowered from 30 dBm to 27.15 dBm, so that a strong board stays within the limit of 27.15 dBm EIRP used here.");
+verifyEqual(testCase, lines(7), "The station's transmit power was lowered from 26 dBm to 25.15 dBm, so that a strong board stays within the limit of 27.15 dBm EIRP used here.");
+verifyEqual(testCase, lines(9), "The rover's transmit power was lowered from 30 dBm to 27.15 dBm, so that a strong board stays within the limit of 27.15 dBm EIRP used here.");
 end
 
 function testPageNamesTheBoardOfEachEndFromTheInputs(testCase)
@@ -299,6 +299,13 @@ verifySubstring(testCase, answer_section(page), ...
     "Station: Board A, rover: Board B. Both are examples, not the final choice.");
 verifyNumElements(testCase, find(startsWith(lines, "| station.board | Board A | (text) |")), 1);
 verifyNumElements(testCase, find(startsWith(lines, "| rover.board | Board B | (text) |")), 1);
+end
+
+function testPageSaysRightAwayThatThe2027RulesAreNotOut(testCase)
+lines = splitlines(results_page(link_budget(make_link_inputs())));
+
+verifyEqual(testCase, lines(3), ...
+    "**The limits come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**");
 end
 
 function answer = answer_section(page)
