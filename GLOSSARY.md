@@ -88,7 +88,7 @@ The same as **EIRP**, but compared with a dipole antenna instead of an ideal one
 _Avoid_: ERP, radiated power without "(EIRP)"
 
 **Safety reserve**:
-A margin the team chooses on top of a limit to cover errors in assumed numbers. Unlike a legal limit, the team can change it.
+A margin the team chooses on top of a limit to cover errors in assumed numbers. Unlike the **legal power limit**, the team can change it.
 _Avoid_: Buffer, headroom
 
 **Legal power limit**:
