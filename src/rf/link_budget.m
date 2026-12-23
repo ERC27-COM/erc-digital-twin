@@ -77,6 +77,11 @@ function results = link_budget(inputs)
 %                               the same message rate
 %     gap_s                     (s) time between the end of one driving
 %                               message and the start of the next
+%
+%   Fields of results.station_to_rover, the signal from the station to the
+%   rover:
+%     margin_db                 (dB) received power above the sensitivity
+%                               of the rover
 %     tx_power_dbm              (dBm) transmit power of the station, at the
 %                               bad end of the datasheet tolerance
 %     station_antenna_gain_dbi  (dBi) gain of the station antenna
@@ -162,14 +167,15 @@ results.driving.duty_cycle_ratio_at_next_sf = duty_cycle_ratio_at_next_sf( ...
     inputs.driving.message_bytes.value, inputs.lora, inputs.driving.messages_per_s.value);
 results.driving.max_message_bytes = largest_message_bytes(inputs.lora, ...
     inputs.driving.messages_per_s.value, link.duty_cycle_limit_ratio.value);
-results.driving.fspl_db = path_loss_db;
-results.driving.tx_power_dbm = tx_power_dbm;
-results.driving.station_cable_loss_db = station.cable_loss_db.value;
-results.driving.station_antenna_gain_dbi = station.antenna_gain_dbi.value;
-results.driving.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
-results.driving.rover_cable_loss_db = rover.cable_loss_db.value;
-results.driving.received_power_dbm = received_dbm;
-results.driving.margin_db = received_dbm - rover.sensitivity_dbm.value;
+results.station_to_rover.fspl_db = path_loss_db;
+results.station_to_rover.tx_power_dbm = tx_power_dbm;
+results.station_to_rover.station_cable_loss_db = station.cable_loss_db.value;
+results.station_to_rover.station_antenna_gain_dbi = station.antenna_gain_dbi.value;
+results.station_to_rover.rover_antenna_gain_dbi = rover.antenna_gain_dbi.value;
+results.station_to_rover.rover_cable_loss_db = rover.cable_loss_db.value;
+results.station_to_rover.received_power_dbm = received_dbm;
+results.station_to_rover.margin_db = received_dbm - rover.sensitivity_dbm.value;
+results.driving.margin_db = results.station_to_rover.margin_db;
 rover_tx_power_dbm = rover.tx_power_dbm.value - rover.tx_power_tolerance_db.value;
 rover_received_dbm = rover_tx_power_dbm ...
     + rover.antenna_gain_dbi.value - rover.cable_loss_db.value - path_loss_db ...

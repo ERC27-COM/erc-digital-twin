@@ -270,10 +270,10 @@ page = results_page(results);
 verifySubstring(testCase, page, "| Transmit power, station (bad end of tolerance) | 20.0 | dBm |");
 verifySubstring(testCase, page, "| Antenna gain, station | 7.0 | dBi |");
 verifySubstring(testCase, page, "| Cable loss, station | 3.0 | dB |");
-verifySubstring(testCase, page, sprintf("| Free-space path loss | %.1f | dB |", results.driving.fspl_db));
+verifySubstring(testCase, page, sprintf("| Free-space path loss | %.1f | dB |", results.station_to_rover.fspl_db));
 verifySubstring(testCase, page, "| Antenna gain, rover | 11.0 | dBi |");
 verifySubstring(testCase, page, "| Cable loss, rover | 5.0 | dB |");
-verifySubstring(testCase, page, sprintf("| Received power | %.1f | dBm |", results.driving.received_power_dbm));
+verifySubstring(testCase, page, sprintf("| Received power | %.1f | dBm |", results.station_to_rover.received_power_dbm));
 verifySubstring(testCase, page, "| Receiver sensitivity, rover | -122.0 | dBm |");
 verifySubstring(testCase, page, sprintf("| Margin | %.1f | dB |", results.driving.margin_db));
 end

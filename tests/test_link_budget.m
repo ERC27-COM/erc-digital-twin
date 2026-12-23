@@ -35,7 +35,7 @@ tall.station.antenna_height_m.value = 101;
 flat_results = link_budget(flat);
 tall_results = link_budget(tall);
 
-verifyEqual(testCase, tall_results.driving.fspl_db - flat_results.driving.fspl_db, ...
+verifyEqual(testCase, tall_results.station_to_rover.fspl_db - flat_results.station_to_rover.fspl_db, ...
     3.01, "AbsTol", 0.01);
 end
 
@@ -50,8 +50,8 @@ wide.station.tx_power_tolerance_db.value = 3;
 base_results = link_budget(base);
 wide_results = link_budget(wide);
 
-verifyEqual(testCase, base_results.driving.tx_power_dbm, 20, "AbsTol", 1e-9);
-verifyEqual(testCase, wide_results.driving.tx_power_dbm, 18, "AbsTol", 1e-9);
+verifyEqual(testCase, base_results.station_to_rover.tx_power_dbm, 20, "AbsTol", 1e-9);
+verifyEqual(testCase, wide_results.station_to_rover.tx_power_dbm, 18, "AbsTol", 1e-9);
 verifyEqual(testCase, base_results.driving.margin_db - wide_results.driving.margin_db, ...
     2, "AbsTol", 1e-9);
 end
@@ -72,10 +72,10 @@ changed.rover.cable_loss_db.value = 5;
 base_results = link_budget(base);
 changed_results = link_budget(changed);
 
-verifyEqual(testCase, changed_results.driving.station_antenna_gain_dbi, 7);
-verifyEqual(testCase, changed_results.driving.station_cable_loss_db, 3);
-verifyEqual(testCase, changed_results.driving.rover_antenna_gain_dbi, 11);
-verifyEqual(testCase, changed_results.driving.rover_cable_loss_db, 5);
+verifyEqual(testCase, changed_results.station_to_rover.station_antenna_gain_dbi, 7);
+verifyEqual(testCase, changed_results.station_to_rover.station_cable_loss_db, 3);
+verifyEqual(testCase, changed_results.station_to_rover.rover_antenna_gain_dbi, 11);
+verifyEqual(testCase, changed_results.station_to_rover.rover_cable_loss_db, 5);
 verifyEqual(testCase, changed_results.driving.margin_db - base_results.driving.margin_db, ...
     10, "AbsTol", 1e-9);
 end
@@ -228,7 +228,7 @@ expected_dbm = hand_received_dbm(32.4);
 
 results = link_budget(make_link_inputs());
 
-verifyEqual(testCase, results.driving.received_power_dbm, expected_dbm, "AbsTol", 0.06);
+verifyEqual(testCase, results.station_to_rover.received_power_dbm, expected_dbm, "AbsTol", 0.06);
 end
 
 function testAssumedInputWithBlankWhyIsRejected(testCase)
@@ -946,6 +946,18 @@ lines = results.rover_to_station;
 verifyEqual(testCase, [lines.tx_power_dbm lines.rover_antenna_gain_dbi lines.rover_cable_loss_db ...
     lines.station_antenna_gain_dbi lines.station_cable_loss_db], [20 0 1 2 1]);
 verifyFalse(testCase, isfield(results.status, "tx_power_dbm"));
+end
+
+function testStationToRoverLinesAreNamedForTheDirection(testCase)
+% As testRoverToStationLinesAreNamedForTheDirection, the other way: station
+% 21 - 1 = 20 dBm, gain 2 dBi and cable 1 dB, rover gain 0 dBi and cable 1 dB.
+results = link_budget(make_link_inputs());
+
+lines = results.station_to_rover;
+
+verifyEqual(testCase, [lines.tx_power_dbm lines.station_antenna_gain_dbi lines.station_cable_loss_db ...
+    lines.rover_antenna_gain_dbi lines.rover_cable_loss_db], [20 2 1 0 1]);
+verifyFalse(testCase, isfield(results.driving, "tx_power_dbm"));
 end
 
 function [error_id, message] = capture_error(fcn)

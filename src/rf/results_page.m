@@ -75,15 +75,15 @@ lines = [
     ""
     "| Line | Value | Unit |"
     "|---|---|---|"
-    table_row("Transmit power, station (bad end of tolerance)", driving.tx_power_dbm, "dBm")
-    table_row("Antenna gain, station", driving.station_antenna_gain_dbi, "dBi")
-    table_row("Cable loss, station", driving.station_cable_loss_db, "dB")
-    table_row("Free-space path loss", driving.fspl_db, "dB")
-    table_row("Antenna gain, rover", driving.rover_antenna_gain_dbi, "dBi")
-    table_row("Cable loss, rover", driving.rover_cable_loss_db, "dB")
-    table_row("Received power", driving.received_power_dbm, "dBm")
+    table_row("Transmit power, station (bad end of tolerance)", results.station_to_rover.tx_power_dbm, "dBm")
+    table_row("Antenna gain, station", results.station_to_rover.station_antenna_gain_dbi, "dBi")
+    table_row("Cable loss, station", results.station_to_rover.station_cable_loss_db, "dB")
+    table_row("Free-space path loss", results.station_to_rover.fspl_db, "dB")
+    table_row("Antenna gain, rover", results.station_to_rover.rover_antenna_gain_dbi, "dBi")
+    table_row("Cable loss, rover", results.station_to_rover.rover_cable_loss_db, "dB")
+    table_row("Received power", results.station_to_rover.received_power_dbm, "dBm")
     table_row("Receiver sensitivity, rover", inputs.rover.sensitivity_dbm.value, "dBm")
-    table_row("Margin", driving.margin_db, "dB")
+    table_row("Margin", results.station_to_rover.margin_db, "dB")
     ""
     "## Jobs from the rover, rover to station"
     ""
