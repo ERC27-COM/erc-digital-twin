@@ -66,7 +66,7 @@ function results = link_budget(inputs)
 %                               results.driving.gap_s (driving has no gap
 %                               to fit)
 %     reason                    (text) "" for a yes; for a no one sentence
-%                               for each limit that is broken
+%                               for each condition that is broken
 %
 %   Fields of results.driving, the commands sent from the station to the
 %   rover:
@@ -76,8 +76,8 @@ function results = link_budget(inputs)
 %     duty_cycle_ratio_at_next_sf  (ratio) the same, one spreading factor
 %                               slower
 %     max_message_bytes         (bytes) the largest driving message that
-%                               keeps duty_cycle_ratio within the limit at
-%                               the same message rate
+%                               keeps duty_cycle_ratio within the duty
+%                               cycle limit at the same message rate
 %     gap_s                     (s) time between the end of one driving
 %                               message and the start of the next
 %
@@ -382,14 +382,14 @@ end
 piece_count = ceil(job.total_bytes.value / job.piece_bytes.value);
 % The job is sent once, within within_s, so that is the observation period
 % (see duty_cycle_ratio). It is shorter than the one hour of the Decision,
-% which makes the limit stricter.
+% which makes the duty cycle limit stricter.
 ratio = piece_count * sending_time_s(job.piece_bytes.value, lora) / job.within_s.value;
 end
 
-function sentence = photo_duty_cycle_sentence(photo_time_s, within_s, rover_ratio, limit_ratio)
+function sentence = photo_duty_cycle_sentence(photo_time_s, within_s, rover_ratio, duty_cycle_limit_ratio)
 %PHOTO_DUTY_CYCLE_SENTENCE Plain words for why the photo breaks the duty cycle limit.
 %   sentence = PHOTO_DUTY_CYCLE_SENTENCE(photo_time_s, within_s,
-%   rover_ratio, limit_ratio) says how long the photo takes at the duty
+%   rover_ratio, duty_cycle_limit_ratio) says how long the photo takes at the duty
 %   cycle that is left after the required jobs of the rover, or that
 %   nothing is left.
 %
@@ -398,7 +398,7 @@ function sentence = photo_duty_cycle_sentence(photo_time_s, within_s, rover_rati
 %     within_s      the time the photo should take (s)
 %     rover_ratio   duty cycle of the required jobs of the rover
 %                   (dimensionless)
-%     limit_ratio   the legal duty cycle limit (dimensionless)
+%     duty_cycle_limit_ratio  the duty cycle limit (dimensionless)
 %   Output:
 %     sentence      the sentence (text). The time is in seconds below 90 s
 %                   and else in minutes.
@@ -406,12 +406,12 @@ arguments
     photo_time_s (1,1) double
     within_s (1,1) double
     rover_ratio (1,1) double
-    limit_ratio (1,1) double
+    duty_cycle_limit_ratio (1,1) double
 end
-left_ratio = limit_ratio - rover_ratio;
+left_ratio = duty_cycle_limit_ratio - rover_ratio;
 if left_ratio <= 0
     sentence = sprintf("The required jobs of the rover already use all of the allowed %g%% of the time, so the photo cannot be sent next to them.", ...
-        100 * limit_ratio);
+        100 * duty_cycle_limit_ratio);
     return
 end
 % The photo may use only left_ratio of the time, so sending for
@@ -431,7 +431,7 @@ function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subje
 %JOB_ANSWER Yes or no for one job, with the reason for a no.
 %   [ok, reason] = JOB_ANSWER(margin_db, duty_cycle_ratio,
 %   duty_cycle_subject, message_time_s, gap_s, link) checks one job against
-%   the limits on margin, duty cycle and gap that link_budget describes
+%   the conditions on margin, duty cycle and gap that link_budget describes
 %   for ok.
 %
 %   Inputs:
@@ -451,8 +451,8 @@ function [ok, reason] = job_answer(margin_db, duty_cycle_ratio, duty_cycle_subje
 %                         broken duty cycle limit instead of the one with
 %                         the percentages; "" for the default
 %   Outputs:
-%     ok      true when all three limits hold (logical)
-%     reason  "" for a yes, and for a no one sentence for each limit that is
+%     ok      true when all three conditions hold (logical)
+%     reason  "" for a yes, and for a no one sentence for each condition that is
 %             broken (text)
 arguments
     margin_db (1,1) double
@@ -540,16 +540,17 @@ catch err
 end
 end
 
-function bytes = largest_message_bytes(lora, messages_per_s, limit_ratio)
-%LARGEST_MESSAGE_BYTES Largest message that keeps the duty cycle in the limit.
-%   bytes = LARGEST_MESSAGE_BYTES(lora, messages_per_s, limit_ratio)
-%   returns the largest payload that can be sent messages_per_s times a
-%   second with a duty cycle of at most limit_ratio.
+function bytes = largest_message_bytes(lora, messages_per_s, duty_cycle_limit_ratio)
+%LARGEST_MESSAGE_BYTES Largest message within the duty cycle limit.
+%   bytes = LARGEST_MESSAGE_BYTES(lora, messages_per_s,
+%   duty_cycle_limit_ratio) returns the largest payload that can be sent
+%   messages_per_s times a second with a duty cycle of at most
+%   duty_cycle_limit_ratio.
 %
 %   Inputs:
-%     lora            the LoRa settings of the sending end
-%     messages_per_s  how many messages are sent in a second (1/s)
-%     limit_ratio     the duty cycle limit (dimensionless)
+%     lora                    the LoRa settings of the sending end
+%     messages_per_s          how many messages are sent in a second (1/s)
+%     duty_cycle_limit_ratio  the duty cycle limit (dimensionless)
 %   Output:
 %     bytes           the largest payload (bytes), never more than the
 %                     largest LoRa payload; NaN if not even an empty
@@ -557,19 +558,19 @@ function bytes = largest_message_bytes(lora, messages_per_s, limit_ratio)
 arguments
     lora (1,1) struct
     messages_per_s (1,1) double
-    limit_ratio (1,1) double
+    duty_cycle_limit_ratio (1,1) double
 end
 % 255 bytes is the largest LoRa payload of the SX1262 (Semtech SX1261/2
 % datasheet Rev 1.2, Table 13-68).
 max_payload_bytes = 255;
-if duty_cycle_ratio(0, lora, messages_per_s) > limit_ratio
+if duty_cycle_ratio(0, lora, messages_per_s) > duty_cycle_limit_ratio
     bytes = NaN;
     return
 end
 % The sending time grows with the size, so the first size that does not fit
 % ends the search.
 bytes = 0;
-while bytes < max_payload_bytes && duty_cycle_ratio(bytes + 1, lora, messages_per_s) <= limit_ratio
+while bytes < max_payload_bytes && duty_cycle_ratio(bytes + 1, lora, messages_per_s) <= duty_cycle_limit_ratio
     bytes = bytes + 1;
 end
 end

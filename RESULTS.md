@@ -1,6 +1,6 @@
 Calculated, not yet tested outdoors
 
-**The limits come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**
+**The legal power limit and the duty cycle limit come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**
 
 **Yes: all required jobs work at 100 m along the ground.**
 
@@ -97,7 +97,7 @@ Station: Heltec WiFi LoRa 32 V3, rover: Heltec WiFi LoRa 32 V3. Both are example
 
 | Input | Value | Unit | Source | Why |
 |---|---|---|---|---|
-| link.duty_cycle_limit_ratio | 0.1 | ratio | Commission Implementing Decision (EU) 2025/105, Annex, band 54 (869.4-869.65 MHz): a duty cycle of at most 10 % applies as the alternative to spectrum access techniques; counted per transmitter over one hour. COM team link budget spec, GitHub issue 12. The competition's own limit is not checked here | The legal duty cycle limit of the band, taken from the law and not measured; the stricter of the law and the competition rules would apply. |
+| link.duty_cycle_limit_ratio | 0.1 | ratio | Commission Implementing Decision (EU) 2025/105, Annex, band 54 (869.4-869.65 MHz): a duty cycle of at most 10 % applies as the alternative to spectrum access techniques; counted per transmitter over one hour. COM team link budget spec, GitHub issue 12. The competition's own duty cycle limit is not checked here | The legal duty cycle limit of the band, taken from the law and not measured; the stricter of the law and the competition rules would apply. |
 | link.legal_power_limit_dbm | 29.15 | dBm | Commission Implementing Decision (EU) 2025/105, Annex, band 54: 500 mW e.r.p. (27.0 dBm); plus 2.15 dB from e.r.p. to EIRP, ITU-R BS.1195-1, eq. (6). ERC 2026 rules, section 5.2.1, sends ISM bands to European regulations and gives no number of its own (see docs/references.md) | The legal power limit of the band. When new competition rules give a stricter number, enter that one. |
 
 ### datasheet
@@ -129,5 +129,5 @@ This page answers one question: do the required jobs (driving and stop, status a
 
 - Not calculated: the hill, short drops (fading), uneven ground and other teams' radios.
 - The radio software that decides what is sent when.
-- Slower LoRa settings are left out: at SF8, driving alone already breaks the 10% limit.
+- Slower LoRa settings are left out: at SF8, driving alone already breaks the 10% duty cycle limit.
 - Added by later tickets: ground reflection, extra loss and the margin plot from 1 to 200 m.

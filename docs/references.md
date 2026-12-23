@@ -53,7 +53,7 @@ Annex, table of non-specific short-range devices, row 54: 869.4 - 869.65 MHz, 50
 
 The Annex defines duty cycle as the sum of the "on" times of a single transmitter divided by the observation period, which is a continuous hour unless the annex says otherwise.
 
-The 10% is therefore the limit for a radio that does not use the spectrum access techniques. The decision does not say what happens if it does.
+The 10% is therefore the duty cycle limit for a transmitter that does not use the spectrum access techniques. The decision does not say what happens if it does.
 
 Used in `config/link_inputs.json` (`link.duty_cycle_limit_ratio`, `link.legal_power_limit_dbm`) and `tests/test_link_budget.m` (`testDrivingFitsJustUnderAndJustOverTheDutyCycleLimit`).
 

@@ -114,3 +114,23 @@ _Avoid_: Bad end, weak end
 **Strong board**:
 A **board** that sends as much above its **set power** as the datasheet tolerance allows. The check against the **team power limit** uses it.
 _Avoid_: Good end, strong end
+
+**Transmit power**:
+The power the **board** sends into the antenna cable, in dBm.
+_Avoid_: Output power
+
+**Transmit power tolerance**:
+How much the **transmit power** of a real **board** can differ from its **set power**, up or down, in dB. It comes from the datasheet.
+
+**Cable loss**:
+The power lost in the cable and connectors at one end, as a positive number in dB.
+
+**Received power**:
+The power that reaches the receiving **board**, after the **antenna gain** and **cable loss** of that end, in dBm.
+
+**Required margin**:
+The smallest **margin** that gives a **job** a yes. The team chooses it.
+
+**Duty cycle limit**:
+The highest **duty cycle** the law or the competition rules allow for each end, whichever is stricter.
+_Avoid_: Limit (on its own)

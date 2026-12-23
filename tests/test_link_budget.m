@@ -93,7 +93,7 @@ function inputs = inputs_with_margin(target_margin_db)
 % calculated margin is target_margin_db. Hand calculation as in
 % testMarginAtReferenceDistance, but with the constant 32.45 (exact value
 % about 32.4478), so the error is below 0.01 dB, much less than the 0.5 dB
-% the tests keep from the 20 dB limit.
+% the tests keep from the required margin of 20 dB.
 received_dbm = hand_received_dbm(32.45);
 inputs = make_link_inputs();
 inputs.rover.sensitivity_dbm.value = received_dbm - target_margin_db;
@@ -243,7 +243,7 @@ end
 end
 
 function testReasonShowsDifferentNumbersForANearMiss(testCase)
-% A margin 0.04 dB under the limit must not read "20.0 dB is below 20.0 dB".
+% A margin 0.04 dB under the required margin must not read "20.0 dB is below 20.0 dB".
 base = make_link_inputs();
 margin_db = link_budget(base).driving.margin_db;
 near_miss = base;
@@ -329,7 +329,7 @@ end
 end
 
 function testDrivingFitsJustUnderAndJustOverTheDutyCycleLimit(testCase)
-% The limit is 10% (see docs/references.md). Hand calculations as in
+% The duty cycle limit is 10% (see docs/references.md). Hand calculations as in
 % testSendingTimeMatchesTheLoraFormula, Nsymbol = 20.25 + 5*ceil((8*PL + 16)/28):
 %   15 bytes: ceil(136/28)=5 -> 45.25 symbols -> 46.336 ms, 2 per s: 9.2672%  -> yes
 %   16 bytes: ceil(144/28)=6 -> 50.25 symbols -> 51.456 ms, 2 per s: 10.2912% -> no
@@ -398,7 +398,7 @@ end
 
 function testLargestDrivingMessageThatFits(testCase)
 % Hand calculations with Nsymbol = 20.25 + 5*ceil((8*PL + 16)/28) and a
-% symbol time of 1.024 ms, against the 10% limit:
+% symbol time of 1.024 ms, against the 10% duty cycle limit:
 %   2 per s: 15 bytes 46.336 ms -> 9.2672%; 16 bytes 51.456 ms -> 10.2912%.
 %            The largest message that fits is 15 bytes.
 %   1 per s: 50 bytes 97.536 ms -> 9.7536%;
@@ -483,7 +483,7 @@ end
 
 function testSlowerSpreadingFactorBreaksTheDutyCycleLimit(testCase)
 % The results page says that at SF8 driving alone already breaks the 10%
-% limit. Hand calculation, datasheet Rev 1.2 section 6.1.4, 10 bytes:
+% duty cycle limit. Hand calculation, datasheet Rev 1.2 section 6.1.4, 10 bytes:
 %   symbol time = 2^8 / 125000 Hz = 2.048 ms
 %   Nsymbol = 8 + 4.25 + 8 + ceil((80 + 16 - 32 + 8 + 20)/32) * 5
 %           = 20.25 + 3*5 = 35.25 symbols -> 72.192 ms
@@ -606,11 +606,11 @@ verifyEqual(testCase, results.rover_duty_cycle_ratio, 0.0459819, "AbsTol", 1e-6)
 end
 
 function testStatusAndScienceNumbersFitAloneButNotTogether(testCase)
-% Both jobs are sent by the rover, so they share its 10% limit. Status once
+% Both jobs are sent by the rover, so they share its 10% duty cycle limit. Status once
 % a second uses 1 * 0.097536 = 9.7536% (hand calculation in
 % testStatusSendingTimeAndDutyCycle), under 10% alone. The science numbers
 % use 2.64747% (testScienceNumbersDutyCycle), also under 10% alone. Together
-% they use 9.7536 + 2.64747 = 12.40107%, over the limit, so both get a no
+% they use 9.7536 + 2.64747 = 12.40107%, over the duty cycle limit, so both get a no
 % and the reason gives that total. At the base rate of one status message
 % every 5 s the total is 4.59819% and both get a yes with an empty reason.
 base_results = link_budget(make_link_inputs());
@@ -682,7 +682,7 @@ function testPhotoGetsItsOwnNoAndDoesNotChangeTheRequiredJobs(testCase)
 % (hand calculation in testSendingTimeMatchesTheLoraFormula) within 60 s:
 %   500 * 0.317696 / 60 = 158.848 / 60 = 2.647467 of every second.
 % With the required jobs of the rover (0.0459819, testDutyCycleTotalOfEachEnd)
-% that is 2.693449, 269.34% of the time, far over the 10% limit, so the
+% that is 2.693449, 269.34% of the time, far over the 10% duty cycle limit, so the
 % photo gets a no (the reason is in
 % testPhotoReasonSaysHowLongItTakesNextToTheRequiredJobs). The required
 % jobs keep their yes and the rover's required total stays 0.0459819,
@@ -708,7 +708,7 @@ function testSmallPhotoGetsAYes(testCase)
 % A 400-byte photo is 2 pieces of 0.317696 s (hand calculation in
 % testSendingTimeMatchesTheLoraFormula) within 60 s: 2 * 0.317696 / 60 =
 % 0.0105899. With the required jobs of the rover (0.0459819) that is
-% 0.0565718, 5.66% of the time, under the 10% limit, and the margin is
+% 0.0565718, 5.66% of the time, under the 10% duty cycle limit, and the margin is
 % fine, so the photo gets a yes with an empty reason.
 % AbsTol 1e-6 only covers the rounding of the hand values.
 inputs = make_link_inputs();
@@ -782,8 +782,8 @@ end
 end
 
 function testPhotoAndVideoGetNoForAWeakSignalAndForAMessageThatDoesNotFitTheGap(testCase)
-% The photo and the video are checked with the same three limits as the
-% required jobs, so each limit can be the reason for their no. At the base
+% The photo and the video are checked with the same three conditions as the
+% required jobs, so each condition can be the reason for their no. At the base
 % inputs only the duty cycle is: the reason names neither the margin nor
 % the gap. A station sensitivity of -50 dBm leaves a margin of about -1 dB
 % (testRoverJobsGetNoForAWeakSignalFromTheRover). At 3 driving messages a
@@ -812,7 +812,7 @@ function testStatusGetsNoWhenItsMessageDoesNotFitTheGap(testCase)
 % 1/2.4 - 0.041216 = 0.375451 s, so it does not fit and the status gets a
 % no. The status goes out every 10 s (0.1 per second), so the rover uses
 % 0.1 * 0.399616 + 0.0264747 = 6.64% (science numbers: testScienceNumbersDutyCycle),
-% under the limit, and only the gap decides. The 200-byte science piece
+% under the duty cycle limit, and only the gap decides. The 200-byte science piece
 % (0.317696 s) still fits and gets a yes, and so does driving
 % (2.4 * 0.041216 = 9.89%).
 inputs = make_link_inputs();
@@ -829,7 +829,7 @@ verifyTrue(testCase, results.driving.ok);
 end
 
 function testRoverJobWithEveryLimitBrokenGivesOneSentenceForEach(testCase)
-% The help text promises one sentence for each limit that is broken. Break
+% The help text promises one sentence for each condition that is broken. Break
 % all three for the science numbers at once: a station sensitivity of
 % -50 dBm (margin about -1 dB), one status message a second (the rover
 % uses 9.7536% + 2.64747% = 12.40%, testStatusAndScienceNumbersFitAloneButNotTogether)
@@ -895,8 +895,8 @@ end
 function testSlowVideoThatFitsAloneIsNotCalledFarTooSlow(testCase)
 % 350 bit/s is 350 / 1600 = 0.21875 pieces of 200 bytes per second, each
 % 0.317696 s: 0.21875 * 0.317696 = 0.069496 of the time, 6.95%, under the
-% 10% limit on its own. With the required jobs of the rover (0.0459819)
-% it is 0.115478, 11.55%, over the limit. LoRa is not far too slow for
+% 10% duty cycle limit on its own. With the required jobs of the rover (0.0459819)
+% it is 0.115478, 11.55%, over the duty cycle limit. LoRa is not far too slow for
 % that, so the reason gives the percentage.
 inputs = make_link_inputs();
 inputs.video.bits_per_s.value = 350;
@@ -925,7 +925,7 @@ end
 
 function testShortPhotoTimeIsGivenInSecondsNotInMinutes(testCase)
 % A 400-byte photo is 2 pieces of 0.317696 s = 0.635392 s of sending. Within
-% 3 s that would be 21.18% of the time, over the limit. Next to the
+% 3 s that would be 21.18% of the time, over the duty cycle limit. Next to the
 % required jobs (0.0459819) 0.0540181 is left, so it takes
 % 0.635392 / 0.0540181 = 11.76 s. "About 0 minutes" would be wrong, so the
 % reason gives seconds: 12.

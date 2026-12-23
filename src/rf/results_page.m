@@ -48,7 +48,7 @@ if isnan(driving.duty_cycle_ratio_at_next_sf)
     slower_sentence = sprintf("Slower LoRa settings are left out: SF%g needs low data rate optimization, which is not modelled.", ...
         next_sf);
 elseif driving.duty_cycle_ratio_at_next_sf > inputs.link.duty_cycle_limit_ratio.value
-    slower_sentence = sprintf("Slower LoRa settings are left out: at SF%g, driving alone already breaks the %g%% limit.", ...
+    slower_sentence = sprintf("Slower LoRa settings are left out: at SF%g, driving alone already breaks the %g%% duty cycle limit.", ...
         next_sf, limit_percent);
 else
     slower_sentence = sprintf("Slower LoRa settings are left out: at SF%g, driving alone would use %.1f%% of the allowed %g%%; they are not calculated here.", ...
@@ -61,7 +61,7 @@ assumed_sentence = sprintf("The answer depends most on these assumed numbers: th
 lines = [
     "Calculated, not yet tested outdoors"
     ""
-    "**The limits come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**"
+    "**The legal power limit and the duty cycle limit come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**"
     ""
     answer
     ""

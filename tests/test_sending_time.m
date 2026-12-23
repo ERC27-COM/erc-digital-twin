@@ -7,7 +7,7 @@ function testUnsupportedSettingsRaiseTheDocumentedError(testCase)
 % factor below 7 (the datasheet has another equation for SF5 and SF6,
 % Rev 1.2 section 6.1.4) and for a symbol time of 16.38 ms or more. At
 % SF11 and 125 kHz the symbol time is 2^11 / 125000 Hz = 16.384 ms, over
-% the limit (section 6.1.1.4); at SF10 it is 8.192 ms, so SF10 is fine.
+% the 16.38 ms (section 6.1.1.4); at SF10 it is 8.192 ms, so SF10 is fine.
 for sf = [6 11]
     lora = make_link_inputs().station_lora;
     lora.spreading_factor.value = sf;

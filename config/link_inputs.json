@@ -25,7 +25,7 @@
       "value": 0.1,
       "unit": "ratio",
       "label": "rule",
-      "source": "Commission Implementing Decision (EU) 2025/105, Annex, band 54 (869.4-869.65 MHz): a duty cycle of at most 10 % applies as the alternative to spectrum access techniques; counted per transmitter over one hour. COM team link budget spec, GitHub issue 12. The competition's own limit is not checked here",
+      "source": "Commission Implementing Decision (EU) 2025/105, Annex, band 54 (869.4-869.65 MHz): a duty cycle of at most 10 % applies as the alternative to spectrum access techniques; counted per transmitter over one hour. COM team link budget spec, GitHub issue 12. The competition's own duty cycle limit is not checked here",
       "why": "The legal duty cycle limit of the band, taken from the law and not measured; the stricter of the law and the competition rules would apply."
     },
     "legal_power_limit_dbm": {

@@ -154,7 +154,7 @@ function testPageShowsTheTotalDutyCycleForEachEnd(testCase)
 % for the station and one for the rover (hand calculations in
 % test_link_budget, testDutyCycleTotalOfEachEnd): 8.2432% and 4.59819%,
 % shown to one decimal. With one status message a second the rover uses
-% 12.40107%, shown as 12.4%, over the 10% limit, and the station total
+% 12.40107%, shown as 12.4%, over the 10% duty cycle limit, and the station total
 % does not change.
 base_answer = answer_section(results_page(link_budget(make_link_inputs())));
 inputs = make_link_inputs();
@@ -347,7 +347,7 @@ function testPageSaysRightAwayThatThe2027RulesAreNotOut(testCase)
 lines = splitlines(results_page(link_budget(make_link_inputs())));
 
 verifyEqual(testCase, lines(3), ...
-    "**The limits come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**");
+    "**The legal power limit and the duty cycle limit come from the law and the ERC 2026 rules, and the 2027 rules are not out yet.**");
 end
 
 function testSafetyReservesAreListedWithSizePurposeAndEffect(testCase)
@@ -508,7 +508,7 @@ end
 function testAnswerShowsTheDutyCycleNextToYesOrNo(testCase)
 % Base inputs: 10 bytes twice a second use 2 * 41.216 ms = 8.2432% of the
 % time (hand calculation in test_link_budget), shown to one decimal as 8.2%.
-% 16 bytes twice a second use 10.2912%, shown as 10.3%. The limit is 10%.
+% 16 bytes twice a second use 10.2912%, shown as 10.3%. The duty cycle limit is 10%.
 yes_answer = answer_section(results_page(link_budget(make_link_inputs())));
 inputs = make_link_inputs();
 inputs.driving.message_bytes.value = 16;
@@ -533,7 +533,7 @@ verifySubstring(testCase, slow_answer, "Largest driving message that still fits 
 end
 
 function testAnswerSaysWhenNoDrivingMessageFits(testCase)
-% At 100 messages per second not even an empty message fits the 10% limit
+% At 100 messages per second not even an empty message fits the 10% duty cycle limit
 % (hand calculation in test_link_budget, testNoDrivingMessageFitsGivesNaN).
 inputs = make_link_inputs();
 inputs.driving.messages_per_s.value = 100;
@@ -546,20 +546,20 @@ end
 
 function testPageSaysWhySlowerSettingsAreLeftOut(testCase)
 % Driving alone uses 14.4% at SF8 (hand calculation in test_link_budget,
-% testSlowerSpreadingFactorBreaksTheDutyCycleLimit), over the 10% limit.
+% testSlowerSpreadingFactorBreaksTheDutyCycleLimit), over the 10% duty cycle limit.
 page = results_page(link_budget(make_link_inputs()));
 lines = splitlines(page);
 left_out = join(lines(find(lines == "## Left out"):end), newline);
 
 verifySubstring(testCase, left_out, ...
-    "Slower LoRa settings are left out: at SF8, driving alone already breaks the 10% limit.");
+    "Slower LoRa settings are left out: at SF8, driving alone already breaks the 10% duty cycle limit.");
 end
 
 function testSlowerSettingSentenceDoesNotClaimABreakThatDoesNotHappen(testCase)
 % At 1 message per second SF8 uses 72.192 ms = 7.2192% (hand calculation in
 % test_link_budget, testSlowerSpreadingFactorBreaksTheDutyCycleLimit,
-% halved), under the 10% limit. The page must say what it would use, not
-% that it breaks the limit.
+% halved), under the 10% duty cycle limit. The page must say what it would use, not
+% that it breaks the duty cycle limit.
 inputs = make_link_inputs();
 inputs.driving.messages_per_s.value = 1;
 page = results_page(link_budget(inputs));
