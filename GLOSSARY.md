@@ -74,3 +74,19 @@ _Avoid_: Report, output
 **Input file**:
 The file with all the numbers a calculation starts from, each with its unit, source and **number label**.
 _Avoid_: Config, settings, parameters
+
+**Board**:
+The radio circuit board at one end of the link, such as the Heltec WiFi LoRa 32 V3. It sets that end's transmit power, sensitivity and LoRa settings.
+_Avoid_: Radio, module, chip
+
+**EIRP**:
+How strong the signal leaves the antenna in its best direction, given as the power an ideal antenna that sends equally in all directions would need for the same signal, in dBm.
+_Avoid_: Transmit power, output power
+
+**e.r.p.**:
+The same as **EIRP**, but compared with a dipole antenna instead of an ideal one. For the same signal, e.r.p. is always 2.15 dB lower than EIRP. The law gives power limits in e.r.p.
+_Avoid_: ERP, radiated power
+
+**Safety reserve**:
+A margin the team chooses on top of a limit to cover errors in assumed numbers. Unlike a legal limit, the team can change it.
+_Avoid_: Buffer, headroom
