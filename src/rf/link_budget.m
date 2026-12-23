@@ -317,7 +317,9 @@ end
 lines.eirp_dbm = eirp_dbm;
 lines.legal_power_limit_dbm = link.legal_power_limit_dbm.value;
 lines.team_power_limit_dbm = team_power_limit_dbm;
-lines.room_left_db = team_power_limit_dbm - eirp_dbm;
+% An end exactly at the team power limit is not lowered, but rounding can put
+% it a hair above, which would show as -0.00 dB.
+lines.room_left_db = max(team_power_limit_dbm - eirp_dbm, 0);
 end
 
 function [tx_power_dbm, lowered, eirp_dbm] = tx_power_within_team_limit(board, team_power_limit_dbm)

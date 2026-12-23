@@ -270,6 +270,21 @@ for k = 1:2
 end
 end
 
+function testBoardExactlyAtTheTeamPowerLimitShowsNoNegativeRoomLeft(testCase)
+% Rover with 0 dBi, 0.2 dB cable and 1 dB tolerance at 26.35 dBm: the strong
+% board has 26.35 + 1 - 0.2 = 27.15 dBm EIRP, exactly the team power limit.
+% Floating point gives a tiny negative room left, which must not show as
+% "-0.00".
+inputs = make_link_inputs();
+inputs.rover.tx_power_dbm.value = 26.35;
+inputs.rover.cable_loss_db.value = 0.2;
+
+page = results_page(link_budget(inputs));
+
+verifySubstring(testCase, page, "| Room left (team power limit minus EIRP) | 0.00 | dB |");
+verifyFalse(testCase, contains(page, "-0.00"));
+end
+
 function testPowerLimitRowsComeBelowTheMargin(testCase)
 % The sum down to the margin uses a weak board, but the power limit rows use a
 % strong board. So in both direction tables they stand below Margin, apart
