@@ -992,6 +992,19 @@ verifyFalse(testCase, results.station_to_rover.power_lowered);
 verifyEqual(testCase, results.station_to_rover.tx_power_dbm, 20, "AbsTol", 1e-9);
 end
 
+function testBoardJustUnderTheLimitUsedIsNotLowered(testCase)
+% As testBoardJustOverTheLimitUsedIsLowered with 25.14 dBm: up to
+% 25.14 + 1 - 1 + 2 = 27.14 dBm EIRP, under the 27.15 used, so the power is
+% only taken to the weak end of the tolerance, 24.14 dBm.
+inputs = make_link_inputs();
+inputs.station.tx_power_dbm.value = 25.14;
+
+lines = link_budget(inputs).station_to_rover;
+
+verifyFalse(testCase, lines.power_lowered);
+verifyEqual(testCase, lines.tx_power_dbm, 24.14, "AbsTol", 1e-9);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
