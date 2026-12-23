@@ -130,4 +130,4 @@ This page answers one question: do the required jobs (driving and stop, status a
 - Not calculated: the hill, short drops (fading), uneven ground and other teams' radios.
 - The radio software that decides what is sent when.
 - Slower LoRa settings are left out: at SF8, driving alone already breaks the 10% limit.
-- Added by later tickets: ground reflection, extra loss, the legal power limit, a check for different LoRa settings at the two ends, and the margin plot from 1 to 200 m.
+- Added by later tickets: ground reflection, extra loss and the margin plot from 1 to 200 m.

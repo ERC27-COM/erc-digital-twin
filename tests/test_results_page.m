@@ -336,6 +336,15 @@ verifyEqual(testCase, filled(end), ...
     "The legal limits (500 mW and the 10% duty cycle) are not reserves and cannot be relaxed.");
 end
 
+function testLeftOutNoLongerListsThePowerLimitOrTheSettingsCheck(testCase)
+% Both are built now (issue #18).
+lines = splitlines(results_page(link_budget(make_link_inputs())));
+left_out = join(lines(find(lines == "## Left out"):end), newline);
+
+verifyFalse(testCase, contains(left_out, "legal power limit"));
+verifyFalse(testCase, contains(left_out, "different LoRa settings"));
+end
+
 function answer = answer_section(page)
 % Text between the first line and the first heading.
 lines = splitlines(page);
@@ -432,8 +441,7 @@ left_out = join(lines(start:end), newline);
 
 % Left out by the spec, and the parts that later tickets add.
 topics = ["the hill" "short drops" "uneven ground" "other teams' radios" ...
-    "radio software" "ground reflection" "extra loss" ...
-    "legal power limit" "margin plot" "different LoRa settings"];
+    "radio software" "ground reflection" "extra loss" "margin plot"];
 for topic = topics
     verifySubstring(testCase, left_out, topic);
 end
