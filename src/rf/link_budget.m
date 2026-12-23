@@ -185,8 +185,9 @@ path_m = hypot(link.ground_distance_m.value, height_difference_m);
 % direction below uses it too.
 path_loss_db = fspl_db(path_m, link.frequency_hz.value);
 
-% The safety reserve keeps the team power limit under the legal one (issue
-% #18).
+% The antenna gains and cable losses are assumed, so the safety reserve is
+% there to keep an error in them from taking an end over the legal power
+% limit (issue #18).
 team_power_limit_dbm = link.legal_power_limit_dbm.value - link.eirp_reserve_db.value;
 [tx_power_dbm, results.station_to_rover.power_lowered, eirp_dbm] = ...
     tx_power_within_team_power_limit(station, team_power_limit_dbm);
