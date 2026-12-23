@@ -169,7 +169,7 @@ for name = ["spreading_factor" "bandwidth_hz" "preamble_symbols"]
 end
 % The coding rate may differ, because the packet header tells the receiver
 % which one is used, so each end sends with its own settings.
-lora = inputs.station_lora;
+station_lora = inputs.station_lora;
 rover_lora = inputs.rover_lora;
 
 link = inputs.link;
@@ -198,12 +198,12 @@ received_dbm = tx_power_dbm + station.antenna_gain_dbi.value - station.cable_los
     - path_loss_db + rover.antenna_gain_dbi.value - rover.cable_loss_db.value;
 
 results.inputs = inputs;
-results.driving.sending_time_s = sending_time_s(inputs.driving.message_bytes.value, lora);
+results.driving.sending_time_s = sending_time_s(inputs.driving.message_bytes.value, station_lora);
 results.driving.duty_cycle_ratio = duty_cycle_ratio(inputs.driving.message_bytes.value, ...
-    lora, inputs.driving.messages_per_s.value);
+    station_lora, inputs.driving.messages_per_s.value);
 results.driving.duty_cycle_ratio_at_next_sf = duty_cycle_ratio_at_next_sf( ...
-    inputs.driving.message_bytes.value, lora, inputs.driving.messages_per_s.value);
-results.driving.max_message_bytes = largest_message_bytes(lora, ...
+    inputs.driving.message_bytes.value, station_lora, inputs.driving.messages_per_s.value);
+results.driving.max_message_bytes = largest_message_bytes(station_lora, ...
     inputs.driving.messages_per_s.value, link.duty_cycle_limit_ratio.value);
 results.station_to_rover.fspl_db = path_loss_db;
 results.station_to_rover.tx_power_dbm = tx_power_dbm;
