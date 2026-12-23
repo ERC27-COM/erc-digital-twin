@@ -356,7 +356,7 @@ function testSafetyReservesAreListedWithSizePurposeAndEffect(testCase)
 % safety reserves.
 inputs = make_link_inputs();
 inputs.link.required_margin_db.value = 25;
-inputs.link.eirp_reserve_db.value = 3;
+inputs.link.safety_reserve_db.value = 3;
 inputs.station.tx_power_tolerance_db.value = 1.5;
 lines = splitlines(results_page(link_budget(inputs)));
 

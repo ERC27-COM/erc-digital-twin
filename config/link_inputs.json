@@ -35,7 +35,7 @@
       "source": "Commission Implementing Decision (EU) 2025/105, Annex, band 54: 500 mW e.r.p. (27.0 dBm); plus 2.15 dB from e.r.p. to EIRP, ITU-R BS.1195-1, eq. (6). ERC 2026 rules, section 5.2.1, sends ISM bands to European regulations and gives no number of its own (see docs/references.md)",
       "why": "The legal power limit of the band. When new competition rules give a stricter number, enter that one."
     },
-    "eirp_reserve_db": {
+    "safety_reserve_db": {
       "value": 2,
       "unit": "dB",
       "label": "assumed",

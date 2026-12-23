@@ -1032,7 +1032,7 @@ function testReserveLowersABoardThatIsStillLegal(testCase)
 inputs = make_link_inputs();
 inputs.station.tx_power_dbm.value = 26;
 without_reserve = inputs;
-without_reserve.link.eirp_reserve_db.value = 0;
+without_reserve.link.safety_reserve_db.value = 0;
 
 verifyTrue(testCase, link_budget(inputs).station_to_rover.power_lowered);
 verifyFalse(testCase, link_budget(without_reserve).station_to_rover.power_lowered);

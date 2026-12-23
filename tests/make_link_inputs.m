@@ -15,7 +15,7 @@ inputs.link.required_margin_db = make_input(20, "dB", "assumed", "test", "test")
 inputs.link.duty_cycle_limit_ratio = make_input(0.1, "ratio", "rule", "test", "");
 
 inputs.link.legal_power_limit_dbm = make_input(29.15, "dBm", "rule", "test", "");
-inputs.link.eirp_reserve_db = make_input(2, "dB", "assumed", "test", "test");
+inputs.link.safety_reserve_db = make_input(2, "dB", "assumed", "test", "test");
 
 inputs.station_lora.spreading_factor = make_input(7, "1", "assumed", "test", "test");
 inputs.station_lora.bandwidth_hz = make_input(125000, "Hz", "assumed", "test", "test");

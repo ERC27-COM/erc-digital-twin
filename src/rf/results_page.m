@@ -88,7 +88,7 @@ lines = [
     table_row("Received power", results.station_to_rover.received_power_dbm, "dBm")
     table_row("Receiver sensitivity, rover", inputs.rover.sensitivity_dbm.value, "dBm")
     table_row("Margin", results.station_to_rover.margin_db, "dB")
-    power_limit_rows(results.station_to_rover, inputs.link.eirp_reserve_db.value)
+    power_limit_rows(results.station_to_rover, inputs.link.safety_reserve_db.value)
     ""
     "## Jobs from the rover, rover to station"
     ""
@@ -103,7 +103,7 @@ lines = [
     table_row("Received power", results.rover_to_station.received_power_dbm, "dBm")
     table_row("Receiver sensitivity, station", inputs.station.sensitivity_dbm.value, "dBm")
     table_row("Margin", results.rover_to_station.margin_db, "dB")
-    power_limit_rows(results.rover_to_station, inputs.link.eirp_reserve_db.value)
+    power_limit_rows(results.rover_to_station, inputs.link.safety_reserve_db.value)
     ""
     "## Input numbers"
     input_sections(inputs)
@@ -117,7 +117,7 @@ lines = [
     sprintf("| Required margin | %g dB | Losses that are not calculated, such as short drops. | A job gets a yes with a weaker signal, so the link can fail where this page says yes. |", ...
         inputs.link.required_margin_db.value)
     sprintf("| Safety reserve under the legal power limit | %g dB | Errors in the antenna gain and the cable loss. | An end may send a higher EIRP, so such an error can take it over the legal power limit. |", ...
-        inputs.link.eirp_reserve_db.value)
+        inputs.link.safety_reserve_db.value)
     sprintf("| Transmit power tolerance | station %g dB, rover %g dB | A board that sends more or less than its set power: the margin is calculated with a weak board, and the check against the team power limit uses a strong board. | The margin looks better than a weak board gives, and a strong board can go over the team power limit. |", ...
         inputs.station.tx_power_tolerance_db.value, inputs.rover.tx_power_tolerance_db.value)
     ""
@@ -227,33 +227,33 @@ for k = 1:2
             sprintf("The %s's set power was lowered from %g dBm to %g dBm, so that a strong board stays within the team power limit of %g dBm EIRP: the legal power limit of %g dBm EIRP minus our %g dB safety reserve.", ...
                 ends(k), board.tx_power_dbm.value, direction.set_power_dbm, ...
                 direction.team_power_limit_dbm, direction.legal_power_limit_dbm, ...
-                results.inputs.link.eirp_reserve_db.value)
+                results.inputs.link.safety_reserve_db.value)
             ""]; %#ok<AGROW>
     end
 end
 end
 
-function lines = power_limit_rows(direction, reserve_db)
+function lines = power_limit_rows(direction, safety_reserve_db)
 %POWER_LIMIT_ROWS Markdown table rows on how close one end is to the team power limit.
-%   lines = POWER_LIMIT_ROWS(direction, reserve_db) returns the rows for the
+%   lines = POWER_LIMIT_ROWS(direction, safety_reserve_db) returns the rows for the
 %   radiated power (EIRP), the legal power limit, the team power limit and
 %   the room left.
 %
 %   Inputs:
 %     direction   results.station_to_rover or results.rover_to_station
-%     reserve_db  the safety reserve under the legal power limit (dB)
+%     safety_reserve_db  the safety reserve under the legal power limit (dB)
 %   Output:
 %     lines       column of four Markdown table rows (strings)
 arguments
     direction (1,1) struct
-    reserve_db (1,1) double
+    safety_reserve_db (1,1) double
 end
 % Two decimals, because one would round away the 29.15 and 27.15 dBm of the
 % power limits.
 lines = [
     sprintf("| Radiated power (EIRP), strong board | %.2f | dBm |", direction.eirp_dbm)
     sprintf("| Legal power limit (EIRP) | %.2f | dBm |", direction.legal_power_limit_dbm)
-    sprintf("| Team power limit (EIRP, %g dB safety reserve) | %.2f | dBm |", reserve_db, direction.team_power_limit_dbm)
+    sprintf("| Team power limit (EIRP, %g dB safety reserve) | %.2f | dBm |", safety_reserve_db, direction.team_power_limit_dbm)
     sprintf("| Room left (team power limit minus EIRP) | %.2f | dB |", direction.room_left_db)
     ];
 end

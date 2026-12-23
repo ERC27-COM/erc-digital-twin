@@ -98,7 +98,7 @@ function results = link_budget(inputs)
 %                               link.legal_power_limit_dbm
 %     team_power_limit_dbm      (dBm) team power limit: the legal power limit
 %                               minus the safety reserve,
-%                               link.eirp_reserve_db
+%                               link.safety_reserve_db
 %     room_left_db              (dB) room left: team_power_limit_dbm minus
 %                               eirp_dbm
 %     station_antenna_gain_dbi  (dBi) gain of the station antenna
@@ -188,7 +188,7 @@ path_loss_db = fspl_db(path_m, link.frequency_hz.value);
 % The antenna gains and cable losses are assumed, so the safety reserve is
 % there to keep an error in them from taking an end over the legal power
 % limit (issue #18).
-team_power_limit_dbm = link.legal_power_limit_dbm.value - link.eirp_reserve_db.value;
+team_power_limit_dbm = link.legal_power_limit_dbm.value - link.safety_reserve_db.value;
 [weak_board_tx_power_dbm, results.station_to_rover.power_lowered, eirp_dbm] = ...
     tx_power_within_team_power_limit(station, team_power_limit_dbm);
 results.station_to_rover = add_power_limit_lines(results.station_to_rover, eirp_dbm, team_power_limit_dbm, link);
@@ -591,7 +591,7 @@ arguments
 end
 required = struct( ...
     "link", ["ground_distance_m" "frequency_hz" "required_margin_db" "duty_cycle_limit_ratio" ...
-        "legal_power_limit_dbm" "eirp_reserve_db"], ...
+        "legal_power_limit_dbm" "safety_reserve_db"], ...
     "station_lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
     "rover_lora", ["spreading_factor" "bandwidth_hz" "coding_rate_index" "preamble_symbols"], ...
     "driving", ["message_bytes" "messages_per_s"], ...
