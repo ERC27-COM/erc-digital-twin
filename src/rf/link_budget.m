@@ -89,7 +89,8 @@ function results = link_budget(inputs)
 %                               station
 %     power_lowered             (logical) true when the EIRP of the strong
 %                               board would be above the team power limit;
-%                               the set power is then lowered to it
+%                               the set power is then lowered until that EIRP
+%                               is at the team power limit
 %     set_power_dbm             (dBm) set power of the station, after any
 %                               lowering
 %     eirp_dbm                  (dBm) EIRP of the strong board
