@@ -303,7 +303,10 @@ for heading_text = headings
     next_heading = find(startsWith(lines(heading + 1:end), "#"), 1) + heading;
     section = lines(heading:next_heading - 1);
     rows = section(startsWith(section, "|"));
-    verifyTrue(testCase, all(startsWith(rows(end - 4:end), starts)), heading_text);
+    last_rows = rows(end - 4:end);
+    for k = 1:numel(starts)
+        verifyTrue(testCase, startsWith(last_rows(k), starts(k)), heading_text + " " + starts(k));
+    end
 end
 end
 
