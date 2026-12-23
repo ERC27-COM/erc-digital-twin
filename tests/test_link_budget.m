@@ -1127,6 +1127,19 @@ results = link_budget(inputs);
 verifyFalse(testCase, results.rover_to_station.power_lowered);
 end
 
+function testTodaysBoardsKeepBothMargins(testCase)
+% The power limit changes nothing for today's inputs (issue #18): both ends
+% send 21 - 1 = 20 dBm. Rover to station has the same gains and losses as
+% station to rover, so both margins are the hand value of
+% testMarginAtReferenceDistance.
+expected_margin_db = hand_received_dbm(32.4) - (-122);
+
+results = link_budget(make_link_inputs());
+
+verifyEqual(testCase, [results.station_to_rover.margin_db results.rover_to_station.margin_db], ...
+    [expected_margin_db expected_margin_db], "AbsTol", 0.06);
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try
