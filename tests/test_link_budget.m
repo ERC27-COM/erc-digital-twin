@@ -1092,6 +1092,28 @@ verifyEqual(testCase, results.status.sending_time_s, 0.143616, "AbsTol", 1e-6);
 verifyEqual(testCase, results.science_numbers.piece_sending_time_s, 0.495872, "AbsTol", 1e-6);
 end
 
+function testBoardNameIsTheOnlyTextValueAccepted(testCase)
+% Each end has a board name, a text value with the unit "(text)" (issue
+% #18). Text in any other input is rejected, also with that unit, and so is
+% a blank board name or a number as a name.
+inputs = make_link_inputs();
+inputs.station.board = struct("value", "Board A", "unit", "(text)", ...
+    "label", "assumed", "source", "test", "why", "test");
+
+results = link_budget(inputs);
+
+verifyTrue(testCase, results.required_ok);
+for bad = {"   ", 7, ["A" "B"]}
+    broken = inputs;
+    broken.station.board.value = bad{1};
+    verifyError(testCase, @() link_budget(broken), "link_budget:invalidInput");
+end
+other = inputs;
+other.station.cable_loss_db.value = "1";
+other.station.cable_loss_db.unit = "(text)";
+verifyError(testCase, @() link_budget(other), "link_budget:invalidInput");
+end
+
 function [error_id, message] = capture_error(fcn)
 % Identifier and message of the error fcn raises, "" for both if none.
 try

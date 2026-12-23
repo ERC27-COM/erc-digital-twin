@@ -557,7 +557,8 @@ function check_inputs(inputs)
 %CHECK_INPUTS Error if an input is missing or not explained.
 %   CHECK_INPUTS(inputs) stops with link_budget:invalidInput for a missing
 %   input, a missing value, unit, label or source, a value that is not one
-%   finite real number, a blank unit or source, an unknown number label, or
+%   finite real number (for an input named board: not one text that is not
+%   blank), a blank unit or source, an unknown number label, or
 %   an assumed input without a why.
 %
 %   Input:
@@ -595,7 +596,15 @@ for group = string(fieldnames(inputs))'
                     "Input %s.%s has no %s.", group, name, field);
             end
         end
-        if ~isnumeric(entry.value) || ~isscalar(entry.value) || ~isreal(entry.value) || ~isfinite(entry.value)
+        % The board name of an end is the one input that is text. jsondecode
+        % gives it as char, so both kinds of text are accepted.
+        if name == "board"
+            if ~(ischar(entry.value) || (isstring(entry.value) && isscalar(entry.value))) ...
+                    || strlength(strip(string(entry.value))) == 0
+                error("link_budget:invalidInput", ...
+                    "Input %s.%s must have a name in text as value.", group, name);
+            end
+        elseif ~isnumeric(entry.value) || ~isscalar(entry.value) || ~isreal(entry.value) || ~isfinite(entry.value)
             error("link_budget:invalidInput", ...
                 "Input %s.%s must have one finite real number as value.", group, name);
         end
