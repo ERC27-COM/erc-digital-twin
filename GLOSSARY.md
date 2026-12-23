@@ -85,8 +85,32 @@ _Avoid_: Transmit power, output power
 
 **e.r.p.**:
 The same as **EIRP**, but compared with a dipole antenna instead of an ideal one. For the same signal, e.r.p. is always 2.15 dB lower than EIRP. The law gives power limits in e.r.p.
-_Avoid_: ERP, radiated power
+_Avoid_: ERP, radiated power without "(EIRP)"
 
 **Safety reserve**:
 A margin the team chooses on top of a limit to cover errors in assumed numbers. Unlike a legal limit, the team can change it.
 _Avoid_: Buffer, headroom
+
+**Legal power limit**:
+The highest **EIRP** that the law or the competition rules allow, whichever is stricter. The team cannot change it.
+_Avoid_: Legal limit, limit (on its own)
+
+**Team power limit**:
+The **legal power limit** minus the **safety reserve**. If an end would go above it, its power is lowered.
+_Avoid_: Limit used
+
+**Room left**:
+How many dB the **EIRP** of an end is below the **team power limit**.
+_Avoid_: Headroom
+
+**Set power**:
+The transmit power set on the **board**. A real board sends a little more or less.
+_Avoid_: Nominal power
+
+**Weak board**:
+A **board** that sends as much below its **set power** as the datasheet tolerance allows. The **margin** is calculated with it.
+_Avoid_: Bad end, weak end
+
+**Strong board**:
+A **board** that sends as much above its **set power** as the datasheet tolerance allows. The check against the **team power limit** uses it.
+_Avoid_: Good end, strong end
